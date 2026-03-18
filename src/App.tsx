@@ -106,10 +106,6 @@ export function App() {
     })
   }, [masterConfig])
 
-  const handleGlobalTokensChange = useCallback((tokens: SlideTokens) => {
-    setConfig((prev) => prev ? { ...prev, tokens } : null)
-  }, [])
-
   const handleGlobalFrameChange = useCallback((frame: FrameConfig) => {
     setConfig((prev) => prev ? { ...prev, frame } : null)
   }, [])
@@ -123,6 +119,17 @@ export function App() {
       }
     })
   }, [layoutId])
+
+  const handleApplyToAll = useCallback(() => {
+    setConfig((prev) => {
+      if (!prev) return null
+      return {
+        ...prev,
+        tokens: resolvedTokens,
+        layouts: { ...prev.layouts, [layoutId]: {} },
+      }
+    })
+  }, [layoutId, resolvedTokens])
 
   const scale = useSlideScale(containerRef, SLIDE_WIDTH, SLIDE_HEIGHT)
   const layouts = useMemo(() => getAllLayouts(), [])
@@ -313,8 +320,8 @@ export function App() {
             layoutConfig={layoutConfig}
             layoutId={layoutId}
             layouts={layouts}
+            onApplyToAll={handleApplyToAll}
             onGlobalFrameChange={handleGlobalFrameChange}
-            onGlobalTokensChange={handleGlobalTokensChange}
             onLayoutIdChange={setLayoutId}
             onLayoutOverrideChange={handleLayoutOverrideChange}
             onSave={handleSave}
