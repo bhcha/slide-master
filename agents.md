@@ -50,19 +50,20 @@
 
 ## 현재 완료된 범위
 
-- `HeaderBodyFooterLayout` 1종
+- `HeaderBodyFooterLayout` 1종 (header/footer 구분선 토글, subtitle bar 지원)
 - `SlideMasterProvider`
 - `createSlideTheme` (deep merge 기반)
-- `createSlideMaster`
-- typography(6종) / spacing / colors / radius 디자인 토큰
-- 토큰 export (CSS 변수 + 레이아웃 구조 + 타이포그래피 규칙 전체 stylesheet)
-- 토큰 프리뷰 패널 (접힘/펼침 섹션, Full/Variables export, 클립보드 복사)
-- 쇼케이스 슬라이드 (모든 토큰 요소를 레이아웃 안에서 시각적으로 확인)
+- `createSlideMaster` (FrameConfig 포함)
+- 디자인 토큰: colors(11종) / typography(6종) / spacing(9종) / radius(3종)
+- 인터랙티브 마스터 에디터 (실시간 프리뷰 + 토큰/프레임 편집)
+- 확장된 프레임 시스템 (HeaderFrame: tag/title/subtitle + align + borderBottom, FooterFrame: left/right + align + borderTop, SubtitleBar)
+- FrameItem variant (badge/text) 지원
+- 토큰 export (CSS 변수 + 레이아웃 구조 + 타이포그래피 규칙 + badge/card/overlay CSS)
+- 쇼케이스 슬라이드 (모든 토큰 요소를 16:9 고정 비율 레이아웃에서 시각적으로 확인)
 - Zod 스키마 런타임 검증
 - layout-registry 확장 구조 (registerLayout/getLayout)
 - barrel export (피처별 index.ts)
 - 툴링 설정 (.prettierrc, eslint.config.js)
-- SlideRenderer, TextSlideBody (프리뷰/검증용)
 
 ### 제외
 
@@ -127,7 +128,8 @@ src/
         export-tokens.ts          # CSS stylesheet export (변수 + 레이아웃 + 타이포그래피)
       ui/
         editor-theme.ts           # 에디터 UI 전용 테마 상수
-        TokenPanel.tsx            # 토큰 패널 (헤더 + export 버튼 + 프리뷰/export 전환)
+        MasterEditorPanel.tsx     # 메인 에디터: 프레임 + 토큰 편집 + export
+        TokenPanel.tsx            # 토큰 패널 (읽기 전용, compact)
         TokenPreview.tsx          # 토큰 프리뷰 (compact/full)
         TokenCard.tsx             # 접힘/펼침 카드
         ColorSwatchGrid.tsx
@@ -135,6 +137,12 @@ src/
         SpacingGrid.tsx
         RadiusGrid.tsx
         CssExportBlock.tsx        # Full/Variables 모드 + 클립보드 복사
+        editors/
+          ColorInput.tsx          # 색상 피커
+          NumberInput.tsx         # 숫자 입력
+          TextInput.tsx           # 텍스트 입력
+          SelectInput.tsx         # 드롭다운
+          ToggleRow.tsx           # 토글 스위치
 
     slide-master/
       index.ts                    # barrel export
@@ -180,20 +188,19 @@ export type TextStyleToken = {
 
 export type SlideTokens = {
   colors: {
-    accent: string
     background: string
-    foreground: string
-    heading: string
-    muted: string
-    panel: string
-    panelBorder: string
+    border: string
+    onOverlay: string
+    onPrimary: string
+    overlay: string
+    primary: string
+    secondary: string
+    surface: string
+    text: string
+    textMuted: string
     textSecondary: string
   }
-  radius: {
-    lg: number
-    md: number
-    xl: number
-  }
+  radius: { lg: number; md: number; xl: number }
   spacing: {
     footerHeight: number
     headerHeight: number
@@ -217,11 +224,35 @@ export type SlideTokens = {
 ```
 
 ```ts
-// layout-registry/model/types.ts 에 정의
-export type LayoutId = 'header-body-footer'
+export type FrameItem = {
+  color?: string
+  text: string
+  variant?: 'badge' | 'text'
+}
 
-// slide-master/model/types.ts 에 정의 (LayoutId는 layout-registry에서 import)
+export type HeaderFrame = {
+  align?: 'center' | 'left'
+  borderBottom?: boolean
+  subtitle?: FrameItem
+  tag?: FrameItem
+  title?: FrameItem
+}
+
+export type FooterFrame = {
+  align?: 'center' | 'left'
+  borderTop?: boolean
+  left?: FrameItem
+  right?: FrameItem
+}
+
+export type FrameConfig = {
+  footer?: FooterFrame
+  header?: HeaderFrame
+  subtitleBar?: { text: string }
+}
+
 export type SlideMaster = {
+  frame: FrameConfig
   layoutId: LayoutId
   tokens: SlideTokens
 }
@@ -296,14 +327,19 @@ body에 나중에 콘텐츠(제목, 본문, 코드블록 등)를 넣으면, 별�
 - 아이템 간격 (itemGap)
 - 스택 간격 (stackSm, stackMd, stackLg)
 
-### colors
+### colors (11종, 디자인 시스템 표준 명칭)
 
-- 배경색 (background)
-- 전경색 (foreground)
-- 제목색 (heading)
-- 강조색 (accent)
-- 보조 텍스트색 (textSecondary, muted)
-- 패널 (panel, panelBorder)
+| 카테고리 | 토큰 | 용도 |
+|:---------|:-----|:-----|
+| Brand | primary, onPrimary | 메인 브랜드 색상 + 위 텍스트 |
+| Brand | secondary | 보조 브랜드 색상 |
+| Surface | background | 페이지 배경 |
+| Surface | surface | 카드/패널 배경 |
+| Surface | border | 테두리 |
+| Text | text | 기본 텍스트 |
+| Text | textSecondary | 보조 텍스트 |
+| Text | textMuted | 비활성/캡션 텍스트 |
+| Overlay | overlay, onOverlay | 자막 바, 코드블록 배경 + 위 텍스트 |
 
 ### radius
 

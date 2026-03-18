@@ -36,7 +36,6 @@ const buildCssVariables = (tokens: SlideTokens): string => {
     ...flattenObject(spacing, '--slide-spacing'),
   ]
 
-  // typography는 font-family를 따옴표로 감싸야 하므로 별도 처리
   for (const [role, token] of Object.entries(typography)) {
     const t = token as TextStyleToken
     const prefix = `--slide-font-${role}`
@@ -64,11 +63,10 @@ const buildLayoutCss = (): string => `
   padding-left: ${v('--slide-spacing-page-x')};
   padding-right: ${v('--slide-spacing-page-x')};
   background: ${v('--slide-color-background')};
-  color: ${v('--slide-color-foreground')};
-  border: 1px solid ${v('--slide-color-panel-border')};
+  color: ${v('--slide-color-text')};
+  border: 1px solid ${v('--slide-color-border')};
   border-radius: ${v('--slide-radius-xl')};
   overflow: hidden;
-  min-height: 720px;
   box-sizing: border-box;
 }
 
@@ -76,7 +74,7 @@ const buildLayoutCss = (): string => `
   display: grid;
   gap: ${v('--slide-spacing-item-gap')};
   align-content: center;
-  border-bottom: 1px solid ${v('--slide-color-panel-border')};
+  border-bottom: 1px solid ${v('--slide-color-border')};
   padding-top: ${v('--slide-spacing-page-y')};
   padding-bottom: ${v('--slide-spacing-section-gap')};
   min-height: 0;
@@ -95,10 +93,42 @@ const buildLayoutCss = (): string => `
 .slide-footer {
   display: flex;
   align-items: center;
-  border-top: 1px solid ${v('--slide-color-panel-border')};
+  border-top: 1px solid ${v('--slide-color-border')};
   padding-top: ${v('--slide-spacing-item-gap')};
   padding-bottom: ${v('--slide-spacing-page-y')};
   min-height: 0;
+}
+
+.slide-subtitle-bar {
+  background: ${v('--slide-color-overlay')};
+  color: ${v('--slide-color-on-overlay')};
+  border-radius: ${v('--slide-radius-md')};
+  padding: 12px 24px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.slide .badge {
+  background: ${v('--slide-color-primary')};
+  color: ${v('--slide-color-on-primary')};
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: inline-block;
+}
+
+.slide .badge--secondary {
+  background: ${v('--slide-color-secondary')};
+}
+
+.slide .card {
+  background: ${v('--slide-color-surface')};
+  border: 1px solid ${v('--slide-color-border')};
+  border-radius: ${v('--slide-radius-lg')};
+  padding: ${v('--slide-spacing-stack-md')};
 }`.trim()
 
 // --- typography CSS ---
@@ -123,12 +153,18 @@ ${selector} {
 
 const buildTypographyCss = (): string => {
   const rules = [
-    buildTypographyRule('.slide h1, .slide .heading', 'heading', '--slide-color-heading'),
-    buildTypographyRule('.slide h2, .slide .subheading', 'subheading', '--slide-color-heading'),
-    buildTypographyRule('.slide p, .slide .body', 'body', '--slide-color-foreground'),
+    buildTypographyRule('.slide h1, .slide .heading', 'heading', '--slide-color-text'),
+    buildTypographyRule('.slide h2, .slide .subheading', 'subheading', '--slide-color-text'),
+    buildTypographyRule('.slide p, .slide .body', 'body', '--slide-color-text'),
     buildTypographyRule('.slide small, .slide .small', 'small', '--slide-color-text-secondary'),
-    buildTypographyRule('.slide .caption, .slide-header p, .slide-footer p', 'caption', '--slide-color-muted'),
-    buildTypographyRule('.slide code, .slide pre, .slide .code', 'code', '--slide-color-foreground'),
+    buildTypographyRule('.slide .caption, .slide-header p, .slide-footer p', 'caption', '--slide-color-text-muted'),
+    buildTypographyRule('.slide code, .slide pre, .slide .code', 'code', '--slide-color-on-overlay'),
+    `
+.slide code, .slide pre {
+  background: ${v('--slide-color-overlay')};
+  border-radius: ${v('--slide-radius-md')};
+  padding: ${v('--slide-spacing-stack-md')};
+}`.trim(),
   ]
   return rules.join('\n\n')
 }
