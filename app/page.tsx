@@ -1,19 +1,19 @@
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
 import { TokenPanel } from '@/features/design-token/ui/TokenPanel'
+import { HeaderBodyFooterLayout } from '@/features/layout-registry/ui/HeaderBodyFooter/HeaderBodyFooterLayout'
 import { createSlideMaster } from '@/features/slide-master/model/create-slide-master'
-import { createTextSlide } from '@/features/slide-master/model/create-text-slide'
-import { SlideMasterProvider } from '@/features/slide-master/ui/SlideMasterProvider'
-import { SlideRenderer } from '@/features/slide-master/ui/SlideRenderer'
+import { renderFrameSlots } from '@/features/slide-master/ui/render-frame-slots'
+import { ShowcaseSlideBody } from '@/features/slide-master/ui/ShowcaseSlideBody'
 
 export default function HomePage() {
   const master = createSlideMaster()
-  const slide = createTextSlide({
-    body: 'body 영역은 레이아웃이 제공하는 고정 영역이며, 사용자는 직접 JSX를 넣지 않고 텍스트 설정과 콘텐츠 데이터만 전달합니다.',
-    footer: 'Footer frame text',
-    header: 'Header frame text',
-    id: 'editor-preview-text',
-    title: '슬라이드 마스터가 body 영역과 기본 텍스트 스타일을 통제합니다.',
-  })
+  const { tokens } = master
+
+  const frame = {
+    footer: { text: 'Slide Master — Token Showcase' },
+    header: { text: 'Design Token Preview' },
+  }
+  const { footer, header } = renderFrameSlots(frame, tokens)
 
   return (
     <main
@@ -42,7 +42,7 @@ export default function HomePage() {
             borderRadius: 24,
             display: 'grid',
             minHeight: 0,
-            overflow: 'hidden',
+            overflow: 'auto',
             padding: 12,
           }}
         >
@@ -52,9 +52,14 @@ export default function HomePage() {
               width: 'min(100%, 1100px)',
             }}
           >
-            <SlideMasterProvider master={master}>
-              <SlideRenderer slide={slide} />
-            </SlideMasterProvider>
+            <HeaderBodyFooterLayout
+              slots={{
+                body: <ShowcaseSlideBody tokens={tokens} />,
+                footer,
+                header,
+              }}
+              tokens={tokens}
+            />
           </div>
         </div>
 
