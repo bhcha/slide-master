@@ -4,8 +4,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
 const DATA_DIR = join(process.cwd(), 'data')
-const TOKENS_PATH = join(DATA_DIR, 'slide-tokens.json')
-const FRAME_PATH = join(DATA_DIR, 'frame-config.json')
+const CONFIG_PATH = join(DATA_DIR, 'master-config.json')
 
 function configApi(): Plugin {
   return {
@@ -16,18 +15,10 @@ function configApi(): Plugin {
 
         if (req.method === 'GET') {
           try {
-            const [tokensRaw, frameRaw] = await Promise.all([
-              readFile(TOKENS_PATH, 'utf-8').catch(() => null),
-              readFile(FRAME_PATH, 'utf-8').catch(() => null),
-            ])
-            res.end(
-              JSON.stringify({
-                frame: frameRaw ? JSON.parse(frameRaw) : null,
-                tokens: tokensRaw ? JSON.parse(tokensRaw) : null,
-              })
-            )
+            const raw = await readFile(CONFIG_PATH, 'utf-8').catch(() => null)
+            res.end(raw ?? JSON.stringify({ frame: null, layouts: null, tokens: null }))
           } catch {
-            res.end(JSON.stringify({ frame: null, tokens: null }))
+            res.end(JSON.stringify({ frame: null, layouts: null, tokens: null }))
           }
           return
         }
@@ -38,15 +29,8 @@ function configApi(): Plugin {
             for await (const chunk of req) {
               chunks.push(chunk as Buffer)
             }
-            const body = JSON.parse(Buffer.concat(chunks).toString())
-            const { frame, tokens } = body
-
-            await Promise.all([
-              tokens &&
-                writeFile(TOKENS_PATH, JSON.stringify(tokens, null, 2) + '\n'),
-              frame &&
-                writeFile(FRAME_PATH, JSON.stringify(frame, null, 2) + '\n'),
-            ])
+            const body = Buffer.concat(chunks).toString()
+            await writeFile(CONFIG_PATH, JSON.stringify(JSON.parse(body), null, 2) + '\n')
             res.end(JSON.stringify({ ok: true }))
           } catch (error) {
             res.statusCode = 500
