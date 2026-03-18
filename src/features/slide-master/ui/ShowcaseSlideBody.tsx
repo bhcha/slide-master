@@ -21,31 +21,58 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
 
   return (
     <div style={{ display: 'grid', gap: spacing.sectionGap }}>
-      {/* Headings */}
+      {/* Typography showcase */}
       <div style={{ display: 'grid', gap: spacing.stackSm }}>
-        <h1 style={toStyle(typography.heading, colors.heading)}>
-          Heading
-        </h1>
-        <h2 style={toStyle(typography.subheading, colors.heading)}>
-          Subheading
-        </h2>
-      </div>
-
-      {/* Body & Small */}
-      <div style={{ display: 'grid', gap: spacing.stackSm }}>
-        <p style={toStyle(typography.body, colors.foreground)}>
-          body — 본문 텍스트 샘플입니다. 슬라이드 마스터의 토큰이 적용됩니다.
+        <h1 style={toStyle(typography.heading, colors.text)}>Heading</h1>
+        <h2 style={toStyle(typography.subheading, colors.text)}>Subheading</h2>
+        <p style={toStyle(typography.body, colors.text)}>
+          body — 본문 텍스트 샘플입니다.
         </p>
         <p style={toStyle(typography.small, colors.textSecondary)}>
-          small — 보조 텍스트 샘플입니다.
+          small — 보조 텍스트 (textSecondary)
+        </p>
+        <p style={toStyle(typography.caption, colors.textMuted)}>
+          caption — 캡션 텍스트 (textMuted)
         </p>
       </div>
 
-      {/* Accent card with radius */}
+      {/* Primary + Secondary badges */}
+      <div style={{ display: 'flex', gap: spacing.itemGap }}>
+        <span
+          style={{
+            background: colors.primary,
+            borderRadius: 999,
+            color: colors.onPrimary,
+            fontSize: 14,
+            fontWeight: 700,
+            letterSpacing: '0.06em',
+            padding: '6px 16px',
+            textTransform: 'uppercase',
+          }}
+        >
+          Primary
+        </span>
+        <span
+          style={{
+            background: colors.secondary,
+            borderRadius: 999,
+            color: colors.onPrimary,
+            fontSize: 14,
+            fontWeight: 700,
+            letterSpacing: '0.06em',
+            padding: '6px 16px',
+            textTransform: 'uppercase',
+          }}
+        >
+          Secondary
+        </span>
+      </div>
+
+      {/* Surface card */}
       <div
         style={{
-          background: colors.panel,
-          border: `1px solid ${colors.panelBorder}`,
+          background: colors.surface,
+          border: `1px solid ${colors.border}`,
           borderRadius: radius.lg,
           display: 'grid',
           gap: spacing.stackSm,
@@ -53,32 +80,43 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
         }}
       >
         <p style={toStyle(typography.subheading, colors.primary)}>
-          Accent Card
+          Surface Card
         </p>
-        <p style={toStyle(typography.body, colors.foreground)}>
-          패널 배경(panel)과 테두리(panelBorder) 토큰이 적용된 카드입니다.
+        <p style={toStyle(typography.body, colors.text)}>
+          surface 배경 + border 테두리 + radius.lg
         </p>
       </div>
 
-      {/* Caption & Code */}
-      <div style={{ display: 'grid', gap: spacing.stackSm }}>
-        <p style={toStyle(typography.caption, colors.muted)}>
-          caption — 보조 텍스트 샘플 (muted color)
-        </p>
-        <pre
-          style={{
-            ...toStyle(typography.code, colors.panel),
-            background: colors.heading,
-            borderRadius: radius.md,
-            margin: 0,
-            padding: spacing.stackMd,
-          }}
-        >
-          {`code — const token = slideTokens.typography.code`}
-        </pre>
+      {/* Code block */}
+      <pre
+        style={{
+          ...toStyle(typography.code, colors.onOverlay),
+          background: colors.overlay,
+          borderRadius: radius.md,
+          margin: 0,
+          padding: spacing.stackMd,
+        }}
+      >
+        {`const master = createSlideMaster()`}
+      </pre>
+
+      {/* Overlay bar preview */}
+      <div
+        style={{
+          background: colors.overlay,
+          borderRadius: radius.md,
+          color: colors.onOverlay,
+          fontFamily: typography.body.fontFamily,
+          fontSize: typography.caption.fontSize,
+          fontWeight: 600,
+          padding: '10px 20px',
+          textAlign: 'center',
+        }}
+      >
+        overlay — 자막 바 미리보기 (onOverlay 텍스트)
       </div>
 
-      {/* Spacing & Radius visual */}
+      {/* Spacing & Radius */}
       <div
         style={{
           display: 'grid',
@@ -128,7 +166,7 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
                     width: value,
                   }}
                 />
-                <span style={toStyle(typography.caption, colors.muted)}>
+                <span style={toStyle(typography.caption, colors.textMuted)}>
                   {label}
                 </span>
               </div>
@@ -172,14 +210,14 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
               >
                 <div
                   style={{
-                    background: colors.panel,
-                    border: `2px solid ${colors.primary}`,
+                    background: colors.surface,
+                    border: `2px solid ${colors.secondary}`,
                     borderRadius: value,
                     height: 48,
                     width: 64,
                   }}
                 />
-                <span style={toStyle(typography.caption, colors.muted)}>
+                <span style={toStyle(typography.caption, colors.textMuted)}>
                   {label}
                 </span>
               </div>

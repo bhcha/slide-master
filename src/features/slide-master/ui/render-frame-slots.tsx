@@ -18,7 +18,7 @@ export function renderFrameSlots(
 ): Pick<HeaderBodyFooterSlots, 'footer' | 'header'> {
   return {
     footer: frame?.footer ? (
-      <p style={toStyle(tokens.typography.caption, frame.footer.color ?? tokens.colors.muted)}>
+      <p style={toStyle(tokens.typography.caption, frame.footer.color ?? tokens.colors.textMuted)}>
         {frame.footer.text}
       </p>
     ) : null,

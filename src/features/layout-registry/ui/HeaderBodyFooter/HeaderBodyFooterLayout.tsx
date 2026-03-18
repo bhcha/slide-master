@@ -20,9 +20,9 @@ export function HeaderBodyFooterLayout({
     <div
       style={{
         background: tokens.colors.background,
-        border: `1px solid ${tokens.colors.panelBorder}`,
+        border: `1px solid ${tokens.colors.border}`,
         borderRadius: tokens.radius.xl,
-        color: tokens.colors.foreground,
+        color: tokens.colors.text,
         display: 'grid',
         gridTemplateRows: slots.subtitleBar
           ? `${tokens.spacing.headerHeight}px minmax(0, 1fr) ${tokens.spacing.footerHeight}px auto`
@@ -37,7 +37,7 @@ export function HeaderBodyFooterLayout({
         style={{
           ...stackStyle(tokens.spacing.itemGap),
           alignContent: 'center',
-          borderBottom: `1px solid ${tokens.colors.panelBorder}`,
+          borderBottom: `1px solid ${tokens.colors.border}`,
           minHeight: 0,
           paddingBottom: tokens.spacing.sectionGap,
           paddingTop: tokens.spacing.pageY,
@@ -62,7 +62,7 @@ export function HeaderBodyFooterLayout({
       <footer
         style={{
           alignItems: 'center',
-          borderTop: `1px solid ${tokens.colors.panelBorder}`,
+          borderTop: `1px solid ${tokens.colors.border}`,
           display: 'flex',
           minHeight: 0,
           paddingBottom: tokens.spacing.pageY,

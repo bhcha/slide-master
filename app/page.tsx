@@ -53,16 +53,15 @@ export default function HomePage() {
     <main
       style={{
         display: 'grid',
-        gap: 12,
         height: '100vh',
         overflow: 'hidden',
-        padding: 16,
+        padding: 8,
       }}
     >
       <section
         style={{
           display: 'grid',
-          gap: 16,
+          gap: 8,
           gridTemplateColumns: 'minmax(0, 1fr) 380px',
           height: '100%',
           minHeight: 0,
@@ -74,13 +73,11 @@ export default function HomePage() {
           style={{
             alignItems: 'center',
             background: editorTheme.surface,
-            border: `1px solid ${editorTheme.border}`,
-            borderRadius: 24,
+            borderRadius: 12,
             display: 'flex',
             justifyContent: 'center',
             minHeight: 0,
             overflow: 'hidden',
-            padding: 24,
           }}
         >
           <div

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-const hexColor = z.string().regex(/^#[0-9a-fA-F]{3,8}$/, 'Invalid hex color')
+const colorValue = z.string().min(1)
 
 export const textStyleTokenSchema = z.object({
   fontFamily: z.string().min(1),
@@ -12,14 +12,17 @@ export const textStyleTokenSchema = z.object({
 
 export const slideTokensSchema = z.object({
   colors: z.object({
-    primary: hexColor,
-    background: hexColor,
-    foreground: hexColor,
-    heading: hexColor,
-    muted: hexColor,
-    panel: hexColor,
-    panelBorder: hexColor,
-    textSecondary: hexColor,
+    background: colorValue,
+    border: colorValue,
+    onOverlay: colorValue,
+    onPrimary: colorValue,
+    overlay: colorValue,
+    primary: colorValue,
+    secondary: colorValue,
+    surface: colorValue,
+    text: colorValue,
+    textMuted: colorValue,
+    textSecondary: colorValue,
   }),
   radius: z.object({
     lg: z.number().nonnegative(),
@@ -48,7 +51,7 @@ export const slideTokensSchema = z.object({
 })
 
 export const frameTextSchema = z.object({
-  color: hexColor.optional(),
+  color: colorValue.optional(),
   text: z.string().min(1),
 })
 

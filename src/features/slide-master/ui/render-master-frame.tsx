@@ -36,7 +36,7 @@ function FrameItemView({
         style={{
           background: tokens.colors.primary,
           borderRadius: 999,
-          color: '#fff',
+          color: tokens.colors.onPrimary,
           display: 'inline-block',
           fontSize: Math.min(defaultStyle.fontSize, 14),
           fontWeight: 700,
@@ -81,7 +81,7 @@ export function renderMasterFrame(
       )}
       {header.title && (
         <FrameItemView
-          defaultColor={tokens.colors.heading}
+          defaultColor={tokens.colors.text}
           defaultStyle={tokens.typography.heading}
           item={header.title}
           tokens={tokens}
@@ -104,15 +104,13 @@ export function renderMasterFrame(
         alignItems: 'center',
         display: 'flex',
         justifyContent:
-          footer.align === 'center'
-            ? 'center'
-            : 'space-between',
+          footer.align === 'center' ? 'center' : 'space-between',
         width: '100%',
       }}
     >
       {footer.left && (
         <FrameItemView
-          defaultColor={tokens.colors.muted}
+          defaultColor={tokens.colors.textMuted}
           defaultStyle={tokens.typography.caption}
           item={footer.left}
           tokens={tokens}
@@ -120,7 +118,7 @@ export function renderMasterFrame(
       )}
       {footer.right && (
         <FrameItemView
-          defaultColor={tokens.colors.muted}
+          defaultColor={tokens.colors.textMuted}
           defaultStyle={tokens.typography.caption}
           item={footer.right}
           tokens={tokens}
@@ -132,13 +130,12 @@ export function renderMasterFrame(
   const subtitleBar = frame?.subtitleBar ? (
     <div
       style={{
-        background: 'rgba(0, 0, 0, 0.75)',
+        background: tokens.colors.overlay,
         borderRadius: tokens.radius.md,
-        color: '#fff',
+        color: tokens.colors.onOverlay,
         fontFamily: tokens.typography.body.fontFamily,
         fontSize: tokens.typography.body.fontSize * 0.7,
         fontWeight: 600,
-        margin: `0 ${tokens.spacing.pageX}px`,
         padding: '12px 24px',
         textAlign: 'center',
       }}

@@ -5,13 +5,16 @@ import { typography } from './typography'
 
 export type SlideTokens = {
   colors: {
-    primary: string
     background: string
-    foreground: string
-    heading: string
-    muted: string
-    panel: string
-    panelBorder: string
+    border: string
+    onOverlay: string
+    onPrimary: string
+    overlay: string
+    primary: string
+    secondary: string
+    surface: string
+    text: string
+    textMuted: string
     textSecondary: string
   }
   radius: {
