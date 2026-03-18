@@ -1,10 +1,14 @@
-import type { CSSProperties, ReactNode } from 'react'
+'use client'
+
+import { type CSSProperties, type ReactNode, useState } from 'react'
 
 import { editorTheme } from './editor-theme'
 
 type TokenCardProps = {
   children: ReactNode
+  collapsible?: boolean
   compact?: boolean
+  defaultOpen?: boolean
   title: string
 }
 
@@ -15,19 +19,56 @@ const baseStyle: CSSProperties = {
   gap: 10,
 }
 
-export function TokenCard({ children, compact = false, title }: TokenCardProps) {
+export function TokenCard({
+  children,
+  collapsible = false,
+  compact = false,
+  defaultOpen = true,
+  title,
+}: TokenCardProps) {
+  const [open, setOpen] = useState(defaultOpen)
+
   return (
     <section
       style={{
         ...baseStyle,
-        borderRadius: compact ? 18 : 20,
-        padding: compact ? 16 : 24,
+        borderRadius: compact ? 14 : 20,
+        padding: compact ? '10px 14px' : 24,
       }}
     >
-      <strong style={{ fontSize: compact ? 16 : 28, marginTop: 0 }}>
+      <button
+        onClick={collapsible ? () => setOpen((v) => !v) : undefined}
+        style={{
+          alignItems: 'center',
+          background: 'none',
+          border: 'none',
+          cursor: collapsible ? 'pointer' : 'default',
+          display: 'flex',
+          fontSize: compact ? 13 : 28,
+          fontWeight: 700,
+          gap: 6,
+          justifyContent: 'space-between',
+          margin: 0,
+          padding: 0,
+          textAlign: 'left',
+        }}
+        type='button'
+      >
         {title}
-      </strong>
-      {children}
+        {collapsible && (
+          <span
+            style={{
+              color: editorTheme.textSecondary,
+              fontSize: 10,
+              transition: 'transform 0.15s',
+              transform: open ? 'rotate(0deg)' : 'rotate(-90deg)',
+            }}
+          >
+            ▼
+          </span>
+        )}
+      </button>
+      {open && children}
     </section>
   )
 }

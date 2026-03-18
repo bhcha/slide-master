@@ -100,7 +100,7 @@ export default function HomePage() {
                 margin: 0,
               }}
             >
-              한 화면에서 핵심 토큰만 요약해서 봅니다.
+              섹션을 접고 펼쳐서 토큰을 확인합니다.
             </p>
           </div>
 
