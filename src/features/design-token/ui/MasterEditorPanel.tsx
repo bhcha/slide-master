@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { SlideTokens } from '@/features/design-token/model'
 import type { DeepPartial } from '@/features/design-token/model/deep-merge'
 import type { LayoutDefinition } from '@/features/layout-registry/model/types'
-import type { FrameConfig, LayoutConfig } from '@/features/slide-master/model/types'
+import type { FrameConfig, LayoutConfig, MasterConfig } from '@/features/slide-master/model/types'
 import { AccordionSection } from './AccordionSection'
 import { CssExportBlock } from './CssExportBlock'
 import { editorTheme } from './editor-theme'
@@ -72,6 +72,7 @@ type MasterEditorPanelProps = {
   layoutId: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   layouts: LayoutDefinition<any>[]
+  masterConfig: MasterConfig
   onApplyToAll: () => void
   onGlobalFrameChange: (frame: FrameConfig) => void
   onLayoutIdChange: (id: string) => void
@@ -87,6 +88,7 @@ export function MasterEditorPanel({
   layoutConfig,
   layoutId,
   layouts,
+  masterConfig,
   onApplyToAll,
   onGlobalFrameChange,
   onLayoutIdChange,
@@ -475,7 +477,7 @@ export function MasterEditorPanel({
       <div style={{ overflowY: 'auto', padding: '0 12px 12px' }}>
         {tab === 'export' && (
           <div style={{ paddingTop: 8 }}>
-            <CssExportBlock compact frame={resolvedFrame} tokens={resolvedTokens} />
+            <CssExportBlock compact frame={resolvedFrame} masterConfig={masterConfig} tokens={resolvedTokens} />
           </div>
         )}
         {tab === 'frame' && renderFrameEditor()}

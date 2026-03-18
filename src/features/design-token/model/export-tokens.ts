@@ -1,5 +1,6 @@
 import { type SlideTokens, type TextStyleToken, baseSlideTokens } from '@/features/design-token/model'
-import type { FrameConfig } from '@/features/slide-master/model/types'
+import { deepMerge } from '@/features/design-token/model/deep-merge'
+import type { FrameConfig, MasterConfig } from '@/features/slide-master/model/types'
 
 // --- helpers ---
 
@@ -263,6 +264,97 @@ const buildTypographyCss = (): string => {
   return rules.join('\n\n')
 }
 
+// --- layout-specific CSS ---
+
+const buildLayoutSpecificCss = (layoutId: string): string => {
+  if (layoutId === 'title-only') {
+    return `
+.layout-title-only .slide {
+  grid-template-rows: 1fr;
+}
+
+.layout-title-only .slide-body {
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}`.trim()
+  }
+
+  if (layoutId === 'two-column') {
+    return `
+.layout-two-column .slide-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: ${v('--slide-spacing-section-gap')};
+}`.trim()
+  }
+
+  if (layoutId === 'blank-canvas') {
+    return `
+.layout-blank-canvas .slide {
+  grid-template-rows: 1fr;
+  padding: 0;
+}
+
+.layout-blank-canvas .slide-header,
+.layout-blank-canvas .slide-footer {
+  display: none;
+}`.trim()
+  }
+
+  return ''
+}
+
+const buildOverrideVariables = (
+  globalTokens: SlideTokens,
+  overrideTokens: SlideTokens,
+  selector: string
+): string => {
+  const globalVars = buildCssVariablesFlat(globalTokens)
+  const overrideVars = buildCssVariablesFlat(overrideTokens)
+
+  const diffs: Array<[string, string]> = []
+  for (const [name, value] of overrideVars) {
+    const globalValue = globalVars.find(([n]) => n === name)?.[1]
+    if (globalValue !== value) {
+      diffs.push([name, value])
+    }
+  }
+
+  if (diffs.length === 0) return ''
+
+  const lines = diffs.map(([name, value]) => `  ${name}: ${value};`)
+  return `${selector} {\n${lines.join('\n')}\n}`
+}
+
+const buildCssVariablesFlat = (tokens: SlideTokens): Array<[string, string]> => {
+  const { colors, radius, spacing, typography } = tokens
+  const vars: Array<[string, string]> = [
+    ...flattenObject(colors, '--slide-color'),
+    ...flattenObject(radius, '--slide-radius'),
+    ...flattenObject(spacing, '--slide-spacing'),
+    ['--slide-badge-font-size', `${typography.caption.fontSize * 0.78}px`],
+    ['--slide-badge-padding-y', `${spacing.stackSm * 0.5}px`],
+    ['--slide-badge-padding-x', `${spacing.stackMd * 0.67}px`],
+    ['--slide-narration-padding-y', `${spacing.stackSm}px`],
+    ['--slide-narration-padding-x', `${spacing.stackMd}px`],
+  ]
+
+  for (const [role, token] of Object.entries(typography)) {
+    const t = token as TextStyleToken
+    const prefix = `--slide-font-${role}`
+    vars.push(
+      [`${prefix}-family`, `'${t.fontFamily}'`],
+      [`${prefix}-size`, `${t.fontSize}px`],
+      [`${prefix}-weight`, `${t.fontWeight}`],
+      [`${prefix}-letter-spacing`, t.letterSpacing],
+      [`${prefix}-line-height`, `${t.lineHeight}`]
+    )
+  }
+
+  return vars
+}
+
 // --- public API ---
 
 export type ExportOptions = {
@@ -293,4 +385,52 @@ export const exportSlideStylesheet = (
     '/* === Typography Rules === */',
     buildTypographyCss(),
   ].join('\n\n')
+}
+
+export const exportMasterStylesheet = (config: MasterConfig): string => {
+  const { tokens, frame, layouts } = config
+  const sections: string[] = [
+    '/* === Font Import === */',
+    buildFontCss(tokens),
+    '',
+    '/* === Slide Master Tokens (Global) === */',
+    buildCssVariables(tokens),
+    '',
+    '/* === Layout Structure === */',
+    buildLayoutCss(frame),
+    '',
+    '/* === Typography Rules === */',
+    buildTypographyCss(),
+  ]
+
+  // Layout-specific structure CSS
+  const layoutIds = ['title-only', 'two-column', 'blank-canvas']
+  const layoutStructures = layoutIds
+    .map((id) => buildLayoutSpecificCss(id))
+    .filter(Boolean)
+
+  if (layoutStructures.length > 0) {
+    sections.push('', '/* === Layout Variants === */')
+    sections.push(...layoutStructures.map((s) => '\n' + s))
+  }
+
+  // Layout-specific token overrides
+  const overrideSections: string[] = []
+  for (const [layoutId, layoutConfig] of Object.entries(layouts)) {
+    if (!layoutConfig.tokenOverrides) continue
+    const resolvedTokens = deepMerge(tokens, layoutConfig.tokenOverrides)
+    const css = buildOverrideVariables(
+      tokens,
+      resolvedTokens,
+      `.layout-${layoutId}`
+    )
+    if (css) overrideSections.push(css)
+  }
+
+  if (overrideSections.length > 0) {
+    sections.push('', '/* === Layout Token Overrides === */')
+    sections.push(...overrideSections.map((s) => '\n' + s))
+  }
+
+  return sections.join('\n')
 }

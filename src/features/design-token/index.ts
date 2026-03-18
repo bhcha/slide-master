@@ -9,6 +9,7 @@ export type { SlideTokens, TextStyleToken } from './model'
 export { deepMerge } from './model/deep-merge'
 export type { DeepPartial } from './model/deep-merge'
 export {
+  exportMasterStylesheet,
   exportSlideStylesheet,
   exportTokensAsCssVariables,
 } from './model/export-tokens'

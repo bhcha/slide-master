@@ -303,6 +303,7 @@ export function App() {
             layoutConfig={layoutConfig}
             layoutId={layoutId}
             layouts={layouts}
+            masterConfig={masterConfig}
             onApplyToAll={handleApplyToAll}
             onGlobalFrameChange={handleGlobalFrameChange}
             onLayoutIdChange={setLayoutId}
