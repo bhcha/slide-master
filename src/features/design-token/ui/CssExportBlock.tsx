@@ -2,7 +2,10 @@
 
 import { useState } from 'react'
 
-import { exportTokensAsCssVariables } from '@/features/design-token/model/export-tokens'
+import {
+  exportSlideStylesheet,
+  exportTokensAsCssVariables,
+} from '@/features/design-token/model/export-tokens'
 import { editorTheme } from './editor-theme'
 
 function CopyIcon({ size = 14 }: { size?: number }) {
@@ -40,16 +43,21 @@ function CheckIcon({ size = 14 }: { size?: number }) {
   )
 }
 
+type ExportMode = 'full' | 'variables'
+
 type CssExportBlockProps = {
   compact?: boolean
 }
 
 export function CssExportBlock({ compact = false }: CssExportBlockProps) {
-  const cssVariables = exportTokensAsCssVariables()
+  const [mode, setMode] = useState<ExportMode>('full')
   const [copied, setCopied] = useState(false)
 
+  const content =
+    mode === 'full' ? exportSlideStylesheet() : exportTokensAsCssVariables()
+
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(cssVariables)
+    await navigator.clipboard.writeText(content)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
@@ -58,10 +66,40 @@ export function CssExportBlock({ compact = false }: CssExportBlockProps) {
     <div style={{ display: 'grid', gap: 8 }}>
       <div
         style={{
+          alignItems: 'center',
           display: 'flex',
-          justifyContent: 'flex-end',
+          gap: 6,
+          justifyContent: 'space-between',
         }}
       >
+        <div style={{ display: 'flex', gap: 4 }}>
+          {(
+            [
+              ['full', 'Full'],
+              ['variables', 'Variables'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setMode(id)}
+              style={{
+                background:
+                  mode === id ? editorTheme.accent : 'transparent',
+                border: `1px solid ${mode === id ? editorTheme.accent : editorTheme.border}`,
+                borderRadius: 6,
+                color: mode === id ? '#fff' : editorTheme.textSecondary,
+                cursor: 'pointer',
+                fontSize: 10,
+                fontWeight: 600,
+                padding: '3px 8px',
+              }}
+              type='button'
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <button
           onClick={handleCopy}
           style={{
@@ -97,7 +135,7 @@ export function CssExportBlock({ compact = false }: CssExportBlockProps) {
           wordBreak: 'break-word',
         }}
       >
-        <code>{cssVariables}</code>
+        <code>{content}</code>
       </pre>
     </div>
   )

@@ -6,7 +6,10 @@ export {
   typography,
 } from './model'
 export type { SlideTokens, TextStyleToken } from './model'
-export { exportTokensAsCssVariables } from './model/export-tokens'
+export {
+  exportSlideStylesheet,
+  exportTokensAsCssVariables,
+} from './model/export-tokens'
 export {
   slideTokensSchema,
   textStyleTokenSchema,
