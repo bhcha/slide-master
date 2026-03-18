@@ -1,5 +1,3 @@
-'use client'
-
 import { getLayout } from '@/features/layout-registry/model/registry'
 import type { SlideDefinition } from '@/features/slide-master/model/types'
 import { useSlideMaster } from '@/features/slide-master/ui/SlideMasterProvider'

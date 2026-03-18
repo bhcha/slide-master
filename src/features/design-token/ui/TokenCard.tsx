@@ -1,5 +1,3 @@
-'use client'
-
 import { type CSSProperties, type ReactNode, useState } from 'react'
 
 import { editorTheme } from './editor-theme'

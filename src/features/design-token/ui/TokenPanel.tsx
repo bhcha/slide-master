@@ -1,5 +1,3 @@
-'use client'
-
 import { useState } from 'react'
 
 import { editorTheme } from './editor-theme'

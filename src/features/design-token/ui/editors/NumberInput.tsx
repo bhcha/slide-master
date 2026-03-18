@@ -1,5 +1,3 @@
-'use client'
-
 import { editorTheme } from '../editor-theme'
 
 type NumberInputProps = {

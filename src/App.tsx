@@ -1,5 +1,3 @@
-'use client'
-
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { baseSlideTokens, type SlideTokens } from '@/features/design-token/model'
@@ -16,7 +14,7 @@ import { renderMasterFrame } from '@/features/slide-master/ui/render-master-fram
 import { ShowcaseSlideBody } from '@/features/slide-master/ui/ShowcaseSlideBody'
 import { useSlideScale } from '@/features/slide-master/ui/useSlideScale'
 
-export default function HomePage() {
+export function App() {
   const [tokens, setTokens] = useState<SlideTokens | null>(null)
   const [frame, setFrame] = useState<FrameConfig | null>(null)
   const [loaded, setLoaded] = useState(false)

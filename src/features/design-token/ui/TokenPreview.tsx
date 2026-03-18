@@ -1,5 +1,3 @@
-'use client'
-
 import { ColorSwatchGrid } from './ColorSwatchGrid'
 import { CssExportBlock } from './CssExportBlock'
 import { RadiusGrid } from './RadiusGrid'
