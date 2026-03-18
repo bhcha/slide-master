@@ -1,4 +1,5 @@
 import type { SlideTokens } from '@/features/design-token/model'
+import type { DeepPartial } from '@/features/design-token/model/deep-merge'
 import type { LayoutId } from '@/features/layout-registry/model/types'
 
 export type FrameItemVariant = 'badge' | 'text'
@@ -56,3 +57,14 @@ export type TextSlideDefinition = BaseSlideDefinition & {
 }
 
 export type SlideDefinition = TextSlideDefinition
+
+export type LayoutConfig = {
+  frameOverrides?: DeepPartial<FrameConfig>
+  tokenOverrides?: DeepPartial<SlideTokens>
+}
+
+export type MasterConfig = {
+  frame: FrameConfig
+  layouts: Record<string, LayoutConfig>
+  tokens: SlideTokens
+}

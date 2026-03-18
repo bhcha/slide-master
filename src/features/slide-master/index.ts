@@ -12,6 +12,8 @@ export type {
   HeaderFrame,
   SlideDefinition,
   SlideMaster,
+  LayoutConfig,
+  MasterConfig,
   NarrationBar,
   TextSlideDefinition,
 } from './model/types'

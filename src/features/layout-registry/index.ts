@@ -1,8 +1,16 @@
-export { getLayout, layoutRegistry, registerLayout } from './model/registry'
+export { getAllLayouts, getLayout, registerLayout } from './model/registry'
 export type {
+  BlankCanvasSlots,
   HeaderBodyFooterSlots,
   LayoutDefinition,
+  LayoutFeatures,
   LayoutId,
   LayoutRenderProps,
+  TitleOnlySlots,
+  TwoColumnSlots,
 } from './model/types'
+export { BlankCanvasLayout } from './ui/BlankCanvas/BlankCanvasLayout'
 export { HeaderBodyFooterLayout } from './ui/HeaderBodyFooter/HeaderBodyFooterLayout'
+export { SlideShell } from './ui/SlideShell'
+export { TitleOnlyLayout } from './ui/TitleOnly/TitleOnlyLayout'
+export { TwoColumnLayout } from './ui/TwoColumn/TwoColumnLayout'
