@@ -215,24 +215,7 @@ export function App() {
       return (
         <LayoutComponent
           slots={{
-            content: (
-              <div
-                style={{
-                  alignContent: 'center',
-                  background: resolvedTokens.colors.primary,
-                  color: resolvedTokens.colors.onPrimary,
-                  display: 'grid',
-                  fontFamily: resolvedTokens.typography.heading.fontFamily,
-                  fontSize: resolvedTokens.typography.heading.fontSize,
-                  fontWeight: resolvedTokens.typography.heading.fontWeight,
-                  height: '100%',
-                  justifyItems: 'center',
-                  textAlign: 'center',
-                }}
-              >
-                Full Canvas
-              </div>
-            ),
+            content: <ShowcaseSlideBody tokens={resolvedTokens} />,
             narrationBar,
           }}
           tokens={resolvedTokens}
