@@ -10,8 +10,6 @@ import { SlidePreview } from './SlidePreview'
 export function DeckScreen() {
   const { addSlide, deck, loaded, masterConfig, removeSlide, saveDeck, updateSlide } = useDeckConfig()
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [saving, setSaving] = useState(false)
-  const [saved, setSaved] = useState(false)
   const [showExport, setShowExport] = useState(false)
 
   const selectedSlide = deck.slides.find((s) => s.id === selectedId)
@@ -32,18 +30,6 @@ export function DeckScreen() {
     if (!selectedId) return
     updateSlide(selectedId, { layoutId })
   }, [selectedId, updateSlide])
-
-  const handleSave = async () => {
-    if (saving) return
-    setSaving(true)
-    try {
-      await saveDeck()
-      setSaved(true)
-      setTimeout(() => setSaved(false), 1500)
-    } finally {
-      setSaving(false)
-    }
-  }
 
   if (!loaded || !masterConfig) {
     return (
@@ -69,60 +55,12 @@ export function DeckScreen() {
       <SlidePreview masterConfig={masterConfig} slide={selectedSlide} />
 
       <SlideEditorPanel
+        onExport={() => setShowExport(true)}
         onLayoutChange={handleLayoutChange}
+        onSave={saveDeck}
         onSlotChange={handleSlotChange}
         slide={selectedSlide}
       />
-
-      {/* Floating buttons */}
-      <div
-        style={{
-          bottom: 16,
-          display: 'flex',
-          gap: 8,
-          left: '50%',
-          position: 'absolute',
-          transform: 'translateX(-50%)',
-          zIndex: 10,
-        }}
-      >
-        <button
-          disabled={saving}
-          onClick={handleSave}
-          style={{
-            background: saved ? '#2d8a4e' : editorTheme.primary,
-            border: 'none',
-            borderRadius: 8,
-            boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
-            color: '#fff',
-            cursor: saving ? 'wait' : 'pointer',
-            fontSize: 12,
-            fontWeight: 600,
-            opacity: saving ? 0.5 : 1,
-            padding: '8px 24px',
-          }}
-          type="button"
-        >
-          {saved ? 'Saved!' : 'Save'}
-        </button>
-        <button
-          onClick={() => setShowExport(true)}
-          style={{
-            background: editorTheme.surface,
-            border: `1px solid ${editorTheme.border}`,
-            borderRadius: 8,
-            boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
-            color: editorTheme.textPrimary,
-            cursor: 'pointer',
-            fontSize: 12,
-            fontWeight: 600,
-            padding: '8px 24px',
-          }}
-          type="button"
-        >
-          Export
-        </button>
-      </div>
 
       {showExport && (
         <DeckExportPanel
