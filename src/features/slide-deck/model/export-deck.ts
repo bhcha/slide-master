@@ -4,15 +4,34 @@ import type { MasterConfig } from '@/features/slide-master/model/types'
 import { layoutSlotSchema } from './slot-schema'
 import type { DeckConfig } from './types'
 
+export type DeckExportSlide = {
+  content: Record<string, string>
+  id: string
+  layoutClass: string
+  layoutId: string
+  prompts: Record<string, string>
+}
+
 export type DeckExportData = {
   css: string
   masterConfig: MasterConfig
-  slides: Array<{
-    id: string
-    layoutClass: string
-    layoutId: string
-    slots: Record<string, string>
-  }>
+  slides: DeckExportSlide[]
+}
+
+function splitSlots(layoutId: string, slots: Record<string, string>): { content: Record<string, string>; prompts: Record<string, string> } {
+  const schema = layoutSlotSchema[layoutId] ?? []
+  const content: Record<string, string> = {}
+  const prompts: Record<string, string> = {}
+  for (const field of schema) {
+    const value = slots[field.key]
+    if (!value) continue
+    if (field.type === 'prompt') {
+      prompts[field.key] = value
+    } else {
+      content[field.key] = value
+    }
+  }
+  return { content, prompts }
 }
 
 export function exportDeckAsJson(
@@ -22,12 +41,16 @@ export function exportDeckAsJson(
   return {
     css: exportMasterStylesheet(masterConfig),
     masterConfig,
-    slides: deck.slides.map((s) => ({
-      id: s.id,
-      layoutClass: `layout-${s.layoutId}`,
-      layoutId: s.layoutId,
-      slots: s.slots,
-    })),
+    slides: deck.slides.map((s) => {
+      const { content, prompts } = splitSlots(s.layoutId, s.slots)
+      return {
+        content,
+        id: s.id,
+        layoutClass: `layout-${s.layoutId}`,
+        layoutId: s.layoutId,
+        prompts,
+      }
+    }),
   }
 }
 
@@ -131,17 +154,36 @@ export function exportDeckAsMarkdown(
     lines.push(`### Slide ${i + 1}: ${layoutLabel}`)
     lines.push(`- Layout: \`${slide.layoutId}\` (class: \`layout-${slide.layoutId}\`)`)
     lines.push('')
-    const filledSlots = Object.entries(slide.slots).filter(([, v]) => v)
-    if (filledSlots.length > 0) {
-      lines.push('| Slot | Content |')
-      lines.push('|------|---------|')
-      for (const [key, value] of filledSlots) {
+    const { content, prompts } = splitSlots(slide.layoutId, slide.slots)
+    const contentEntries = Object.entries(content).filter(([, v]) => v)
+    const promptEntries = Object.entries(prompts).filter(([, v]) => v)
+
+    if (contentEntries.length > 0) {
+      lines.push('**Content (fixed text):**')
+      lines.push('')
+      lines.push('| Slot | Value |')
+      lines.push('|------|-------|')
+      for (const [key, value] of contentEntries) {
         lines.push(`| ${key} | ${value.replace(/\n/g, ' ')} |`)
       }
-    } else {
-      lines.push('*No content defined*')
     }
     lines.push('')
+
+    if (promptEntries.length > 0) {
+      lines.push('**Prompts (for AI generation):**')
+      lines.push('')
+      lines.push('| Slot | Prompt |')
+      lines.push('|------|--------|')
+      for (const [key, value] of promptEntries) {
+        lines.push(`| ${key} | ${value.replace(/\n/g, ' ')} |`)
+      }
+      lines.push('')
+    }
+
+    if (contentEntries.length === 0 && promptEntries.length === 0) {
+      lines.push('*No content defined*')
+      lines.push('')
+    }
   }
 
   // CSS reference

@@ -35,6 +35,31 @@ export function SlideEditorPanel({
   }
 
   const fields = layoutSlotSchema[slide.layoutId] ?? []
+  const contentFields = fields.filter((f) => f.type === 'content')
+  const promptFields = fields.filter((f) => f.type === 'prompt')
+
+  const renderField = (field: typeof fields[number]) => {
+    if (field.multiline) {
+      return (
+        <TextArea
+          key={field.key}
+          label={field.label}
+          onChange={(v) => onSlotChange(field.key, v)}
+          placeholder={field.label}
+          value={slide.slots[field.key] ?? ''}
+        />
+      )
+    }
+    return (
+      <TextInput
+        key={field.key}
+        label={field.label}
+        onChange={(v) => onSlotChange(field.key, v)}
+        placeholder={field.label}
+        value={slide.slots[field.key] ?? ''}
+      />
+    )
+  }
 
   return (
     <aside
@@ -57,9 +82,9 @@ export function SlideEditorPanel({
             onChange={(e) => onLayoutChange(e.target.value)}
             style={{
               background: editorTheme.inputBackground,
-              border: `1px solid ${editorTheme.border}`,
+              border: `1px solid ${slide.layoutId ? editorTheme.border : editorTheme.primary}`,
               borderRadius: 4,
-              color: editorTheme.textPrimary,
+              color: slide.layoutId ? editorTheme.textPrimary : editorTheme.textSecondary,
               fontSize: 11,
               height: 26,
               padding: '0 4px',
@@ -67,6 +92,7 @@ export function SlideEditorPanel({
             }}
             value={slide.layoutId}
           >
+            <option disabled value="">Select layout...</option>
             {layouts.map((l) => (
               <option key={l.id} value={l.id}>{l.label}</option>
             ))}
@@ -75,28 +101,37 @@ export function SlideEditorPanel({
       </div>
 
       {/* Slot fields */}
-      <div style={{ display: 'grid', gap: 8, overflowY: 'auto', padding: '12px' }}>
-        {fields.map((field) => (
-          field.multiline ? (
-            <TextArea
-              key={field.key}
-              label={field.label}
-              onChange={(v) => onSlotChange(field.key, v)}
-              placeholder={field.label}
-              value={slide.slots[field.key] ?? ''}
-            />
-          ) : (
-            <TextInput
-              key={field.key}
-              label={field.label}
-              onChange={(v) => onSlotChange(field.key, v)}
-              placeholder={field.label}
-              value={slide.slots[field.key] ?? ''}
-            />
-          )
-        ))}
+      <div style={{ alignContent: 'start', display: 'grid', gap: 12, overflowY: 'auto', padding: '12px' }}>
+        {!slide.layoutId && (
+          <p style={{ color: editorTheme.textSecondary, fontSize: 11 }}>
+            Select a layout to start editing
+          </p>
+        )}
 
-        {fields.length === 0 && (
+        {contentFields.length > 0 && (
+          <div style={{ display: 'grid', gap: 6 }}>
+            <span style={{ color: editorTheme.textSecondary, fontSize: 10, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+              Content
+            </span>
+            {contentFields.map(renderField)}
+          </div>
+        )}
+
+        {promptFields.length > 0 && (
+          <div style={{ display: 'grid', gap: 6 }}>
+            <div style={{ alignItems: 'center', display: 'flex', gap: 6 }}>
+              <span style={{ color: editorTheme.primary, fontSize: 10, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+                Prompt
+              </span>
+              <span style={{ background: editorTheme.primary, borderRadius: 3, color: '#fff', fontSize: 8, fontWeight: 700, padding: '1px 4px' }}>
+                AI
+              </span>
+            </div>
+            {promptFields.map(renderField)}
+          </div>
+        )}
+
+        {slide.layoutId && fields.length === 0 && (
           <p style={{ color: editorTheme.textSecondary, fontSize: 11 }}>
             No editable slots for this layout
           </p>

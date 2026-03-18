@@ -31,8 +31,8 @@ export function useDeckConfig() {
     return () => { cancelled = true }
   }, [])
 
-  const addSlide = useCallback((layoutId: string) => {
-    const newSlide: SlideEntry = { id: generateId(), layoutId, slots: {} }
+  const addSlide = useCallback(() => {
+    const newSlide: SlideEntry = { id: generateId(), layoutId: '', slots: {} }
     setDeck((prev) => ({ slides: [...prev.slides, newSlide] }))
     return newSlide.id
   }, [])

@@ -1,36 +1,39 @@
+export type SlotType = 'content' | 'prompt'
+
 export type SlotFieldDef = {
   key: string
   label: string
   multiline?: boolean
+  type: SlotType
 }
 
 export const layoutSlotSchema: Record<string, SlotFieldDef[]> = {
   'blank-canvas': [
-    { key: 'contentPrompt', label: 'Content', multiline: true },
-    { key: 'narration', label: 'Narration', multiline: true },
+    { key: 'contentPrompt', label: 'Content', multiline: true, type: 'prompt' },
+    { key: 'narration', label: 'Narration', multiline: true, type: 'content' },
   ],
   'header-body-footer': [
-    { key: 'headerTag', label: 'Header Tag' },
-    { key: 'headerTitle', label: 'Header Title' },
-    { key: 'headerSubtitle', label: 'Header Subtitle' },
-    { key: 'bodyPrompt', label: 'Body', multiline: true },
-    { key: 'footerLeft', label: 'Footer Left' },
-    { key: 'footerRight', label: 'Footer Right' },
-    { key: 'narration', label: 'Narration', multiline: true },
+    { key: 'headerTag', label: 'Header Tag', type: 'content' },
+    { key: 'headerTitle', label: 'Header Title', type: 'content' },
+    { key: 'headerSubtitle', label: 'Header Subtitle', type: 'content' },
+    { key: 'bodyPrompt', label: 'Body', multiline: true, type: 'prompt' },
+    { key: 'footerLeft', label: 'Footer Left', type: 'content' },
+    { key: 'footerRight', label: 'Footer Right', type: 'content' },
+    { key: 'narration', label: 'Narration', multiline: true, type: 'content' },
   ],
   'title-only': [
-    { key: 'title', label: 'Title' },
-    { key: 'subtitle', label: 'Subtitle' },
-    { key: 'narration', label: 'Narration', multiline: true },
+    { key: 'title', label: 'Title', type: 'content' },
+    { key: 'subtitle', label: 'Subtitle', type: 'content' },
+    { key: 'narration', label: 'Narration', multiline: true, type: 'content' },
   ],
   'two-column': [
-    { key: 'headerTag', label: 'Header Tag' },
-    { key: 'headerTitle', label: 'Header Title' },
-    { key: 'headerSubtitle', label: 'Header Subtitle' },
-    { key: 'leftPrompt', label: 'Left Column', multiline: true },
-    { key: 'rightPrompt', label: 'Right Column', multiline: true },
-    { key: 'footerLeft', label: 'Footer Left' },
-    { key: 'footerRight', label: 'Footer Right' },
-    { key: 'narration', label: 'Narration', multiline: true },
+    { key: 'headerTag', label: 'Header Tag', type: 'content' },
+    { key: 'headerTitle', label: 'Header Title', type: 'content' },
+    { key: 'headerSubtitle', label: 'Header Subtitle', type: 'content' },
+    { key: 'leftPrompt', label: 'Left Column', multiline: true, type: 'prompt' },
+    { key: 'rightPrompt', label: 'Right Column', multiline: true, type: 'prompt' },
+    { key: 'footerLeft', label: 'Footer Left', type: 'content' },
+    { key: 'footerRight', label: 'Footer Right', type: 'content' },
+    { key: 'narration', label: 'Narration', multiline: true, type: 'content' },
   ],
 }

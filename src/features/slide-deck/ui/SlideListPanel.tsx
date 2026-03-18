@@ -1,11 +1,9 @@
-import { useState } from 'react'
-
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
 import { getAllLayouts } from '@/features/layout-registry/model/registry'
 import type { SlideEntry } from '../model/types'
 
 type SlideListPanelProps = {
-  onAdd: (layoutId: string) => string
+  onAdd: () => string
   onRemove: (id: string) => void
   onSelect: (id: string) => void
   selectedId: string | null
@@ -19,13 +17,11 @@ export function SlideListPanel({
   selectedId,
   slides,
 }: SlideListPanelProps) {
-  const [showPicker, setShowPicker] = useState(false)
   const layouts = getAllLayouts()
 
-  const handleAdd = (layoutId: string) => {
-    const newId = onAdd(layoutId)
+  const handleAdd = () => {
+    const newId = onAdd()
     onSelect(newId)
-    setShowPicker(false)
   }
 
   return (
@@ -65,7 +61,7 @@ export function SlideListPanel({
           >
             <div style={{ minWidth: 0 }}>
               <div style={{ color: editorTheme.textPrimary, fontSize: 11, fontWeight: 600 }}>
-                {index + 1}. {layouts.find((l) => l.id === slide.layoutId)?.label ?? slide.layoutId}
+                {index + 1}. {slide.layoutId ? (layouts.find((l) => l.id === slide.layoutId)?.label ?? slide.layoutId) : 'No layout'}
               </div>
               <div style={{ color: editorTheme.textSecondary, fontSize: 9, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {Object.values(slide.slots).filter(Boolean).join(' / ') || 'Empty'}
@@ -83,9 +79,9 @@ export function SlideListPanel({
       </div>
 
       {/* Add button */}
-      <div style={{ borderTop: `1px solid ${editorTheme.border}`, padding: 8, position: 'relative' }}>
+      <div style={{ borderTop: `1px solid ${editorTheme.border}`, padding: 8 }}>
         <button
-          onClick={() => setShowPicker((v) => !v)}
+          onClick={handleAdd}
           style={{
             background: editorTheme.primary,
             border: 'none',
@@ -101,46 +97,6 @@ export function SlideListPanel({
         >
           + Add Slide
         </button>
-
-        {showPicker && (
-          <div
-            style={{
-              background: editorTheme.surface,
-              border: `1px solid ${editorTheme.border}`,
-              borderRadius: 6,
-              bottom: '100%',
-              boxShadow: '0 -4px 12px rgba(0,0,0,0.3)',
-              display: 'grid',
-              gap: 2,
-              left: 8,
-              marginBottom: 4,
-              padding: 4,
-              position: 'absolute',
-              right: 8,
-              zIndex: 10,
-            }}
-          >
-            {layouts.map((l) => (
-              <button
-                key={l.id}
-                onClick={() => handleAdd(l.id)}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  borderRadius: 4,
-                  color: editorTheme.textPrimary,
-                  cursor: 'pointer',
-                  fontSize: 11,
-                  padding: '6px 8px',
-                  textAlign: 'left',
-                }}
-                type="button"
-              >
-                {l.label}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   )
