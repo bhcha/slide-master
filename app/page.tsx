@@ -17,11 +17,13 @@ const SLIDE_HEIGHT = 720
 const defaultFrame: FrameConfig = {
   footer: {
     align: 'left',
+    borderTop: true,
     left: { text: 'Slide Master' },
     right: { text: 'Token Showcase' },
   },
   header: {
     align: 'center',
+    borderBottom: true,
     tag: { text: 'PREVIEW', variant: 'badge' },
     title: { text: '슬라이드 마스터 프리뷰' },
     subtitle: { text: '토큰이 적용된 실시간 미리보기' },
@@ -92,7 +94,9 @@ export default function HomePage() {
               slots={{
                 body: <ShowcaseSlideBody tokens={tokens} />,
                 footer,
+                footerBorderTop: frame.footer?.borderTop,
                 header,
+                headerBorderBottom: frame.header?.borderBottom,
                 subtitleBar,
               }}
               tokens={tokens}

@@ -9,6 +9,8 @@ const stackStyle = (gap: number): CSSProperties => ({
 })
 
 type ExtendedSlots = HeaderBodyFooterSlots & {
+  headerBorderBottom?: boolean
+  footerBorderTop?: boolean
   subtitleBar?: ReactNode
 }
 
@@ -16,6 +18,9 @@ export function HeaderBodyFooterLayout({
   slots,
   tokens,
 }: LayoutRenderProps<ExtendedSlots>) {
+  const showHeaderBorder = slots.headerBorderBottom !== false
+  const showFooterBorder = slots.footerBorderTop !== false
+
   return (
     <div
       style={{
@@ -37,7 +42,9 @@ export function HeaderBodyFooterLayout({
         style={{
           ...stackStyle(tokens.spacing.itemGap),
           alignContent: 'center',
-          borderBottom: `1px solid ${tokens.colors.border}`,
+          borderBottom: showHeaderBorder
+            ? `1px solid ${tokens.colors.border}`
+            : 'none',
           minHeight: 0,
           paddingBottom: tokens.spacing.sectionGap,
           paddingTop: tokens.spacing.pageY,
@@ -62,7 +69,9 @@ export function HeaderBodyFooterLayout({
       <footer
         style={{
           alignItems: 'center',
-          borderTop: `1px solid ${tokens.colors.border}`,
+          borderTop: showFooterBorder
+            ? `1px solid ${tokens.colors.border}`
+            : 'none',
           display: 'flex',
           minHeight: 0,
           paddingBottom: tokens.spacing.pageY,

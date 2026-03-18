@@ -10,6 +10,7 @@ import { ColorInput } from './editors/ColorInput'
 import { NumberInput } from './editors/NumberInput'
 import { SelectInput } from './editors/SelectInput'
 import { TextInput } from './editors/TextInput'
+import { ToggleRow } from './editors/ToggleRow'
 import { TokenCard } from './TokenCard'
 
 function ExportIcon({ size = 16 }: { size?: number }) {
@@ -144,7 +145,7 @@ export function MasterEditorPanel({
           <div style={{ display: 'grid', gap: 10 }}>
             {/* Frame: Header */}
             <TokenCard collapsible compact title='Header Frame'>
-              <div style={{ display: 'grid', gap: 8 }}>
+              <div style={{ display: 'grid', gap: 10 }}>
                 <SelectInput
                   label='Align'
                   onChange={(v) =>
@@ -162,81 +163,137 @@ export function MasterEditorPanel({
                   ]}
                   value={frame.header?.align ?? 'center'}
                 />
-                <TextInput
-                  label='Tag'
-                  onChange={(v) =>
+                <ToggleRow
+                  checked={frame.header?.borderBottom !== false}
+                  label='Bottom Border'
+                  onChange={(on) =>
                     onFrameChange({
                       ...frame,
                       header: {
                         ...frame.header,
-                        tag: v
-                          ? {
-                              text: v,
-                              variant: frame.header?.tag?.variant ?? 'badge',
-                            }
+                        borderBottom: on,
+                      },
+                    })
+                  }
+                />
+                <ToggleRow
+                  checked={!!frame.header?.tag}
+                  label='Tag'
+                  onChange={(on) =>
+                    onFrameChange({
+                      ...frame,
+                      header: {
+                        ...frame.header,
+                        tag: on
+                          ? { text: frame.header?.tag?.text || 'INTRO', variant: 'badge' }
                           : undefined,
                       },
                     })
                   }
-                  placeholder='INTRO, CONCEPT...'
-                  value={frame.header?.tag?.text ?? ''}
-                />
-                {frame.header?.tag?.text && (
-                  <SelectInput
-                    label='Tag style'
+                >
+                  <div style={{ display: 'grid', gap: 6 }}>
+                    <TextInput
+                      label='Text'
+                      onChange={(v) =>
+                        onFrameChange({
+                          ...frame,
+                          header: {
+                            ...frame.header,
+                            tag: { ...frame.header!.tag!, text: v },
+                          },
+                        })
+                      }
+                      placeholder='INTRO, CONCEPT...'
+                      value={frame.header?.tag?.text ?? ''}
+                    />
+                    <SelectInput
+                      label='Style'
+                      onChange={(v) =>
+                        onFrameChange({
+                          ...frame,
+                          header: {
+                            ...frame.header,
+                            tag: {
+                              ...frame.header!.tag!,
+                              variant: v as 'badge' | 'text',
+                            },
+                          },
+                        })
+                      }
+                      options={[
+                        { label: 'Badge', value: 'badge' },
+                        { label: 'Text', value: 'text' },
+                      ]}
+                      value={frame.header?.tag?.variant ?? 'badge'}
+                    />
+                  </div>
+                </ToggleRow>
+                <ToggleRow
+                  checked={!!frame.header?.title}
+                  label='Title'
+                  onChange={(on) =>
+                    onFrameChange({
+                      ...frame,
+                      header: {
+                        ...frame.header,
+                        title: on
+                          ? { text: frame.header?.title?.text || '슬라이드 제목' }
+                          : undefined,
+                      },
+                    })
+                  }
+                >
+                  <TextInput
+                    label='Text'
                     onChange={(v) =>
                       onFrameChange({
                         ...frame,
                         header: {
                           ...frame.header,
-                          tag: {
-                            ...frame.header!.tag!,
-                            variant: v as 'badge' | 'text',
-                          },
+                          title: { ...frame.header!.title!, text: v },
                         },
                       })
                     }
-                    options={[
-                      { label: 'Badge', value: 'badge' },
-                      { label: 'Text', value: 'text' },
-                    ]}
-                    value={frame.header?.tag?.variant ?? 'badge'}
+                    placeholder='슬라이드 제목'
+                    value={frame.header?.title?.text ?? ''}
                   />
-                )}
-                <TextInput
-                  label='Title'
-                  onChange={(v) =>
-                    onFrameChange({
-                      ...frame,
-                      header: {
-                        ...frame.header,
-                        title: v ? { text: v } : undefined,
-                      },
-                    })
-                  }
-                  placeholder='슬라이드 제목'
-                  value={frame.header?.title?.text ?? ''}
-                />
-                <TextInput
+                </ToggleRow>
+                <ToggleRow
+                  checked={!!frame.header?.subtitle}
                   label='Subtitle'
-                  onChange={(v) =>
+                  onChange={(on) =>
                     onFrameChange({
                       ...frame,
                       header: {
                         ...frame.header,
-                        subtitle: v ? { text: v } : undefined,
+                        subtitle: on
+                          ? { text: frame.header?.subtitle?.text || '부제목' }
+                          : undefined,
                       },
                     })
                   }
-                  placeholder='부제목 (optional)'
-                  value={frame.header?.subtitle?.text ?? ''}
-                />
+                >
+                  <TextInput
+                    label='Text'
+                    onChange={(v) =>
+                      onFrameChange({
+                        ...frame,
+                        header: {
+                          ...frame.header,
+                          subtitle: { ...frame.header!.subtitle!, text: v },
+                        },
+                      })
+                    }
+                    placeholder='부제목'
+                    value={frame.header?.subtitle?.text ?? ''}
+                  />
+                </ToggleRow>
               </div>
             </TokenCard>
 
             {/* Frame: Footer */}
             <TokenCard collapsible compact title='Footer Frame'>
-              <div style={{ display: 'grid', gap: 8 }}>
+              <div style={{ display: 'grid', gap: 10 }}>
                 <SelectInput
                   label='Align'
                   onChange={(v) =>
@@ -254,34 +311,79 @@ export function MasterEditorPanel({
                   ]}
                   value={frame.footer?.align ?? 'left'}
                 />
-                <TextInput
+                <ToggleRow
+                  checked={frame.footer?.borderTop !== false}
+                  label='Top Border'
+                  onChange={(on) =>
+                    onFrameChange({
+                      ...frame,
+                      footer: {
+                        ...frame.footer,
+                        borderTop: on,
+                      },
+                    })
+                  }
+                />
+                <ToggleRow
+                  checked={!!frame.footer?.left}
                   label='Left'
-                  onChange={(v) =>
+                  onChange={(on) =>
                     onFrameChange({
                       ...frame,
                       footer: {
                         ...frame.footer,
-                        left: v ? { text: v } : undefined,
+                        left: on
+                          ? { text: frame.footer?.left?.text || 'Footer Left' }
+                          : undefined,
                       },
                     })
                   }
-                  placeholder='왼쪽 텍스트'
-                  value={frame.footer?.left?.text ?? ''}
-                />
-                <TextInput
+                >
+                  <TextInput
+                    label='Text'
+                    onChange={(v) =>
+                      onFrameChange({
+                        ...frame,
+                        footer: {
+                          ...frame.footer,
+                          left: { ...frame.footer!.left!, text: v },
+                        },
+                      })
+                    }
+                    placeholder='왼쪽 텍스트'
+                    value={frame.footer?.left?.text ?? ''}
+                  />
+                </ToggleRow>
+                <ToggleRow
+                  checked={!!frame.footer?.right}
                   label='Right'
-                  onChange={(v) =>
+                  onChange={(on) =>
                     onFrameChange({
                       ...frame,
                       footer: {
                         ...frame.footer,
-                        right: v ? { text: v } : undefined,
+                        right: on
+                          ? { text: frame.footer?.right?.text || 'Footer Right' }
+                          : undefined,
                       },
                     })
                   }
-                  placeholder='오른쪽 텍스트'
-                  value={frame.footer?.right?.text ?? ''}
-                />
+                >
+                  <TextInput
+                    label='Text'
+                    onChange={(v) =>
+                      onFrameChange({
+                        ...frame,
+                        footer: {
+                          ...frame.footer,
+                          right: { ...frame.footer!.right!, text: v },
+                        },
+                      })
+                    }
+                    placeholder='오른쪽 텍스트'
+                    value={frame.footer?.right?.text ?? ''}
+                  />
+                </ToggleRow>
               </div>
             </TokenCard>
 

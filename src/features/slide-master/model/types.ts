@@ -13,6 +13,7 @@ export type FrameAlign = 'center' | 'left'
 
 export type HeaderFrame = {
   align?: FrameAlign
+  borderBottom?: boolean
   subtitle?: FrameItem
   tag?: FrameItem
   title?: FrameItem
@@ -20,6 +21,7 @@ export type HeaderFrame = {
 
 export type FooterFrame = {
   align?: FrameAlign
+  borderTop?: boolean
   left?: FrameItem
   right?: FrameItem
 }
