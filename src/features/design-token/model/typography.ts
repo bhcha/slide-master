@@ -1,0 +1,83 @@
+export const typography = {
+  body: {
+    lg: {
+      fontFamily: 'Pretendard',
+      fontSize: 28,
+      fontWeight: 500,
+      letterSpacing: '-0.02em',
+      lineHeight: 1.5,
+    },
+    md: {
+      fontFamily: 'Pretendard',
+      fontSize: 20,
+      fontWeight: 500,
+      letterSpacing: '-0.01em',
+      lineHeight: 1.5,
+    },
+    sm: {
+      fontFamily: 'Pretendard',
+      fontSize: 16,
+      fontWeight: 500,
+      letterSpacing: '-0.01em',
+      lineHeight: 1.5,
+    },
+  },
+  caption: {
+    fontFamily: 'Pretendard',
+    fontSize: 18,
+    fontWeight: 500,
+    letterSpacing: '-0.01em',
+    lineHeight: 1.4,
+  },
+  code: {
+    fontFamily: 'JetBrains Mono',
+    fontSize: 18,
+    fontWeight: 500,
+    letterSpacing: '-0.02em',
+    lineHeight: 1.6,
+  },
+  headings: {
+    h1: {
+      fontFamily: 'Pretendard',
+      fontSize: 56,
+      fontWeight: 800,
+      letterSpacing: '-0.05em',
+      lineHeight: 1.08,
+    },
+    h2: {
+      fontFamily: 'Pretendard',
+      fontSize: 48,
+      fontWeight: 800,
+      letterSpacing: '-0.05em',
+      lineHeight: 1.1,
+    },
+    h3: {
+      fontFamily: 'Pretendard',
+      fontSize: 40,
+      fontWeight: 700,
+      letterSpacing: '-0.04em',
+      lineHeight: 1.12,
+    },
+    h4: {
+      fontFamily: 'Pretendard',
+      fontSize: 32,
+      fontWeight: 700,
+      letterSpacing: '-0.03em',
+      lineHeight: 1.2,
+    },
+    h5: {
+      fontFamily: 'Pretendard',
+      fontSize: 24,
+      fontWeight: 700,
+      letterSpacing: '-0.02em',
+      lineHeight: 1.25,
+    },
+    h6: {
+      fontFamily: 'Pretendard',
+      fontSize: 18,
+      fontWeight: 700,
+      letterSpacing: '-0.02em',
+      lineHeight: 1.3,
+    },
+  },
+} as const

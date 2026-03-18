@@ -1,9 +1,18 @@
+import { colors } from './colors'
+import { radius } from './radius'
+import { spacing } from './spacing'
+import { typography } from './typography'
+
 export type SlideTokens = {
   colors: {
     accent: string
     background: string
     foreground: string
+    heading: string
     muted: string
+    panel: string
+    panelBorder: string
+    textSecondary: string
   }
   radius: {
     lg: number
@@ -17,44 +26,42 @@ export type SlideTokens = {
     pageX: number
     pageY: number
     sectionGap: number
+    stackLg: number
+    stackMd: number
+    stackSm: number
   }
   typography: {
-    bodyFont: string
-    bodySize: number
-    captionSize: number
-    monoFont: string
-    titleFont: string
-    titleSize: number
+    body: {
+      lg: TextStyleToken
+      md: TextStyleToken
+      sm: TextStyleToken
+    }
+    caption: TextStyleToken
+    code: TextStyleToken
+    headings: {
+      h1: TextStyleToken
+      h2: TextStyleToken
+      h3: TextStyleToken
+      h4: TextStyleToken
+      h5: TextStyleToken
+      h6: TextStyleToken
+    }
   }
+}
+
+export type TextStyleToken = {
+  fontFamily: string
+  fontSize: number
+  fontWeight: number
+  letterSpacing: string
+  lineHeight: number
 }
 
 export const baseSlideTokens: SlideTokens = {
-  colors: {
-    accent: '#6b7a3d',
-    background: '#f5f0eb',
-    foreground: '#1f1f1f',
-    muted: '#667085',
-  },
-  radius: {
-    lg: 20,
-    md: 12,
-    xl: 28,
-  },
-  spacing: {
-    footerHeight: 96,
-    headerHeight: 120,
-    itemGap: 16,
-    pageX: 72,
-    pageY: 48,
-    sectionGap: 24,
-  },
-  typography: {
-    bodyFont: 'Pretendard',
-    bodySize: 28,
-    captionSize: 20,
-    monoFont: 'JetBrains Mono',
-    titleFont: 'Pretendard',
-    titleSize: 48,
-  },
+  colors,
+  radius,
+  spacing,
+  typography,
 }
 
+export { colors, radius, spacing, typography }

@@ -110,50 +110,51 @@ MVP에서는 하나의 레이아웃만 제공하지만, 구조는 처음부터 �
 
 ```text
 src/
-  app/
-    editor/
-      page.tsx
-    tokens/
-      page.tsx
-
-  shared/
-    config/
-    lib/
-    ui/
-
-  entities/
-    slide/
-      model/
-      ui/
-
   features/
-    slide-master/
-      model/
-        create-slide-master.ts
-        create-slide-theme.ts
-        types.ts
-      ui/
-        SlideMasterProvider.tsx
-        SlideRenderer.tsx
-
     design-token/
+      index.ts                    # barrel export
       model/
         colors.ts
         spacing.ts
         typography.ts
         radius.ts
-        index.ts
+        index.ts                  # SlideTokens, TextStyleToken 타입 및 baseSlideTokens
+        schema.ts                 # Zod 스키마 (런타임 검증)
+        export-tokens.ts          # CSS variable export
       ui/
-        TokenPreview.tsx
+        editor-theme.ts           # 에디터 UI 전용 테마 상수
+        TokenPreview.tsx           # 토큰 프리뷰 (compact/full)
+        TokenCard.tsx
+        ColorSwatchGrid.tsx
+        TypographySampleList.tsx
+        SpacingGrid.tsx
+        RadiusGrid.tsx
+        CssExportBlock.tsx
+
+    slide-master/
+      index.ts                    # barrel export
+      model/
+        create-slide-master.ts
+        create-slide-theme.ts     # deepMerge 기반, DeepPartial 타입
+        create-text-slide.ts      # Zod 런타임 검증 포함
+        types.ts                  # LayoutId는 layout-registry에서 import
+      ui/
+        SlideMasterProvider.tsx
+        SlideRenderer.tsx
+        TextSlideBody.tsx
+        render-frame-slots.tsx    # 프레임 슬롯 렌더링 유틸
 
     layout-registry/
+      index.ts                    # barrel export
       model/
-        registry.ts
-        types.ts
+        registry.ts               # Map 기반 registerLayout/getLayout API
+        types.ts                  # LayoutId, HeaderBodyFooterSlots 정의
       ui/
         HeaderBodyFooter/
           HeaderBodyFooterLayout.tsx
-          HeaderBodyFooter.slots.ts
+
+app/
+  page.tsx                        # 에디터 프리뷰 (editorTheme 사용)
 ```
 
 `fe_stec.md`의 FSD 원칙을 참고하되, 초기 규모에서는 과도하게 쪼개지지 않도록 `feature 중심`으로만 적용한다.
@@ -163,40 +164,62 @@ src/
 ## 핵심 타입
 
 ```ts
+export type TextStyleToken = {
+  fontFamily: string
+  fontSize: number
+  fontWeight: number
+  letterSpacing: string
+  lineHeight: number
+}
+
 export type SlideTokens = {
   colors: {
-    accent: string;
-    background: string;
-    foreground: string;
-    muted: string;
-  };
+    accent: string
+    background: string
+    foreground: string
+    heading: string
+    muted: string
+    panel: string
+    panelBorder: string
+    textSecondary: string
+  }
   radius: {
-    lg: number;
-    md: number;
-    xl: number;
-  };
+    lg: number
+    md: number
+    xl: number
+  }
   spacing: {
-    footerHeight: number;
-    headerHeight: number;
-    itemGap: number;
-    pageX: number;
-    pageY: number;
-    sectionGap: number;
-  };
+    footerHeight: number
+    headerHeight: number
+    itemGap: number
+    pageX: number
+    pageY: number
+    sectionGap: number
+    stackLg: number
+    stackMd: number
+    stackSm: number
+  }
   typography: {
-    bodyFont: string;
-    bodySize: number;
-    captionSize: number;
-    monoFont: string;
-    titleFont: string;
-    titleSize: number;
-  };
+    body: { lg: TextStyleToken; md: TextStyleToken; sm: TextStyleToken }
+    caption: TextStyleToken
+    code: TextStyleToken
+    headings: {
+      h1: TextStyleToken
+      h2: TextStyleToken
+      h3: TextStyleToken
+      h4: TextStyleToken
+      h5: TextStyleToken
+      h6: TextStyleToken
+    }
+  }
 }
 ```
 
 ```ts
+// layout-registry/model/types.ts 에 정의
 export type LayoutId = 'header-body-footer'
 
+// slide-master/model/types.ts 에 정의 (LayoutId는 layout-registry에서 import)
 export type SlideMaster = {
   layoutId: LayoutId
   tokens: SlideTokens
@@ -205,9 +228,9 @@ export type SlideMaster = {
 
 ```ts
 export type HeaderBodyFooterSlots = {
-  body: React.ReactNode
-  footer?: React.ReactNode
-  header?: React.ReactNode
+  body: ReactNode
+  footer?: ReactNode
+  header?: ReactNode
 }
 ```
 

@@ -23,8 +23,13 @@
 |:--|:--|:--|
 | **Tailwind CSS** | `v4.1.0 이상` | 토큰 기반 스타일링과 빠른 UI 구성에 적합 |
 | **ShadCN UI** | 최신 | 토큰 프리뷰, 설정 UI 같은 운영 화면을 빠르게 만들기 좋음 |
-| **class-variance-authority** | 프레임워크 호환 범위 내 최신 | 슬롯/컴포넌트 variant를 타입 안전하게 관리 |
-| **clsx** | 프레임워크 호환 범위 내 최신 | 조건부 class 조합 |
+
+### 필요 시 추가 (현재 미설치)
+
+| 이름 | 선택 이유 |
+|:--|:--|
+| **class-variance-authority** | 슬롯/컴포넌트 variant를 타입 안전하게 관리. Tailwind 도입 후 필요 시 추가 |
+| **clsx** | 조건부 class 조합. Tailwind 도입 후 필요 시 추가 |
 
 ## 영상 및 슬라이드 렌더링
 

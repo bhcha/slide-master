@@ -1,0 +1,14 @@
+export { createSlideMaster } from './model/create-slide-master'
+export { createSlideTheme } from './model/create-slide-theme'
+export type { SlideThemeOverrides } from './model/create-slide-theme'
+export { createTextSlide } from './model/create-text-slide'
+export type {
+  BaseSlideDefinition,
+  FrameText,
+  HeaderBodyFooterFrame,
+  SlideDefinition,
+  SlideMaster,
+  TextSlideDefinition,
+} from './model/types'
+export { SlideMasterProvider, useSlideMaster } from './ui/SlideMasterProvider'
+export { SlideRenderer } from './ui/SlideRenderer'
