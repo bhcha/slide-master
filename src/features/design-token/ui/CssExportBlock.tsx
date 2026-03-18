@@ -84,8 +84,8 @@ export function CssExportBlock({ compact = false }: CssExportBlockProps) {
               onClick={() => setMode(id)}
               style={{
                 background:
-                  mode === id ? editorTheme.accent : 'transparent',
-                border: `1px solid ${mode === id ? editorTheme.accent : editorTheme.border}`,
+                  mode === id ? editorTheme.primary : 'transparent',
+                border: `1px solid ${mode === id ? editorTheme.primary : editorTheme.border}`,
                 borderRadius: 6,
                 color: mode === id ? '#fff' : editorTheme.textSecondary,
                 cursor: 'pointer',
@@ -104,8 +104,8 @@ export function CssExportBlock({ compact = false }: CssExportBlockProps) {
           onClick={handleCopy}
           style={{
             alignItems: 'center',
-            background: copied ? editorTheme.accent : editorTheme.background,
-            border: `1px solid ${copied ? editorTheme.accent : editorTheme.border}`,
+            background: copied ? editorTheme.primary : editorTheme.background,
+            border: `1px solid ${copied ? editorTheme.primary : editorTheme.border}`,
             borderRadius: 8,
             color: copied ? '#fff' : editorTheme.textSecondary,
             cursor: 'pointer',

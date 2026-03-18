@@ -28,7 +28,6 @@ export function HeaderBodyFooterLayout({
           ? `${tokens.spacing.headerHeight}px minmax(0, 1fr) ${tokens.spacing.footerHeight}px auto`
           : `${tokens.spacing.headerHeight}px minmax(0, 1fr) ${tokens.spacing.footerHeight}px`,
         height: '100%',
-        minHeight: 720,
         overflow: 'hidden',
         paddingLeft: tokens.spacing.pageX,
         paddingRight: tokens.spacing.pageX,

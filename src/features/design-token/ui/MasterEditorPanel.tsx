@@ -120,8 +120,8 @@ export function MasterEditorPanel({
           onClick={() => setShowExport((v) => !v)}
           style={{
             alignItems: 'center',
-            background: showExport ? editorTheme.accent : 'transparent',
-            border: `1px solid ${showExport ? editorTheme.accent : editorTheme.border}`,
+            background: showExport ? editorTheme.primary : 'transparent',
+            border: `1px solid ${showExport ? editorTheme.primary : editorTheme.border}`,
             borderRadius: 8,
             color: showExport ? '#fff' : editorTheme.textSecondary,
             cursor: 'pointer',

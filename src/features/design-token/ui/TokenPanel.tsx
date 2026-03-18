@@ -74,9 +74,9 @@ export function TokenPanel() {
             style={{
               alignItems: 'center',
               background: showExport
-                ? editorTheme.accent
+                ? editorTheme.primary
                 : 'transparent',
-              border: `1px solid ${showExport ? editorTheme.accent : editorTheme.border}`,
+              border: `1px solid ${showExport ? editorTheme.primary : editorTheme.border}`,
               borderRadius: 8,
               color: showExport ? '#fff' : editorTheme.textSecondary,
               cursor: 'pointer',

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { baseSlideTokens, type SlideTokens } from '@/features/design-token/model'
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
@@ -9,6 +9,10 @@ import { HeaderBodyFooterLayout } from '@/features/layout-registry/ui/HeaderBody
 import type { FrameConfig } from '@/features/slide-master/model/types'
 import { renderMasterFrame } from '@/features/slide-master/ui/render-master-frame'
 import { ShowcaseSlideBody } from '@/features/slide-master/ui/ShowcaseSlideBody'
+import { useSlideScale } from '@/features/slide-master/ui/useSlideScale'
+
+const SLIDE_WIDTH = 1280
+const SLIDE_HEIGHT = 720
 
 const defaultFrame: FrameConfig = {
   footer: {
@@ -40,6 +44,8 @@ export default function HomePage() {
     },
   })
   const [frame, setFrame] = useState<FrameConfig>(defaultFrame)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const scale = useSlideScale(containerRef, SLIDE_WIDTH, SLIDE_HEIGHT)
 
   const { footer, header, subtitleBar } = renderMasterFrame(frame, tokens)
 
@@ -64,20 +70,25 @@ export default function HomePage() {
         }}
       >
         <div
+          ref={containerRef}
           style={{
+            alignItems: 'center',
             background: editorTheme.surface,
             border: `1px solid ${editorTheme.border}`,
             borderRadius: 24,
-            display: 'grid',
+            display: 'flex',
+            justifyContent: 'center',
             minHeight: 0,
-            overflow: 'auto',
-            padding: 12,
+            overflow: 'hidden',
+            padding: 24,
           }}
         >
           <div
             style={{
-              margin: '0 auto',
-              width: 'min(100%, 1100px)',
+              height: SLIDE_HEIGHT,
+              transform: `scale(${scale})`,
+              transformOrigin: 'center center',
+              width: SLIDE_WIDTH,
             }}
           >
             <HeaderBodyFooterLayout

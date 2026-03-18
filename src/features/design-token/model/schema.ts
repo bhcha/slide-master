@@ -12,7 +12,7 @@ export const textStyleTokenSchema = z.object({
 
 export const slideTokensSchema = z.object({
   colors: z.object({
-    accent: hexColor,
+    primary: hexColor,
     background: hexColor,
     foreground: hexColor,
     heading: hexColor,

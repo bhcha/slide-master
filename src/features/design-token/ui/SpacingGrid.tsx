@@ -65,7 +65,7 @@ export function SpacingGrid({ compact = false }: SpacingGridProps) {
           >
             <div
               style={{
-                background: editorTheme.accent,
+                background: editorTheme.primary,
                 borderRadius: 999,
                 height: 12,
                 width: `${Math.min(Math.max(value, 12), 240)}px`,

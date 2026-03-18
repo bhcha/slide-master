@@ -5,7 +5,7 @@ import { colors } from '@/features/design-token/model'
  * Used for the editor shell and token preview panel — NOT for slide rendering.
  */
 export const editorTheme = {
-  accent: colors.accent,
+  primary: colors.primary,
   background: colors.panel,
   border: colors.panelBorder,
   codeBackground: '#232529',

@@ -5,7 +5,7 @@ import { typography } from './typography'
 
 export type SlideTokens = {
   colors: {
-    accent: string
+    primary: string
     background: string
     foreground: string
     heading: string

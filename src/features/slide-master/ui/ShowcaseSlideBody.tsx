@@ -52,7 +52,7 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
           padding: spacing.stackMd,
         }}
       >
-        <p style={toStyle(typography.subheading, colors.accent)}>
+        <p style={toStyle(typography.subheading, colors.primary)}>
           Accent Card
         </p>
         <p style={toStyle(typography.body, colors.foreground)}>
@@ -122,7 +122,7 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
               >
                 <div
                   style={{
-                    background: colors.accent,
+                    background: colors.primary,
                     borderRadius: 4,
                     height: value,
                     width: value,
@@ -173,7 +173,7 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
                 <div
                   style={{
                     background: colors.panel,
-                    border: `2px solid ${colors.accent}`,
+                    border: `2px solid ${colors.primary}`,
                     borderRadius: value,
                     height: 48,
                     width: 64,

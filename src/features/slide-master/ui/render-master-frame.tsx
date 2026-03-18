@@ -34,7 +34,7 @@ function FrameItemView({
     return (
       <span
         style={{
-          background: tokens.colors.accent,
+          background: tokens.colors.primary,
           borderRadius: 999,
           color: '#fff',
           display: 'inline-block',
