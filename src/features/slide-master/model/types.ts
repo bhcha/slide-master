@@ -42,19 +42,7 @@ export type SlideMaster = {
   tokens: SlideTokens
 }
 
-// Legacy types kept for SlideRenderer compatibility
-export type FrameText = {
-  color?: string
-  text: string
-}
-
-export type HeaderBodyFooterFrame = {
-  footer?: FrameText
-  header?: FrameText
-}
-
 export type BaseSlideDefinition = {
-  frame?: HeaderBodyFooterFrame
   id: string
   layoutId: LayoutId
 }

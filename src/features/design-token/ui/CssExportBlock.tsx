@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 
+import type { SlideTokens } from '@/features/design-token/model'
 import {
   exportSlideStylesheet,
   exportTokensAsCssVariables,
@@ -47,14 +48,17 @@ type ExportMode = 'full' | 'variables'
 
 type CssExportBlockProps = {
   compact?: boolean
+  tokens?: SlideTokens
 }
 
-export function CssExportBlock({ compact = false }: CssExportBlockProps) {
+export function CssExportBlock({ compact = false, tokens }: CssExportBlockProps) {
   const [mode, setMode] = useState<ExportMode>('full')
   const [copied, setCopied] = useState(false)
 
   const content =
-    mode === 'full' ? exportSlideStylesheet() : exportTokensAsCssVariables()
+    mode === 'full'
+      ? exportSlideStylesheet(tokens)
+      : exportTokensAsCssVariables(tokens)
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(content)

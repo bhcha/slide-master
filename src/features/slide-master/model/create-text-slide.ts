@@ -1,34 +1,24 @@
-import { textSlideDefinitionSchema } from '@/features/design-token/model/schema'
+import { DEFAULT_LAYOUT_ID } from '@/features/layout-registry/model/constants'
+import type { LayoutId } from '@/features/layout-registry/model/types'
 import type { TextSlideDefinition } from './types'
 
 type CreateTextSlideOptions = {
   body: string
-  footer?: string
-  header?: string
   id: string
+  layoutId?: LayoutId
   title: string
 }
 
 export const createTextSlide = ({
   body,
-  footer,
-  header,
   id,
+  layoutId = DEFAULT_LAYOUT_ID,
   title,
 }: CreateTextSlideOptions): TextSlideDefinition => {
-  const slide: TextSlideDefinition = {
-    content: {
-      body,
-      title,
-    },
-    frame: {
-      footer: footer ? { text: footer } : undefined,
-      header: header ? { text: header } : undefined,
-    },
+  return {
+    content: { body, title },
     id,
-    layoutId: 'header-body-footer',
+    layoutId,
     type: 'text',
   }
-
-  return textSlideDefinitionSchema.parse(slide) as TextSlideDefinition
 }

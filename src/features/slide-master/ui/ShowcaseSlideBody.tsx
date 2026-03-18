@@ -19,6 +19,18 @@ type ShowcaseSlideBodyProps = {
 export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
   const { colors, radius, spacing, typography } = tokens
 
+  const badgeBase: CSSProperties = {
+    borderRadius: radius.xl,
+    color: colors.onPrimary,
+    display: 'inline-block',
+    fontFamily: typography.caption.fontFamily,
+    fontSize: typography.caption.fontSize * 0.78,
+    fontWeight: 700,
+    letterSpacing: typography.caption.letterSpacing,
+    padding: `${spacing.stackSm * 0.5}px ${spacing.stackMd * 0.67}px`,
+    textTransform: 'uppercase',
+  }
+
   return (
     <div style={{ display: 'grid', gap: spacing.sectionGap }}>
       {/* Typography showcase */}
@@ -38,32 +50,10 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
 
       {/* Primary + Secondary badges */}
       <div style={{ display: 'flex', gap: spacing.itemGap }}>
-        <span
-          style={{
-            background: colors.primary,
-            borderRadius: 999,
-            color: colors.onPrimary,
-            fontSize: 14,
-            fontWeight: 700,
-            letterSpacing: '0.06em',
-            padding: '6px 16px',
-            textTransform: 'uppercase',
-          }}
-        >
+        <span style={{ ...badgeBase, background: colors.primary }}>
           Primary
         </span>
-        <span
-          style={{
-            background: colors.secondary,
-            borderRadius: 999,
-            color: colors.onPrimary,
-            fontSize: 14,
-            fontWeight: 700,
-            letterSpacing: '0.06em',
-            padding: '6px 16px',
-            textTransform: 'uppercase',
-          }}
-        >
+        <span style={{ ...badgeBase, background: colors.secondary }}>
           Secondary
         </span>
       </div>
@@ -83,7 +73,7 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
           Surface Card
         </p>
         <p style={toStyle(typography.body, colors.text)}>
-          surface 배경 + border 테두리 + radius.lg
+          surface + border + radius.lg
         </p>
       </div>
 
@@ -108,12 +98,12 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
           color: colors.onOverlay,
           fontFamily: typography.body.fontFamily,
           fontSize: typography.caption.fontSize,
-          fontWeight: 600,
-          padding: '10px 20px',
+          fontWeight: typography.body.fontWeight + 100,
+          padding: `${spacing.stackSm}px ${spacing.stackMd}px`,
           textAlign: 'center',
         }}
       >
-        overlay — 자막 바 미리보기 (onOverlay 텍스트)
+        overlay — 자막 바 미리보기
       </div>
 
       {/* Spacing & Radius */}
@@ -129,7 +119,7 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
             style={{
               ...toStyle(typography.small, colors.textSecondary),
               fontWeight: 700,
-              letterSpacing: '0.08em',
+              letterSpacing: typography.caption.letterSpacing,
               textTransform: 'uppercase',
             }}
           >
@@ -137,8 +127,8 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
           </p>
           <div
             style={{
-              display: 'flex',
               alignItems: 'flex-end',
+              display: 'flex',
               gap: spacing.itemGap,
             }}
           >
@@ -154,14 +144,14 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
                 style={{
                   alignItems: 'center',
                   display: 'grid',
-                  gap: 4,
+                  gap: spacing.stackSm * 0.33,
                   justifyItems: 'center',
                 }}
               >
                 <div
                   style={{
                     background: colors.primary,
-                    borderRadius: 4,
+                    borderRadius: radius.md * 0.33,
                     height: value,
                     width: value,
                   }}
@@ -179,7 +169,7 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
             style={{
               ...toStyle(typography.small, colors.textSecondary),
               fontWeight: 700,
-              letterSpacing: '0.08em',
+              letterSpacing: typography.caption.letterSpacing,
               textTransform: 'uppercase',
             }}
           >
@@ -187,8 +177,8 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
           </p>
           <div
             style={{
-              display: 'flex',
               alignItems: 'flex-end',
+              display: 'flex',
               gap: spacing.itemGap,
             }}
           >
@@ -204,7 +194,7 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
                 style={{
                   alignItems: 'center',
                   display: 'grid',
-                  gap: 4,
+                  gap: spacing.stackSm * 0.33,
                   justifyItems: 'center',
                 }}
               >
@@ -213,8 +203,8 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
                     background: colors.surface,
                     border: `2px solid ${colors.secondary}`,
                     borderRadius: value,
-                    height: 48,
-                    width: 64,
+                    height: spacing.stackLg * 1.5,
+                    width: spacing.stackLg * 2,
                   }}
                 />
                 <span style={toStyle(typography.caption, colors.textMuted)}>

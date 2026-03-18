@@ -9,8 +9,6 @@ export type {
   FrameConfig,
   FrameItem,
   FrameItemVariant,
-  FrameText,
-  HeaderBodyFooterFrame,
   HeaderFrame,
   SlideDefinition,
   SlideMaster,

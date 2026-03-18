@@ -2,7 +2,7 @@ import type { ComponentType, ReactNode } from 'react'
 
 import type { SlideTokens } from '@/features/design-token/model'
 
-export type LayoutId = 'header-body-footer'
+export type LayoutId = 'header-body-footer' | (string & {})
 
 export type LayoutRenderProps<TSlots> = {
   slots: TSlots
@@ -11,7 +11,7 @@ export type LayoutRenderProps<TSlots> = {
 
 export type LayoutDefinition<TSlots> = {
   Component: ComponentType<LayoutRenderProps<TSlots>>
-  id: LayoutId
+  id: string
 }
 
 export type LayoutPreviewCard = {

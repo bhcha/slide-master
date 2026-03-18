@@ -171,14 +171,18 @@ const buildTypographyCss = (): string => {
 
 // --- public API ---
 
-export const exportTokensAsCssVariables = (): string => {
-  return buildCssVariables(baseSlideTokens)
+export const exportTokensAsCssVariables = (
+  tokens: SlideTokens = baseSlideTokens
+): string => {
+  return buildCssVariables(tokens)
 }
 
-export const exportSlideStylesheet = (): string => {
+export const exportSlideStylesheet = (
+  tokens: SlideTokens = baseSlideTokens
+): string => {
   return [
     '/* === Slide Master Tokens === */',
-    buildCssVariables(baseSlideTokens),
+    buildCssVariables(tokens),
     '',
     '/* === Layout Structure === */',
     buildLayoutCss(),

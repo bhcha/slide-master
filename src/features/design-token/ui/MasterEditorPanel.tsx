@@ -140,7 +140,7 @@ export function MasterEditorPanel({
 
       <div style={{ minHeight: 0, overflowY: 'auto' }}>
         {showExport ? (
-          <CssExportBlock compact />
+          <CssExportBlock compact tokens={tokens} />
         ) : (
           <div style={{ display: 'grid', gap: 10 }}>
             {/* Frame: Header */}

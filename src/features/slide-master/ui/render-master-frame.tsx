@@ -18,9 +18,9 @@ const toStyle = (token: TextStyleToken, color: string): CSSProperties => ({
 })
 
 function FrameItemView({
-  item,
-  defaultStyle,
   defaultColor,
+  defaultStyle,
+  item,
   tokens,
 }: {
   defaultColor: string
@@ -35,13 +35,14 @@ function FrameItemView({
       <span
         style={{
           background: tokens.colors.primary,
-          borderRadius: 999,
+          borderRadius: tokens.radius.xl,
           color: tokens.colors.onPrimary,
           display: 'inline-block',
-          fontSize: Math.min(defaultStyle.fontSize, 14),
+          fontFamily: tokens.typography.caption.fontFamily,
+          fontSize: tokens.typography.caption.fontSize * 0.78,
           fontWeight: 700,
-          letterSpacing: '0.06em',
-          padding: '6px 16px',
+          letterSpacing: tokens.typography.caption.letterSpacing,
+          padding: `${tokens.spacing.stackSm * 0.5}px ${tokens.spacing.stackMd * 0.67}px`,
           textTransform: 'uppercase',
         }}
       >
@@ -66,7 +67,7 @@ export function renderMasterFrame(
     <div
       style={{
         display: 'grid',
-        gap: 8,
+        gap: tokens.spacing.stackSm * 0.67,
         justifyItems: header.align === 'left' ? 'start' : 'center',
         textAlign: header.align === 'left' ? 'left' : 'center',
       }}
@@ -134,9 +135,9 @@ export function renderMasterFrame(
         borderRadius: tokens.radius.md,
         color: tokens.colors.onOverlay,
         fontFamily: tokens.typography.body.fontFamily,
-        fontSize: tokens.typography.body.fontSize * 0.7,
-        fontWeight: 600,
-        padding: '12px 24px',
+        fontSize: tokens.typography.caption.fontSize,
+        fontWeight: tokens.typography.body.fontWeight + 100,
+        padding: `${tokens.spacing.stackSm}px ${tokens.spacing.stackMd}px`,
         textAlign: 'center',
       }}
     >

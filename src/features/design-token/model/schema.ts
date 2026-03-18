@@ -50,20 +50,36 @@ export const slideTokensSchema = z.object({
   }),
 })
 
-export const frameTextSchema = z.object({
+export const frameItemSchema = z.object({
   color: colorValue.optional(),
   text: z.string().min(1),
+  variant: z.enum(['badge', 'text']).optional(),
 })
 
-export const headerBodyFooterFrameSchema = z.object({
-  footer: frameTextSchema.optional(),
-  header: frameTextSchema.optional(),
+export const headerFrameSchema = z.object({
+  align: z.enum(['center', 'left']).optional(),
+  borderBottom: z.boolean().optional(),
+  subtitle: frameItemSchema.optional(),
+  tag: frameItemSchema.optional(),
+  title: frameItemSchema.optional(),
+})
+
+export const footerFrameSchema = z.object({
+  align: z.enum(['center', 'left']).optional(),
+  borderTop: z.boolean().optional(),
+  left: frameItemSchema.optional(),
+  right: frameItemSchema.optional(),
+})
+
+export const frameConfigSchema = z.object({
+  footer: footerFrameSchema.optional(),
+  header: headerFrameSchema.optional(),
+  subtitleBar: z.object({ text: z.string() }).optional(),
 })
 
 export const baseSlideDefinitionSchema = z.object({
-  frame: headerBodyFooterFrameSchema.optional(),
   id: z.string().min(1),
-  layoutId: z.literal('header-body-footer'),
+  layoutId: z.string().min(1),
 })
 
 export const textSlideDefinitionSchema = baseSlideDefinitionSchema.extend({

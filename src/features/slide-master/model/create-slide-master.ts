@@ -1,3 +1,4 @@
+import { DEFAULT_LAYOUT_ID } from '@/features/layout-registry/model/constants'
 import type { LayoutId } from '@/features/layout-registry/model/types'
 import { createSlideTheme } from './create-slide-theme'
 import type { FrameConfig, SlideMaster } from './types'
@@ -12,7 +13,7 @@ export const createSlideMaster = (
 ): SlideMaster => {
   return {
     frame: options?.frame ?? {},
-    layoutId: options?.layoutId ?? 'header-body-footer',
+    layoutId: options?.layoutId ?? DEFAULT_LAYOUT_ID,
     tokens: createSlideTheme(),
   }
 }

@@ -9,8 +9,8 @@ const stackStyle = (gap: number): CSSProperties => ({
 })
 
 type ExtendedSlots = HeaderBodyFooterSlots & {
-  headerBorderBottom?: boolean
   footerBorderTop?: boolean
+  headerBorderBottom?: boolean
   subtitleBar?: ReactNode
 }
 
