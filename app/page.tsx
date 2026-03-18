@@ -27,7 +27,6 @@ export default function HomePage() {
     >
       <section
         style={{
-          alignItems: 'start',
           display: 'grid',
           gap: 16,
           gridTemplateColumns: 'minmax(0, 1fr) 360px',
