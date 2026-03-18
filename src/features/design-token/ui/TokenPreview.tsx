@@ -1,9 +1,5 @@
 'use client'
 
-import { useState } from 'react'
-
-import { exportTokensAsCssVariables } from '@/features/design-token/model/export-tokens'
-import { editorTheme } from './editor-theme'
 import { ColorSwatchGrid } from './ColorSwatchGrid'
 import { CssExportBlock } from './CssExportBlock'
 import { RadiusGrid } from './RadiusGrid'
@@ -16,8 +12,6 @@ type TokenPreviewProps = {
 }
 
 export function TokenPreview({ compact = false }: TokenPreviewProps) {
-  const [showExport, setShowExport] = useState(false)
-
   if (compact) {
     return (
       <div style={{ display: 'grid', gap: 10 }}>
@@ -33,29 +27,6 @@ export function TokenPreview({ compact = false }: TokenPreviewProps) {
         <TokenCard collapsible compact title='Radius'>
           <RadiusGrid compact />
         </TokenCard>
-
-        <button
-          onClick={() => setShowExport((v) => !v)}
-          style={{
-            background: showExport
-              ? editorTheme.accent
-              : editorTheme.background,
-            border: `1px solid ${showExport ? editorTheme.accent : editorTheme.border}`,
-            borderRadius: 10,
-            color: showExport ? '#fff' : editorTheme.textPrimary,
-            cursor: 'pointer',
-            fontSize: 12,
-            fontWeight: 700,
-            padding: '8px 14px',
-          }}
-          type='button'
-        >
-          {showExport ? 'Close Export' : 'Export CSS Variables'}
-        </button>
-
-        {showExport && (
-          <CssExportBlock compact />
-        )}
       </div>
     )
   }

@@ -1,5 +1,5 @@
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
-import { TokenPreview } from '@/features/design-token/ui/TokenPreview'
+import { TokenPanel } from '@/features/design-token/ui/TokenPanel'
 import { createSlideMaster } from '@/features/slide-master/model/create-slide-master'
 import { createTextSlide } from '@/features/slide-master/model/create-text-slide'
 import { SlideMasterProvider } from '@/features/slide-master/ui/SlideMasterProvider'
@@ -59,60 +59,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <aside
-          style={{
-            background: editorTheme.surface,
-            border: `1px solid ${editorTheme.border}`,
-            borderRadius: 24,
-            display: 'grid',
-            gap: 10,
-            gridTemplateRows: 'auto minmax(0, 1fr)',
-            minHeight: 0,
-            overflow: 'hidden',
-            padding: 14,
-          }}
-        >
-          <div
-            style={{
-              borderBottom: `1px solid ${editorTheme.border}`,
-              display: 'grid',
-              gap: 8,
-              paddingBottom: 12,
-            }}
-          >
-            <p
-              style={{
-                color: editorTheme.textSecondary,
-                fontSize: 14,
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                margin: 0,
-                textTransform: 'uppercase',
-              }}
-            >
-              Token Panel
-            </p>
-            <p
-              style={{
-                color: editorTheme.textPrimary,
-                fontSize: 14,
-                lineHeight: 1.5,
-                margin: 0,
-              }}
-            >
-              섹션을 접고 펼쳐서 토큰을 확인합니다.
-            </p>
-          </div>
-
-          <div
-            style={{
-              minHeight: 0,
-              overflowY: 'auto',
-            }}
-          >
-            <TokenPreview compact />
-          </div>
-        </aside>
+        <TokenPanel />
       </section>
     </main>
   )
