@@ -16,13 +16,15 @@ export function TextInput({
   return (
     <label
       style={{
-        display: 'grid',
-        gap: 4,
+        alignItems: 'center',
+        display: 'flex',
+        gap: 6,
       }}
     >
       <span
         style={{
-          color: editorTheme.textPrimary,
+          color: editorTheme.labelColor,
+          flexShrink: 0,
           fontSize: 11,
         }}
       >
@@ -32,15 +34,16 @@ export function TextInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         style={{
-          background: editorTheme.background,
+          background: editorTheme.inputBackground,
           border: `1px solid ${editorTheme.border}`,
-          borderRadius: 6,
+          borderRadius: 4,
           color: editorTheme.textPrimary,
+          flex: 1,
           fontSize: 11,
-          padding: '6px 8px',
-          width: '100%',
+          height: 26,
+          padding: '0 6px',
         }}
-        type='text'
+        type="text"
         value={value}
       />
     </label>

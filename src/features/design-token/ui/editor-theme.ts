@@ -1,13 +1,13 @@
-import { colors } from '@/features/design-token/model'
-
 export const editorTheme = {
-  background: colors.surface,
-  border: colors.border,
-  codeBackground: '#232529',
+  background: '#1e1e1e',
+  border: '#3a3a3a',
+  codeBackground: '#141414',
   codeForeground: '#f8fafc',
-  labelColor: colors.textMuted,
-  primary: colors.primary,
-  surface: colors.background,
-  textPrimary: colors.textSecondary,
-  textSecondary: colors.textMuted,
+  hover: '#333333',
+  inputBackground: '#2a2a2a',
+  labelColor: '#888888',
+  primary: '#DA7756',
+  surface: '#252525',
+  textPrimary: '#e0e0e0',
+  textSecondary: '#999999',
 } as const

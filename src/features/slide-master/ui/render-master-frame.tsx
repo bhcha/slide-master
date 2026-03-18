@@ -58,7 +58,7 @@ export function renderMasterFrame(
   frame: FrameConfig | undefined,
   tokens: SlideTokens
 ): Pick<HeaderBodyFooterSlots, 'footer' | 'header'> & {
-  subtitleBar: React.ReactNode
+  narrationBar: React.ReactNode
 } {
   const header = frame?.header
   const footer = frame?.footer
@@ -128,7 +128,7 @@ export function renderMasterFrame(
     </div>
   ) : null
 
-  const subtitleBar = frame?.subtitleBar ? (
+  const narrationBar = frame?.narrationBar ? (
     <div
       style={{
         background: tokens.colors.overlay,
@@ -141,9 +141,9 @@ export function renderMasterFrame(
         textAlign: 'center',
       }}
     >
-      {frame.subtitleBar.text}
+      {frame.narrationBar.text}
     </div>
   ) : null
 
-  return { footer: footerNode, header: headerNode, subtitleBar }
+  return { footer: footerNode, header: headerNode, narrationBar }
 }

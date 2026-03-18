@@ -31,11 +31,11 @@ a {
 }
 
 .editor-layout {
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  grid-template-columns: minmax(0, 1fr) 280px;
   grid-template-rows: 1fr;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .editor-layout {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;

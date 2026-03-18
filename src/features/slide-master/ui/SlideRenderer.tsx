@@ -17,7 +17,7 @@ export function SlideRenderer({ slide }: SlideRendererProps) {
   }
 
   const LayoutComponent = layout.Component
-  const { footer, header, subtitleBar } = renderMasterFrame(
+  const { footer, header, narrationBar } = renderMasterFrame(
     master.frame,
     master.tokens
   )
@@ -33,7 +33,7 @@ export function SlideRenderer({ slide }: SlideRendererProps) {
         footerBorderTop: master.frame.footer?.borderTop,
         header,
         headerBorderBottom: master.frame.header?.borderBottom,
-        subtitleBar,
+        narrationBar,
       }}
       tokens={master.tokens}
     />

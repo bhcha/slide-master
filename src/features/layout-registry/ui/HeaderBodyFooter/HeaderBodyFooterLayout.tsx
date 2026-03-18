@@ -11,7 +11,7 @@ const stackStyle = (gap: number): CSSProperties => ({
 type ExtendedSlots = HeaderBodyFooterSlots & {
   footerBorderTop?: boolean
   headerBorderBottom?: boolean
-  subtitleBar?: ReactNode
+  narrationBar?: ReactNode
 }
 
 export function HeaderBodyFooterLayout({
@@ -29,11 +29,10 @@ export function HeaderBodyFooterLayout({
         borderRadius: tokens.radius.xl,
         color: tokens.colors.text,
         display: 'grid',
-        gridTemplateRows: slots.subtitleBar
-          ? `${tokens.spacing.headerHeight}px minmax(0, 1fr) ${tokens.spacing.footerHeight}px auto`
-          : `${tokens.spacing.headerHeight}px minmax(0, 1fr) ${tokens.spacing.footerHeight}px`,
+        gridTemplateRows: 'auto minmax(0, 1fr) auto',
         height: '100%',
         overflow: 'hidden',
+        position: 'relative',
         paddingLeft: tokens.spacing.pageX,
         paddingRight: tokens.spacing.pageX,
       }}
@@ -45,7 +44,7 @@ export function HeaderBodyFooterLayout({
           borderBottom: showHeaderBorder
             ? `1px solid ${tokens.colors.border}`
             : 'none',
-          minHeight: 0,
+          minHeight: tokens.spacing.headerHeight,
           paddingBottom: tokens.spacing.sectionGap,
           paddingTop: tokens.spacing.pageY,
         }}
@@ -73,7 +72,7 @@ export function HeaderBodyFooterLayout({
             ? `1px solid ${tokens.colors.border}`
             : 'none',
           display: 'flex',
-          minHeight: 0,
+          minHeight: tokens.spacing.footerHeight,
           paddingBottom: tokens.spacing.pageY,
           paddingTop: tokens.spacing.itemGap,
         }}
@@ -81,14 +80,18 @@ export function HeaderBodyFooterLayout({
         {slots.footer}
       </footer>
 
-      {slots.subtitleBar && (
+      {slots.narrationBar && (
         <div
           style={{
-            paddingBottom: tokens.spacing.pageY,
-            paddingTop: tokens.spacing.itemGap,
+            display: 'flex',
+            justifyContent: 'center',
+            left: tokens.spacing.pageX,
+            position: 'absolute',
+            right: tokens.spacing.pageX,
+            top: '85%',
           }}
         >
-          {slots.subtitleBar}
+          {slots.narrationBar}
         </div>
       )}
     </div>

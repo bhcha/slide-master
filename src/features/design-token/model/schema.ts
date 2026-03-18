@@ -74,7 +74,7 @@ export const footerFrameSchema = z.object({
 export const frameConfigSchema = z.object({
   footer: footerFrameSchema.optional(),
   header: headerFrameSchema.optional(),
-  subtitleBar: z.object({ text: z.string() }).optional(),
+  narrationBar: z.object({ text: z.string() }).optional(),
 })
 
 export const baseSlideDefinitionSchema = z.object({

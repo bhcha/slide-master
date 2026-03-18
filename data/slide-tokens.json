@@ -19,14 +19,14 @@
   },
   "spacing": {
     "footerHeight": 96,
-    "headerHeight": 120,
+    "headerHeight": 100,
     "itemGap": 16,
     "pageX": 72,
-    "pageY": 48,
+    "pageY": 18,
     "stackLg": 32,
     "stackMd": 24,
     "stackSm": 12,
-    "sectionGap": 24
+    "sectionGap": 18
   },
   "typography": {
     "body": {

@@ -23,15 +23,18 @@ export function NumberInput({
     <label
       style={{
         alignItems: 'center',
-        display: 'grid',
-        gap: 6,
-        gridTemplateColumns: '1fr 60px auto',
+        display: 'flex',
+        gap: 4,
       }}
     >
       <span
         style={{
-          color: editorTheme.textPrimary,
+          color: editorTheme.labelColor,
+          flex: 1,
           fontSize: 11,
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
         }}
       >
         {label}
@@ -42,27 +45,30 @@ export function NumberInput({
         onChange={(e) => onChange(Number(e.target.value))}
         step={step}
         style={{
-          background: editorTheme.background,
+          background: editorTheme.inputBackground,
           border: `1px solid ${editorTheme.border}`,
-          borderRadius: 6,
+          borderRadius: 4,
           color: editorTheme.textPrimary,
           fontSize: 11,
-          padding: '4px 6px',
+          height: 26,
+          padding: '0 4px',
           textAlign: 'right',
-          width: '100%',
+          width: 54,
         }}
-        type='number'
+        type="number"
         value={value}
       />
-      <span
-        style={{
-          color: editorTheme.textSecondary,
-          fontSize: 10,
-          width: 20,
-        }}
-      >
-        {suffix}
-      </span>
+      {suffix && (
+        <span
+          style={{
+            color: editorTheme.textSecondary,
+            fontSize: 10,
+            width: 16,
+          }}
+        >
+          {suffix}
+        </span>
+      )}
     </label>
   )
 }

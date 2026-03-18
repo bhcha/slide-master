@@ -24,11 +24,11 @@ describe('exportTokensAsCssVariables', () => {
     expect(css).not.toContain(baseSlideTokens.colors.primary)
   })
 
-  it('includes badge/subtitle derived variables', () => {
+  it('includes badge/narration derived variables', () => {
     const css = exportTokensAsCssVariables()
     expect(css).toContain('--slide-badge-font-size')
     expect(css).toContain('--slide-badge-padding-y')
-    expect(css).toContain('--slide-subtitle-padding-y')
+    expect(css).toContain('--slide-narration-padding-y')
   })
 })
 
@@ -80,9 +80,9 @@ describe('exportSlideStylesheet', () => {
     expect(css).not.toMatch(/padding: 6px 16px/)
   })
 
-  it('subtitle bar uses CSS variables', () => {
+  it('narration bar uses CSS variables', () => {
     const css = exportSlideStylesheet()
-    expect(css).toContain('var(--slide-subtitle-padding-y)')
+    expect(css).toContain('var(--slide-narration-padding-y)')
     expect(css).not.toMatch(/padding: 12px 24px/)
   })
 })

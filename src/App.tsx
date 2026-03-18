@@ -50,7 +50,7 @@ export function App() {
 
   const resolvedTokens = tokens ?? baseSlideTokens
   const resolvedFrame = frame ?? defaultFrameConfig
-  const { footer, header, subtitleBar } = renderMasterFrame(
+  const { footer, header, narrationBar } = renderMasterFrame(
     resolvedFrame,
     resolvedTokens
   )
@@ -61,14 +61,13 @@ export function App() {
         display: 'grid',
         height: '100dvh',
         overflow: 'hidden',
-        padding: 8,
       }}
     >
       <section
         className="editor-layout"
         style={{
           display: 'grid',
-          gap: 8,
+          gap: 0,
           height: '100%',
           minHeight: 0,
           overflow: 'hidden',
@@ -79,8 +78,8 @@ export function App() {
           className="preview-container"
           style={{
             alignItems: 'center',
-            background: editorTheme.surface,
-            borderRadius: 12,
+            background: '#e8e4de',
+            borderRadius: 0,
             display: 'flex',
             justifyContent: 'center',
             minHeight: 0,
@@ -110,7 +109,7 @@ export function App() {
                     footerBorderTop: resolvedFrame.footer?.borderTop,
                     header,
                     headerBorderBottom: resolvedFrame.header?.borderBottom,
-                    subtitleBar,
+                    narrationBar,
                   }}
                   tokens={resolvedTokens}
                 />

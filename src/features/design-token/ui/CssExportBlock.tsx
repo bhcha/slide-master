@@ -90,7 +90,7 @@ export function CssExportBlock({ compact = false, frame, tokens }: CssExportBloc
                 background:
                   mode === id ? editorTheme.primary : 'transparent',
                 border: `1px solid ${mode === id ? editorTheme.primary : editorTheme.border}`,
-                borderRadius: 6,
+                borderRadius: 4,
                 color: mode === id ? '#fff' : editorTheme.textSecondary,
                 cursor: 'pointer',
                 fontSize: 10,
@@ -110,7 +110,7 @@ export function CssExportBlock({ compact = false, frame, tokens }: CssExportBloc
             alignItems: 'center',
             background: copied ? editorTheme.primary : editorTheme.background,
             border: `1px solid ${copied ? editorTheme.primary : editorTheme.border}`,
-            borderRadius: 8,
+            borderRadius: 4,
             color: copied ? '#fff' : editorTheme.textSecondary,
             cursor: 'pointer',
             display: 'flex',
@@ -128,7 +128,7 @@ export function CssExportBlock({ compact = false, frame, tokens }: CssExportBloc
       <pre
         style={{
           background: editorTheme.codeBackground,
-          borderRadius: compact ? 12 : 16,
+          borderRadius: 4,
           color: editorTheme.codeForeground,
           fontFamily: 'JetBrains Mono, monospace',
           fontSize: compact ? 10 : 14,

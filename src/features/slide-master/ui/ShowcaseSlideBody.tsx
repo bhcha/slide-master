@@ -31,188 +31,130 @@ export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
     textTransform: 'uppercase',
   }
 
+  const colorEntries = Object.entries(colors).filter(
+    ([, v]) => typeof v === 'string' && v.startsWith('#')
+  )
+
   return (
-    <div style={{ display: 'grid', gap: spacing.sectionGap }}>
-      {/* Typography showcase */}
-      <div style={{ display: 'grid', gap: spacing.stackSm }}>
-        <h1 style={toStyle(typography.heading, colors.text)}>Heading</h1>
-        <h2 style={toStyle(typography.subheading, colors.text)}>Subheading</h2>
+    <div
+      style={{
+        display: 'grid',
+        gap: spacing.sectionGap,
+        gridTemplateColumns: '1fr 1fr',
+      }}
+    >
+      {/* Left: Typography */}
+      <div style={{ display: 'grid', gap: spacing.stackSm, alignContent: 'start' }}>
+        <h1 style={{ ...toStyle(typography.heading, colors.text), fontSize: typography.heading.fontSize * 0.75 }}>
+          Heading
+        </h1>
+        <h2 style={{ ...toStyle(typography.subheading, colors.text), fontSize: typography.subheading.fontSize * 0.8 }}>
+          Subheading
+        </h2>
         <p style={toStyle(typography.body, colors.text)}>
-          body — 본문 텍스트 샘플입니다.
+          Body text sample
         </p>
         <p style={toStyle(typography.small, colors.textSecondary)}>
-          small — 보조 텍스트 (textSecondary)
+          Small — secondary
         </p>
         <p style={toStyle(typography.caption, colors.textMuted)}>
-          caption — 캡션 텍스트 (textMuted)
+          Caption — muted
         </p>
+        <pre
+          style={{
+            ...toStyle(typography.code, colors.onOverlay),
+            background: colors.overlay,
+            borderRadius: radius.md,
+            margin: 0,
+            padding: `${spacing.stackSm}px ${spacing.stackMd * 0.5}px`,
+          }}
+        >
+          code block
+        </pre>
       </div>
 
-      {/* Primary + Secondary badges */}
-      <div style={{ display: 'flex', gap: spacing.itemGap }}>
-        <span style={{ ...badgeBase, background: colors.primary }}>
-          Primary
-        </span>
-        <span style={{ ...badgeBase, background: colors.secondary }}>
-          Secondary
-        </span>
-      </div>
-
-      {/* Surface card */}
-      <div
-        style={{
-          background: colors.surface,
-          border: `1px solid ${colors.border}`,
-          borderRadius: radius.lg,
-          display: 'grid',
-          gap: spacing.stackSm,
-          padding: spacing.stackMd,
-        }}
-      >
-        <p style={toStyle(typography.subheading, colors.primary)}>
-          Surface Card
-        </p>
-        <p style={toStyle(typography.body, colors.text)}>
-          surface + border + radius.lg
-        </p>
-      </div>
-
-      {/* Code block */}
-      <pre
-        style={{
-          ...toStyle(typography.code, colors.onOverlay),
-          background: colors.overlay,
-          borderRadius: radius.md,
-          margin: 0,
-          padding: spacing.stackMd,
-        }}
-      >
-        {`const master = createSlideMaster()`}
-      </pre>
-
-      {/* Overlay bar preview */}
-      <div
-        style={{
-          background: colors.overlay,
-          borderRadius: radius.md,
-          color: colors.onOverlay,
-          fontFamily: typography.body.fontFamily,
-          fontSize: typography.caption.fontSize,
-          fontWeight: typography.body.fontWeight + 100,
-          padding: `${spacing.stackSm}px ${spacing.stackMd}px`,
-          textAlign: 'center',
-        }}
-      >
-        overlay — 자막 바 미리보기
-      </div>
-
-      {/* Spacing & Radius */}
-      <div
-        style={{
-          display: 'grid',
-          gap: spacing.stackMd,
-          gridTemplateColumns: '1fr 1fr',
-        }}
-      >
-        <div style={{ display: 'grid', gap: spacing.stackSm }}>
-          <p
-            style={{
-              ...toStyle(typography.small, colors.textSecondary),
-              fontWeight: 700,
-              letterSpacing: typography.caption.letterSpacing,
-              textTransform: 'uppercase',
-            }}
-          >
-            Spacing
-          </p>
-          <div
-            style={{
-              alignItems: 'flex-end',
-              display: 'flex',
-              gap: spacing.itemGap,
-            }}
-          >
-            {(
-              [
-                ['sm', spacing.stackSm],
-                ['md', spacing.stackMd],
-                ['lg', spacing.stackLg],
-              ] as const
-            ).map(([label, value]) => (
+      {/* Right: Colors + Components */}
+      <div style={{ display: 'grid', gap: spacing.stackMd, alignContent: 'start' }}>
+        {/* Color chips */}
+        <div
+          style={{
+            display: 'grid',
+            gap: 4,
+            gridTemplateColumns: 'repeat(4, 1fr)',
+          }}
+        >
+          {colorEntries.map(([key, value]) => (
+            <div
+              key={key}
+              style={{
+                alignItems: 'center',
+                display: 'grid',
+                gap: 2,
+                justifyItems: 'center',
+              }}
+            >
               <div
-                key={label}
                 style={{
-                  alignItems: 'center',
-                  display: 'grid',
-                  gap: spacing.stackSm * 0.33,
-                  justifyItems: 'center',
+                  background: value as string,
+                  border: `1px solid ${colors.border}`,
+                  borderRadius: radius.md * 0.5,
+                  height: 24,
+                  width: '100%',
+                }}
+              />
+              <span
+                style={{
+                  color: colors.textMuted,
+                  fontSize: 8,
+                  textAlign: 'center',
                 }}
               >
-                <div
-                  style={{
-                    background: colors.primary,
-                    borderRadius: radius.md * 0.33,
-                    height: value,
-                    width: value,
-                  }}
-                />
-                <span style={toStyle(typography.caption, colors.textMuted)}>
-                  {label}
-                </span>
-              </div>
-            ))}
-          </div>
+                {key}
+              </span>
+            </div>
+          ))}
         </div>
 
-        <div style={{ display: 'grid', gap: spacing.stackSm }}>
-          <p
-            style={{
-              ...toStyle(typography.small, colors.textSecondary),
-              fontWeight: 700,
-              letterSpacing: typography.caption.letterSpacing,
-              textTransform: 'uppercase',
-            }}
-          >
-            Radius
+        {/* Badges */}
+        <div style={{ display: 'flex', gap: spacing.itemGap * 0.5 }}>
+          <span style={{ ...badgeBase, background: colors.primary }}>Primary</span>
+          <span style={{ ...badgeBase, background: colors.secondary }}>Secondary</span>
+        </div>
+
+        {/* Card */}
+        <div
+          style={{
+            background: colors.surface,
+            border: `1px solid ${colors.border}`,
+            borderRadius: radius.lg,
+            padding: spacing.stackSm,
+          }}
+        >
+          <p style={{ ...toStyle(typography.small, colors.textSecondary) }}>
+            Surface card — radius.lg
           </p>
-          <div
-            style={{
-              alignItems: 'flex-end',
-              display: 'flex',
-              gap: spacing.itemGap,
-            }}
-          >
-            {(
-              [
-                ['md', radius.md],
-                ['lg', radius.lg],
-                ['xl', radius.xl],
-              ] as const
-            ).map(([label, value]) => (
+        </div>
+
+        {/* Radius preview */}
+        <div style={{ display: 'flex', gap: spacing.itemGap * 0.5, alignItems: 'flex-end' }}>
+          {([
+            ['md', radius.md],
+            ['lg', radius.lg],
+            ['xl', radius.xl],
+          ] as const).map(([label, value]) => (
+            <div key={label} style={{ display: 'grid', gap: 2, justifyItems: 'center' }}>
               <div
-                key={label}
                 style={{
-                  alignItems: 'center',
-                  display: 'grid',
-                  gap: spacing.stackSm * 0.33,
-                  justifyItems: 'center',
+                  background: colors.surface,
+                  border: `2px solid ${colors.secondary}`,
+                  borderRadius: value,
+                  height: 28,
+                  width: 40,
                 }}
-              >
-                <div
-                  style={{
-                    background: colors.surface,
-                    border: `2px solid ${colors.secondary}`,
-                    borderRadius: value,
-                    height: spacing.stackLg * 1.5,
-                    width: spacing.stackLg * 2,
-                  }}
-                />
-                <span style={toStyle(typography.caption, colors.textMuted)}>
-                  {label}
-                </span>
-              </div>
-            ))}
-          </div>
+              />
+              <span style={{ color: colors.textMuted, fontSize: 8 }}>{label}</span>
+            </div>
+          ))}
         </div>
       </div>
     </div>

@@ -12,7 +12,7 @@ export type {
   HeaderFrame,
   SlideDefinition,
   SlideMaster,
-  SubtitleBar,
+  NarrationBar,
   TextSlideDefinition,
 } from './model/types'
 export { SlideMasterProvider, useSlideMaster } from './ui/SlideMasterProvider'

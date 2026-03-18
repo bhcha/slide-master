@@ -14,13 +14,13 @@ export function ToggleRow({
   onChange,
 }: ToggleRowProps) {
   return (
-    <div style={{ display: 'grid', gap: checked ? 8 : 0 }}>
+    <div style={{ display: 'grid', gap: checked && children ? 6 : 0 }}>
       <label
         style={{
           alignItems: 'center',
           cursor: 'pointer',
           display: 'flex',
-          gap: 8,
+          gap: 6,
           userSelect: 'none',
         }}
       >
@@ -31,20 +31,20 @@ export function ToggleRow({
             borderRadius: 999,
             cursor: 'pointer',
             flexShrink: 0,
-            height: 18,
+            height: 14,
             padding: 2,
             transition: 'background 0.15s',
-            width: 32,
+            width: 26,
           }}
         >
           <div
             style={{
               background: '#fff',
               borderRadius: '50%',
-              height: 14,
-              transform: checked ? 'translateX(14px)' : 'translateX(0)',
+              height: 10,
+              transform: checked ? 'translateX(12px)' : 'translateX(0)',
               transition: 'transform 0.15s',
-              width: 14,
+              width: 10,
             }}
           />
         </div>
@@ -54,13 +54,16 @@ export function ToggleRow({
               ? editorTheme.textPrimary
               : editorTheme.textSecondary,
             fontSize: 11,
-            fontWeight: 600,
           }}
         >
           {label}
         </span>
       </label>
-      {checked && children}
+      {checked && children && (
+        <div style={{ display: 'grid', gap: 4, paddingLeft: 32 }}>
+          {children}
+        </div>
+      )}
     </div>
   )
 }

@@ -26,14 +26,14 @@ export type FooterFrame = {
   right?: FrameItem
 }
 
-export type SubtitleBar = {
+export type NarrationBar = {
   text: string
 }
 
 export type FrameConfig = {
   footer?: FooterFrame
   header?: HeaderFrame
-  subtitleBar?: SubtitleBar
+  narrationBar?: NarrationBar
 }
 
 export type SlideMaster = {

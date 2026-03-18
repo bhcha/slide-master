@@ -11,27 +11,28 @@ export function ColorInput({ label, onChange, value }: ColorInputProps) {
     <label
       style={{
         alignItems: 'center',
-        display: 'grid',
+        display: 'flex',
         gap: 6,
-        gridTemplateColumns: '28px 1fr auto',
       }}
     >
       <input
         onChange={(e) => onChange(e.target.value)}
         style={{
           border: `1px solid ${editorTheme.border}`,
-          borderRadius: 4,
+          borderRadius: 3,
           cursor: 'pointer',
-          height: 20,
+          flexShrink: 0,
+          height: 16,
           padding: 0,
-          width: 20,
+          width: 16,
         }}
-        type='color'
+        type="color"
         value={value}
       />
       <span
         style={{
           color: editorTheme.textPrimary,
+          flex: 1,
           fontSize: 11,
         }}
       >

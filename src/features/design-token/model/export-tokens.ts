@@ -35,12 +35,12 @@ const buildCssVariables = (tokens: SlideTokens): string => {
     ...flattenObject(colors, '--slide-color'),
     ...flattenObject(radius, '--slide-radius'),
     ...flattenObject(spacing, '--slide-spacing'),
-    // badge/subtitle 파생값도 CSS 변수로 선언
+    // badge/narration 파생값도 CSS 변수로 선언
     ['--slide-badge-font-size', `${typography.caption.fontSize * 0.78}px`],
     ['--slide-badge-padding-y', `${spacing.stackSm * 0.5}px`],
     ['--slide-badge-padding-x', `${spacing.stackMd * 0.67}px`],
-    ['--slide-subtitle-padding-y', `${spacing.stackSm}px`],
-    ['--slide-subtitle-padding-x', `${spacing.stackMd}px`],
+    ['--slide-narration-padding-y', `${spacing.stackSm}px`],
+    ['--slide-narration-padding-x', `${spacing.stackMd}px`],
   ]
 
   for (const [role, token] of Object.entries(typography)) {
@@ -112,6 +112,7 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
   border-radius: ${v('--slide-radius-xl')};
   overflow: hidden;
   box-sizing: border-box;
+  position: relative;
 }
 
 .slide-header {
@@ -146,14 +147,23 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
   min-height: ${v('--slide-spacing-footer-height')};
 }
 
-.slide-subtitle-bar {
+.slide-narration-wrap {
+  position: absolute;
+  top: 85%;
+  left: ${v('--slide-spacing-page-x')};
+  right: ${v('--slide-spacing-page-x')};
+  display: flex;
+  justify-content: center;
+}
+
+.slide-narration-bar {
   background: ${v('--slide-color-overlay')};
   color: ${v('--slide-color-on-overlay')};
   border-radius: ${v('--slide-radius-md')};
   font-family: ${v('--slide-font-body-family')};
   font-size: ${v('--slide-font-caption-size')};
   font-weight: calc(${v('--slide-font-body-weight')} + 100);
-  padding: ${v('--slide-subtitle-padding-y')} ${v('--slide-subtitle-padding-x')};
+  padding: ${v('--slide-narration-padding-y')} ${v('--slide-narration-padding-x')};
   text-align: center;
 }
 
