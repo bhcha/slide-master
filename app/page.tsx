@@ -1,19 +1,47 @@
+'use client'
+
+import { useState } from 'react'
+
+import { baseSlideTokens, type SlideTokens } from '@/features/design-token/model'
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
-import { TokenPanel } from '@/features/design-token/ui/TokenPanel'
+import { MasterEditorPanel } from '@/features/design-token/ui/MasterEditorPanel'
 import { HeaderBodyFooterLayout } from '@/features/layout-registry/ui/HeaderBodyFooter/HeaderBodyFooterLayout'
-import { createSlideMaster } from '@/features/slide-master/model/create-slide-master'
-import { renderFrameSlots } from '@/features/slide-master/ui/render-frame-slots'
+import type { FrameConfig } from '@/features/slide-master/model/types'
+import { renderMasterFrame } from '@/features/slide-master/ui/render-master-frame'
 import { ShowcaseSlideBody } from '@/features/slide-master/ui/ShowcaseSlideBody'
 
-export default function HomePage() {
-  const master = createSlideMaster()
-  const { tokens } = master
+const defaultFrame: FrameConfig = {
+  footer: {
+    align: 'left',
+    left: { text: 'Slide Master' },
+    right: { text: 'Token Showcase' },
+  },
+  header: {
+    align: 'center',
+    tag: { text: 'PREVIEW', variant: 'badge' },
+    title: { text: '슬라이드 마스터 프리뷰' },
+    subtitle: { text: '토큰이 적용된 실시간 미리보기' },
+  },
+}
 
-  const frame = {
-    footer: { text: 'Slide Master — Token Showcase' },
-    header: { text: 'Design Token Preview' },
-  }
-  const { footer, header } = renderFrameSlots(frame, tokens)
+export default function HomePage() {
+  const [tokens, setTokens] = useState<SlideTokens>({
+    ...baseSlideTokens,
+    colors: { ...baseSlideTokens.colors },
+    radius: { ...baseSlideTokens.radius },
+    spacing: { ...baseSlideTokens.spacing },
+    typography: {
+      body: { ...baseSlideTokens.typography.body },
+      caption: { ...baseSlideTokens.typography.caption },
+      code: { ...baseSlideTokens.typography.code },
+      heading: { ...baseSlideTokens.typography.heading },
+      small: { ...baseSlideTokens.typography.small },
+      subheading: { ...baseSlideTokens.typography.subheading },
+    },
+  })
+  const [frame, setFrame] = useState<FrameConfig>(defaultFrame)
+
+  const { footer, header, subtitleBar } = renderMasterFrame(frame, tokens)
 
   return (
     <main
@@ -29,7 +57,7 @@ export default function HomePage() {
         style={{
           display: 'grid',
           gap: 16,
-          gridTemplateColumns: 'minmax(0, 1fr) 360px',
+          gridTemplateColumns: 'minmax(0, 1fr) 380px',
           height: '100%',
           minHeight: 0,
           overflow: 'hidden',
@@ -57,13 +85,19 @@ export default function HomePage() {
                 body: <ShowcaseSlideBody tokens={tokens} />,
                 footer,
                 header,
+                subtitleBar,
               }}
               tokens={tokens}
             />
           </div>
         </div>
 
-        <TokenPanel />
+        <MasterEditorPanel
+          frame={frame}
+          onFrameChange={setFrame}
+          onTokensChange={setTokens}
+          tokens={tokens}
+        />
       </section>
     </main>
   )

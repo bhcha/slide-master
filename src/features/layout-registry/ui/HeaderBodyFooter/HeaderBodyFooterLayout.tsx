@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 import type { LayoutRenderProps } from '@/features/layout-registry/model/types'
 import type { HeaderBodyFooterSlots } from '@/features/layout-registry/model/types'
@@ -8,10 +8,14 @@ const stackStyle = (gap: number): CSSProperties => ({
   gap,
 })
 
+type ExtendedSlots = HeaderBodyFooterSlots & {
+  subtitleBar?: ReactNode
+}
+
 export function HeaderBodyFooterLayout({
   slots,
   tokens,
-}: LayoutRenderProps<HeaderBodyFooterSlots>) {
+}: LayoutRenderProps<ExtendedSlots>) {
   return (
     <div
       style={{
@@ -20,7 +24,9 @@ export function HeaderBodyFooterLayout({
         borderRadius: tokens.radius.xl,
         color: tokens.colors.foreground,
         display: 'grid',
-        gridTemplateRows: `${tokens.spacing.headerHeight}px minmax(0, 1fr) ${tokens.spacing.footerHeight}px`,
+        gridTemplateRows: slots.subtitleBar
+          ? `${tokens.spacing.headerHeight}px minmax(0, 1fr) ${tokens.spacing.footerHeight}px auto`
+          : `${tokens.spacing.headerHeight}px minmax(0, 1fr) ${tokens.spacing.footerHeight}px`,
         height: '100%',
         minHeight: 720,
         overflow: 'hidden',
@@ -66,6 +72,17 @@ export function HeaderBodyFooterLayout({
       >
         {slots.footer}
       </footer>
+
+      {slots.subtitleBar && (
+        <div
+          style={{
+            paddingBottom: tokens.spacing.pageY,
+            paddingTop: tokens.spacing.itemGap,
+          }}
+        >
+          {slots.subtitleBar}
+        </div>
+      )}
     </div>
   )
 }
