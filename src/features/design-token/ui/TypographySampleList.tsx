@@ -7,10 +7,10 @@ type TypographySampleListProps = {
 }
 
 const textTokens: ReadonlyArray<readonly [string, TextStyleToken]> = [
-  ['h1', typography.headings.h1],
-  ['h2', typography.headings.h2],
-  ['body.lg', typography.body.lg],
-  ['body.md', typography.body.md],
+  ['heading', typography.heading],
+  ['subheading', typography.subheading],
+  ['body', typography.body],
+  ['small', typography.small],
   ['caption', typography.caption],
   ['code', typography.code],
 ]
@@ -29,7 +29,7 @@ export function TypographySampleList({
             display: 'grid',
             gap: compact ? 4 : 8,
             gridTemplateColumns: compact
-              ? '64px minmax(0, 1fr)'
+              ? '80px minmax(0, 1fr)'
               : undefined,
             paddingBottom: compact ? 6 : 16,
           }}

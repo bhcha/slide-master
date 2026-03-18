@@ -38,21 +38,12 @@ export const slideTokensSchema = z.object({
     stackSm: z.number().nonnegative(),
   }),
   typography: z.object({
-    body: z.object({
-      lg: textStyleTokenSchema,
-      md: textStyleTokenSchema,
-      sm: textStyleTokenSchema,
-    }),
+    body: textStyleTokenSchema,
     caption: textStyleTokenSchema,
     code: textStyleTokenSchema,
-    headings: z.object({
-      h1: textStyleTokenSchema,
-      h2: textStyleTokenSchema,
-      h3: textStyleTokenSchema,
-      h4: textStyleTokenSchema,
-      h5: textStyleTokenSchema,
-      h6: textStyleTokenSchema,
-    }),
+    heading: textStyleTokenSchema,
+    small: textStyleTokenSchema,
+    subheading: textStyleTokenSchema,
   }),
 })
 

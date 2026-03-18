@@ -31,7 +31,7 @@ export function TextSlideBody({ slide, tokens }: TextSlideBodyProps) {
     >
       <h1
         style={getTextStyle(
-          tokens.typography.headings.h1,
+          tokens.typography.heading,
           tokens.colors.heading
         )}
       >
@@ -39,7 +39,7 @@ export function TextSlideBody({ slide, tokens }: TextSlideBodyProps) {
       </h1>
       <p
         style={getTextStyle(
-          tokens.typography.body.lg,
+          tokens.typography.body,
           tokens.colors.foreground
         )}
       >

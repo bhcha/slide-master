@@ -203,17 +203,12 @@ export type SlideTokens = {
     stackSm: number
   }
   typography: {
-    body: { lg: TextStyleToken; md: TextStyleToken; sm: TextStyleToken }
+    body: TextStyleToken
     caption: TextStyleToken
     code: TextStyleToken
-    headings: {
-      h1: TextStyleToken
-      h2: TextStyleToken
-      h3: TextStyleToken
-      h4: TextStyleToken
-      h5: TextStyleToken
-      h6: TextStyleToken
-    }
+    heading: TextStyleToken
+    small: TextStyleToken
+    subheading: TextStyleToken
   }
 }
 ```

@@ -25,17 +25,15 @@ export const exportTokensAsCssVariables = () => {
   --slide-spacing-stack-sm: ${spacing.stackSm}px;
   --slide-spacing-stack-md: ${spacing.stackMd}px;
   --slide-spacing-stack-lg: ${spacing.stackLg}px;
-  --slide-font-h1-size: ${typography.headings.h1.fontSize}px;
-  --slide-font-h2-size: ${typography.headings.h2.fontSize}px;
-  --slide-font-h3-size: ${typography.headings.h3.fontSize}px;
-  --slide-font-h4-size: ${typography.headings.h4.fontSize}px;
-  --slide-font-h5-size: ${typography.headings.h5.fontSize}px;
-  --slide-font-h6-size: ${typography.headings.h6.fontSize}px;
-  --slide-font-body-lg-size: ${typography.body.lg.fontSize}px;
-  --slide-font-body-md-size: ${typography.body.md.fontSize}px;
-  --slide-font-body-sm-size: ${typography.body.sm.fontSize}px;
+  --slide-font-heading-size: ${typography.heading.fontSize}px;
+  --slide-font-heading-family: '${typography.heading.fontFamily}';
+  --slide-font-subheading-size: ${typography.subheading.fontSize}px;
+  --slide-font-body-size: ${typography.body.fontSize}px;
+  --slide-font-body-family: '${typography.body.fontFamily}';
+  --slide-font-small-size: ${typography.small.fontSize}px;
   --slide-font-caption-size: ${typography.caption.fontSize}px;
   --slide-font-code-size: ${typography.code.fontSize}px;
+  --slide-font-code-family: '${typography.code.fontFamily}';
 }
 `.trim()
 }

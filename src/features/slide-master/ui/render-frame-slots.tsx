@@ -26,7 +26,7 @@ export function renderFrameSlots(
       <p
         style={{
           ...toStyle(
-            tokens.typography.body.sm,
+            tokens.typography.small,
             frame.header.color ?? tokens.colors.textSecondary
           ),
           textTransform: 'uppercase' as const,
