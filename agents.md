@@ -10,10 +10,10 @@
 
 1. 슬라이드 마스터를 만들 수 있다.
 2. 슬라이드 마스터를 만들면서 정의한 폰트, spacing 등을 토큰으로 확인할 수 있다.
-3. 토큰을 export 해서 재사용 가능하게 만든다.
-4. MVP 단계에서는 `Header / Body / Footer` 고정 레이아웃만 제공한다.
+3. 토큰을 export 해서 재사용 가능하게 만든다. (CSS 변수 + 레이아웃 구조 + 타이포그래피 규칙 전체 stylesheet)
+4. `Header / Body / Footer` 고정 레이아웃을 제공한다.
 5. 슬라이드는 레이아웃을 깨지 못해야 한다.
-6. 레이아웃은 분리된 구조로 설계하고, MVP 이후 추가 가능해야 한다.
+6. 레이아웃은 분리된 구조로 설계하고, 이후 추가 가능해야 한다.
 
 ---
 
@@ -41,27 +41,28 @@
 
 - 마스터에서 실제 사용하는 토큰을 관리한다.
 - 토큰을 TS 객체로 export 한다.
-- 토큰을 CSS 변수로 export 한다.
-- 토큰 미리보기 페이지를 제공한다.
+- 토큰을 CSS 전체 stylesheet로 export 한다. (변수 + 레이아웃 + 타이포그래피 규칙)
+- 홈 화면에서 토큰 프리뷰 패널과 쇼케이스 슬라이드로 확인할 수 있다.
 
 즉, `토큰 프로젝트`가 아니라 `토큰을 내장한 슬라이드 마스터 프로젝트`로 본다. 이 마스터와 토큰은 reveal.js, Remotion 등 어디서든 가져다 쓸 수 있는 Shared Design System이다.
 
 ---
 
-## MVP 범위
-
-### 포함
+## 현재 완료된 범위
 
 - `HeaderBodyFooterLayout` 1종
 - `SlideMasterProvider`
-- `SlideTheme` 생성 함수
-- typography / spacing / colors / radius 토큰
-- 토큰 export
-- 토큰 preview 화면
-- 프리뷰/검증용 슬라이드 3종 (마스터가 body 콘텐츠를 소유하는 것이 아님)
-  - `TitleSlide`
-  - `BulletSlide`
-  - `CodeSlide`
+- `createSlideTheme` (deep merge 기반)
+- `createSlideMaster`
+- typography(6종) / spacing / colors / radius 디자인 토큰
+- 토큰 export (CSS 변수 + 레이아웃 구조 + 타이포그래피 규칙 전체 stylesheet)
+- 토큰 프리뷰 패널 (접힘/펼침 섹션, Full/Variables export, 클립보드 복사)
+- 쇼케이스 슬라이드 (모든 토큰 요소를 레이아웃 안에서 시각적으로 확인)
+- Zod 스키마 런타임 검증
+- layout-registry 확장 구조 (registerLayout/getLayout)
+- barrel export (피처별 index.ts)
+- 툴링 설정 (.prettierrc, eslint.config.js)
+- SlideRenderer, TextSlideBody (프리뷰/검증용)
 
 ### 제외
 
@@ -82,7 +83,7 @@
 
 ### 원칙 2. 레이아웃은 독립 모듈이다
 
-MVP에서는 하나의 레이아웃만 제공하지만, 구조는 처음부터 분리한다.
+현재는 하나의 레이아웃만 제공하지만, 구조는 처음부터 분리한다.
 
 예상 추가 레이아웃:
 
@@ -99,9 +100,9 @@ MVP에서는 하나의 레이아웃만 제공하지만, 구조는 처음부터 �
 
 다음 형태를 모두 지원한다.
 
-- TypeScript export
-- CSS variables export
-- Storybook / Preview page 시각 확인
+- TypeScript export (TS 객체)
+- CSS stylesheet export (변수 + 레이아웃 + 타이포그래피 규칙)
+- 홈 화면 프리뷰 (쇼케이스 슬라이드 + 토큰 패널)
 
 ### 원칙 5. Compound Component Pattern을 적용한다
 
@@ -123,16 +124,17 @@ src/
         radius.ts
         index.ts                  # SlideTokens, TextStyleToken 타입 및 baseSlideTokens
         schema.ts                 # Zod 스키마 (런타임 검증)
-        export-tokens.ts          # CSS variable export
+        export-tokens.ts          # CSS stylesheet export (변수 + 레이아웃 + 타이포그래피)
       ui/
         editor-theme.ts           # 에디터 UI 전용 테마 상수
-        TokenPreview.tsx           # 토큰 프리뷰 (compact/full)
-        TokenCard.tsx
+        TokenPanel.tsx            # 토큰 패널 (헤더 + export 버튼 + 프리뷰/export 전환)
+        TokenPreview.tsx          # 토큰 프리뷰 (compact/full)
+        TokenCard.tsx             # 접힘/펼침 카드
         ColorSwatchGrid.tsx
         TypographySampleList.tsx
         SpacingGrid.tsx
         RadiusGrid.tsx
-        CssExportBlock.tsx
+        CssExportBlock.tsx        # Full/Variables 모드 + 클립보드 복사
 
     slide-master/
       index.ts                    # barrel export
@@ -144,7 +146,8 @@ src/
       ui/
         SlideMasterProvider.tsx
         SlideRenderer.tsx
-        TextSlideBody.tsx
+        TextSlideBody.tsx         # 프리뷰/검증용
+        ShowcaseSlideBody.tsx     # 토큰 쇼케이스 프리뷰
         render-frame-slots.tsx    # 프레임 슬롯 렌더링 유틸
 
     layout-registry/
@@ -157,7 +160,7 @@ src/
           HeaderBodyFooterLayout.tsx
 
 app/
-  page.tsx                        # 에디터 프리뷰 (editorTheme 사용)
+  page.tsx                        # 홈 — 쇼케이스 슬라이드 + 토큰 패널
 ```
 
 `fe_stec.md`의 FSD 원칙을 참고하되, 초기 규모에서는 과도하게 쪼개지지 않도록 `feature 중심`으로만 적용한다.
@@ -238,7 +241,7 @@ export type HeaderBodyFooterSlots = {
 
 ## 레이아웃 규칙
 
-### MVP 레이아웃
+### 현재 레이아웃
 
 `HeaderBodyFooterLayout`
 
@@ -272,36 +275,39 @@ body에 나중에 콘텐츠(제목, 본문, 코드블록 등)를 넣으면, 별�
 
 ## 토큰 설계 원칙
 
-### typography
+### typography (6종, 역할 기반)
 
-- 제목용 폰트
-- 본문용 폰트
-- 코드용 폰트
-- 제목 크기
-- 본문 크기
-- 캡션 크기
+| 토큰 | 역할 |
+|:-----|:-----|
+| heading | 제목 |
+| subheading | 부제목 |
+| body | 본문 |
+| small | 보조 텍스트 |
+| caption | 캡션, 프레임 텍스트 |
+| code | 코드 (monospace) |
 
 ### spacing
 
-- 페이지 좌우 여백
-- 페이지 상하 여백
-- 헤더 높이
-- 풋터 높이
-- 섹션 간격
-- 아이템 간격
+- 페이지 좌우 여백 (pageX)
+- 페이지 상하 여백 (pageY)
+- 헤더 높이 (headerHeight)
+- 풋터 높이 (footerHeight)
+- 섹션 간격 (sectionGap)
+- 아이템 간격 (itemGap)
+- 스택 간격 (stackSm, stackMd, stackLg)
 
 ### colors
 
-- 배경색
-- 전경색
-- 강조색
-- 보조 텍스트색
+- 배경색 (background)
+- 전경색 (foreground)
+- 제목색 (heading)
+- 강조색 (accent)
+- 보조 텍스트색 (textSecondary, muted)
+- 패널 (panel, panelBorder)
 
 ### radius
 
-- 카드 반경
-- 캡션 반경
-- 코드블록 반경
+- md, lg, xl
 
 초기에는 shadow, motion, border 토큰은 최소화한다.
 
@@ -312,44 +318,28 @@ body에 나중에 콘텐츠(제목, 본문, 코드블록 등)를 넣으면, 별�
 ### TypeScript export
 
 ```ts
-export { colors } from './colors'
-export { radius } from './radius'
-export { spacing } from './spacing'
-export { typography } from './typography'
+export { baseSlideTokens, colors, radius, spacing, typography } from './model'
+export type { SlideTokens, TextStyleToken } from './model'
 ```
 
-### CSS variable export
+### CSS stylesheet export
 
-```css
-:root {
-  --slide-color-background: #f5f0eb;
-  --slide-spacing-page-x: 72px;
-  --slide-font-title: 'Pretendard';
-}
+`exportSlideStylesheet()`가 토큰 값, 레이아웃 구조, 타이포그래피 규칙을 모두 포함한 전체 CSS를 동적으로 생성한다.
+
+소비처(reveal.js, Remotion 등)에서 이 CSS 하나를 import하면 동일한 룩앤필을 재현할 수 있다.
+
+```html
+<!-- 소비처 사용 예시 -->
+<style>/* exportSlideStylesheet() 출력 */</style>
+<div class="slide">
+  <header class="slide-header"><p>Header</p></header>
+  <main class="slide-body">
+    <h1>제목</h1>
+    <p>본문</p>
+  </main>
+  <footer class="slide-footer"><p>Footer</p></footer>
+</div>
 ```
-
-### Preview
-
-`/tokens` 페이지에서 아래를 확인할 수 있어야 한다.
-
-- 컬러 스와치
-- 폰트 샘플
-- spacing scale
-- radius sample
-
----
-
-## 구현 순서
-
-1. `design-token` feature 생성
-2. typography / spacing / colors / radius 정의
-3. `create-slide-theme.ts` 작성
-4. `HeaderBodyFooterLayout` 작성
-5. `SlideMasterProvider` 작성
-6. `SlideRenderer` 작성
-7. `TitleSlide`, `BulletSlide`, `CodeSlide` 연결
-8. `/tokens` preview 페이지 작성
-9. `/editor` preview 페이지 작성
 
 ---
 
@@ -367,8 +357,8 @@ export { typography } from './typography'
 
 - 슬라이드 마스터가 존재한다.
 - 마스터는 header/footer 프레임을 통제하고, body는 컨테이너만 제공한다.
-- 마스터에서 정의한 토큰을 확인할 수 있다.
-- 토큰을 export 할 수 있다.
+- 마스터에서 정의한 토큰을 확인할 수 있다. (쇼케이스 슬라이드 + 토큰 패널)
+- 토큰을 전체 stylesheet로 export 할 수 있다. (CSS 변수 + 레이아웃 + 타이포그래피)
 - body에 콘텐츠를 추가하면 토큰이 자동으로 적용된다.
 - 슬라이드는 고정 레이아웃을 깨지 못한다.
 - 레이아웃은 분리되어 있고 나중에 추가 가능하다.
