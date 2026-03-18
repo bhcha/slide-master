@@ -10,6 +10,7 @@ export {
   exportSlideStylesheet,
   exportTokensAsCssVariables,
 } from './model/export-tokens'
+export type { ExportOptions } from './model/export-tokens'
 export {
   slideTokensSchema,
   textStyleTokenSchema,

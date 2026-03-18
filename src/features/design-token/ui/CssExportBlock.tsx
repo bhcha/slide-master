@@ -7,6 +7,7 @@ import {
   exportSlideStylesheet,
   exportTokensAsCssVariables,
 } from '@/features/design-token/model/export-tokens'
+import type { FrameConfig } from '@/features/slide-master/model/types'
 import { editorTheme } from './editor-theme'
 
 function CopyIcon({ size = 14 }: { size?: number }) {
@@ -48,16 +49,17 @@ type ExportMode = 'full' | 'variables'
 
 type CssExportBlockProps = {
   compact?: boolean
+  frame?: FrameConfig
   tokens?: SlideTokens
 }
 
-export function CssExportBlock({ compact = false, tokens }: CssExportBlockProps) {
+export function CssExportBlock({ compact = false, frame, tokens }: CssExportBlockProps) {
   const [mode, setMode] = useState<ExportMode>('full')
   const [copied, setCopied] = useState(false)
 
   const content =
     mode === 'full'
-      ? exportSlideStylesheet(tokens)
+      ? exportSlideStylesheet({ frame, tokens })
       : exportTokensAsCssVariables(tokens)
 
   const handleCopy = async () => {

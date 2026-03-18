@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest'
+
+import { baseSlideTokens } from '@/features/design-token/model'
+import type { FrameConfig } from '@/features/slide-master/model/types'
+import {
+  exportSlideStylesheet,
+  exportTokensAsCssVariables,
+} from './export-tokens'
+
+describe('exportTokensAsCssVariables', () => {
+  it('uses baseSlideTokens by default', () => {
+    const css = exportTokensAsCssVariables()
+    expect(css).toContain('--slide-color-primary')
+    expect(css).toContain(baseSlideTokens.colors.primary)
+  })
+
+  it('reflects custom tokens when provided', () => {
+    const custom = {
+      ...baseSlideTokens,
+      colors: { ...baseSlideTokens.colors, primary: '#ff0000' },
+    }
+    const css = exportTokensAsCssVariables(custom)
+    expect(css).toContain('#ff0000')
+    expect(css).not.toContain(baseSlideTokens.colors.primary)
+  })
+
+  it('includes badge/subtitle derived variables', () => {
+    const css = exportTokensAsCssVariables()
+    expect(css).toContain('--slide-badge-font-size')
+    expect(css).toContain('--slide-badge-padding-y')
+    expect(css).toContain('--slide-subtitle-padding-y')
+  })
+})
+
+describe('exportSlideStylesheet', () => {
+  it('includes tokens, layout, and typography sections', () => {
+    const css = exportSlideStylesheet()
+    expect(css).toContain('/* === Slide Master Tokens === */')
+    expect(css).toContain('/* === Layout Structure === */')
+    expect(css).toContain('/* === Typography Rules === */')
+  })
+
+  it('reflects custom tokens', () => {
+    const custom = {
+      ...baseSlideTokens,
+      colors: { ...baseSlideTokens.colors, background: '#000000' },
+    }
+    const css = exportSlideStylesheet({ tokens: custom })
+    expect(css).toContain('#000000')
+  })
+
+  it('reflects frame border settings', () => {
+    const frame: FrameConfig = {
+      header: { borderBottom: false },
+      footer: { borderTop: false },
+    }
+    const css = exportSlideStylesheet({ frame })
+    expect(css).toContain('border-bottom: none')
+    expect(css).toContain('border-top: none')
+  })
+
+  it('reflects frame alignment', () => {
+    const frame: FrameConfig = {
+      header: { align: 'left' },
+      footer: { align: 'center' },
+    }
+    const css = exportSlideStylesheet({ frame })
+    expect(css).toContain('justify-items: start')
+    expect(css).toContain('justify-content: center')
+  })
+
+  it('uses badge CSS variables not hardcoded values', () => {
+    const css = exportSlideStylesheet()
+    expect(css).toContain('var(--slide-badge-font-size)')
+    expect(css).toContain('var(--slide-badge-padding-y)')
+    expect(css).toContain('var(--slide-radius-xl)')
+    // should NOT have hardcoded badge values
+    expect(css).not.toMatch(/border-radius: 999px/)
+    expect(css).not.toMatch(/font-size: 14px/)
+    expect(css).not.toMatch(/padding: 6px 16px/)
+  })
+
+  it('subtitle bar uses CSS variables', () => {
+    const css = exportSlideStylesheet()
+    expect(css).toContain('var(--slide-subtitle-padding-y)')
+    expect(css).not.toMatch(/padding: 12px 24px/)
+  })
+})

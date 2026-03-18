@@ -1,4 +1,5 @@
 import { type SlideTokens, type TextStyleToken, baseSlideTokens } from '@/features/design-token/model'
+import type { FrameConfig } from '@/features/slide-master/model/types'
 
 // --- helpers ---
 
@@ -34,6 +35,12 @@ const buildCssVariables = (tokens: SlideTokens): string => {
     ...flattenObject(colors, '--slide-color'),
     ...flattenObject(radius, '--slide-radius'),
     ...flattenObject(spacing, '--slide-spacing'),
+    // badge/subtitle 파생값도 CSS 변수로 선언
+    ['--slide-badge-font-size', `${typography.caption.fontSize * 0.78}px`],
+    ['--slide-badge-padding-y', `${spacing.stackSm * 0.5}px`],
+    ['--slide-badge-padding-x', `${spacing.stackMd * 0.67}px`],
+    ['--slide-subtitle-padding-y', `${spacing.stackSm}px`],
+    ['--slide-subtitle-padding-x', `${spacing.stackMd}px`],
   ]
 
   for (const [role, token] of Object.entries(typography)) {
@@ -56,7 +63,21 @@ const buildCssVariables = (tokens: SlideTokens): string => {
 
 const v = (name: string) => `var(${name})`
 
-const buildLayoutCss = (): string => `
+const buildLayoutCss = (frame?: FrameConfig): string => {
+  const headerBorder =
+    frame?.header?.borderBottom === false
+      ? 'none'
+      : `1px solid ${v('--slide-color-border')}`
+  const footerBorder =
+    frame?.footer?.borderTop === false
+      ? 'none'
+      : `1px solid ${v('--slide-color-border')}`
+  const headerAlign =
+    frame?.header?.align === 'left' ? 'start' : 'center'
+  const footerJustify =
+    frame?.footer?.align === 'center' ? 'center' : 'space-between'
+
+  return `
 .slide {
   display: grid;
   grid-template-rows: ${v('--slide-spacing-header-height')} minmax(0, 1fr) ${v('--slide-spacing-footer-height')};
@@ -74,7 +95,9 @@ const buildLayoutCss = (): string => `
   display: grid;
   gap: ${v('--slide-spacing-item-gap')};
   align-content: center;
-  border-bottom: 1px solid ${v('--slide-color-border')};
+  justify-items: ${headerAlign};
+  text-align: ${headerAlign === 'start' ? 'left' : 'center'};
+  border-bottom: ${headerBorder};
   padding-top: ${v('--slide-spacing-page-y')};
   padding-bottom: ${v('--slide-spacing-section-gap')};
   min-height: 0;
@@ -93,7 +116,8 @@ const buildLayoutCss = (): string => `
 .slide-footer {
   display: flex;
   align-items: center;
-  border-top: 1px solid ${v('--slide-color-border')};
+  justify-content: ${footerJustify};
+  border-top: ${footerBorder};
   padding-top: ${v('--slide-spacing-item-gap')};
   padding-bottom: ${v('--slide-spacing-page-y')};
   min-height: 0;
@@ -103,19 +127,22 @@ const buildLayoutCss = (): string => `
   background: ${v('--slide-color-overlay')};
   color: ${v('--slide-color-on-overlay')};
   border-radius: ${v('--slide-radius-md')};
-  padding: 12px 24px;
+  font-family: ${v('--slide-font-body-family')};
+  font-size: ${v('--slide-font-caption-size')};
+  font-weight: calc(${v('--slide-font-body-weight')} + 100);
+  padding: ${v('--slide-subtitle-padding-y')} ${v('--slide-subtitle-padding-x')};
   text-align: center;
-  font-weight: 600;
 }
 
 .slide .badge {
   background: ${v('--slide-color-primary')};
   color: ${v('--slide-color-on-primary')};
-  border-radius: 999px;
-  padding: 6px 16px;
-  font-size: 14px;
+  border-radius: ${v('--slide-radius-xl')};
+  font-family: ${v('--slide-font-caption-family')};
+  font-size: ${v('--slide-badge-font-size')};
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: ${v('--slide-font-caption-letter-spacing')};
+  padding: ${v('--slide-badge-padding-y')} ${v('--slide-badge-padding-x')};
   text-transform: uppercase;
   display: inline-block;
 }
@@ -130,6 +157,7 @@ const buildLayoutCss = (): string => `
   border-radius: ${v('--slide-radius-lg')};
   padding: ${v('--slide-spacing-stack-md')};
 }`.trim()
+}
 
 // --- typography CSS ---
 
@@ -171,6 +199,11 @@ const buildTypographyCss = (): string => {
 
 // --- public API ---
 
+export type ExportOptions = {
+  frame?: FrameConfig
+  tokens?: SlideTokens
+}
+
 export const exportTokensAsCssVariables = (
   tokens: SlideTokens = baseSlideTokens
 ): string => {
@@ -178,14 +211,15 @@ export const exportTokensAsCssVariables = (
 }
 
 export const exportSlideStylesheet = (
-  tokens: SlideTokens = baseSlideTokens
+  options: ExportOptions = {}
 ): string => {
+  const tokens = options.tokens ?? baseSlideTokens
   return [
     '/* === Slide Master Tokens === */',
     buildCssVariables(tokens),
     '',
     '/* === Layout Structure === */',
-    buildLayoutCss(),
+    buildLayoutCss(options.frame),
     '',
     '/* === Typography Rules === */',
     buildTypographyCss(),
