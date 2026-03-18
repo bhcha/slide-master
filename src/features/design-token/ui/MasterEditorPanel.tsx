@@ -13,6 +13,25 @@ import { TextInput } from './editors/TextInput'
 import { ToggleRow } from './editors/ToggleRow'
 import { TokenCard } from './TokenCard'
 
+function SaveIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      fill='none'
+      height={size}
+      stroke='currentColor'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      strokeWidth={2}
+      viewBox='0 0 24 24'
+      width={size}
+    >
+      <path d='M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z' />
+      <polyline points='17 21 17 13 7 13 7 21' />
+      <polyline points='7 3 7 8 15 8' />
+    </svg>
+  )
+}
+
 function ExportIcon({ size = 16 }: { size?: number }) {
   return (
     <svg
@@ -35,6 +54,7 @@ function ExportIcon({ size = 16 }: { size?: number }) {
 type MasterEditorPanelProps = {
   frame: FrameConfig
   onFrameChange: (frame: FrameConfig) => void
+  onSave?: () => Promise<void>
   onTokensChange: (tokens: SlideTokens) => void
   tokens: SlideTokens
 }
@@ -42,10 +62,25 @@ type MasterEditorPanelProps = {
 export function MasterEditorPanel({
   frame,
   onFrameChange,
+  onSave,
   onTokensChange,
   tokens,
 }: MasterEditorPanelProps) {
   const [showExport, setShowExport] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
+
+  const handleSave = async () => {
+    if (!onSave || saving) return
+    setSaving(true)
+    try {
+      await onSave()
+      setSaved(true)
+      setTimeout(() => setSaved(false), 1500)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   const updateColor = (key: keyof SlideTokens['colors'], value: string) => {
     onTokensChange({
@@ -117,25 +152,50 @@ export function MasterEditorPanel({
         >
           Master Editor
         </p>
-        <button
-          onClick={() => setShowExport((v) => !v)}
-          style={{
-            alignItems: 'center',
-            background: showExport ? editorTheme.primary : 'transparent',
-            border: `1px solid ${showExport ? editorTheme.primary : editorTheme.border}`,
-            borderRadius: 8,
-            color: showExport ? '#fff' : editorTheme.textSecondary,
-            cursor: 'pointer',
-            display: 'flex',
-            gap: 4,
-            padding: '4px 8px',
-          }}
-          title='Export'
-          type='button'
-        >
-          <ExportIcon size={14} />
-          <span style={{ fontSize: 11, fontWeight: 600 }}>Export</span>
-        </button>
+        <div style={{ display: 'flex', gap: 4 }}>
+          <button
+            disabled={saving}
+            onClick={handleSave}
+            style={{
+              alignItems: 'center',
+              background: saved ? '#2d8a4e' : 'transparent',
+              border: `1px solid ${saved ? '#2d8a4e' : editorTheme.border}`,
+              borderRadius: 8,
+              color: saved ? '#fff' : editorTheme.textSecondary,
+              cursor: saving ? 'wait' : 'pointer',
+              display: 'flex',
+              gap: 4,
+              opacity: saving ? 0.5 : 1,
+              padding: '4px 8px',
+            }}
+            title='Save'
+            type='button'
+          >
+            <SaveIcon size={14} />
+            <span style={{ fontSize: 11, fontWeight: 600 }}>
+              {saved ? 'Saved' : 'Save'}
+            </span>
+          </button>
+          <button
+            onClick={() => setShowExport((v) => !v)}
+            style={{
+              alignItems: 'center',
+              background: showExport ? editorTheme.primary : 'transparent',
+              border: `1px solid ${showExport ? editorTheme.primary : editorTheme.border}`,
+              borderRadius: 8,
+              color: showExport ? '#fff' : editorTheme.textSecondary,
+              cursor: 'pointer',
+              display: 'flex',
+              gap: 4,
+              padding: '4px 8px',
+            }}
+            title='Export'
+            type='button'
+          >
+            <ExportIcon size={14} />
+            <span style={{ fontSize: 11, fontWeight: 600 }}>Export</span>
+          </button>
+        </div>
       </div>
 
       <div style={{ minHeight: 0, overflowY: 'auto' }}>

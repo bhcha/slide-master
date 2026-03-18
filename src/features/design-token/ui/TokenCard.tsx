@@ -51,6 +51,8 @@ export function TokenCard({
           margin: 0,
           padding: 0,
           textAlign: 'left',
+          userSelect: 'none',
+          WebkitUserSelect: 'none',
         }}
         type='button'
       >

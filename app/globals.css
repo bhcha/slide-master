@@ -30,3 +30,21 @@ a {
   text-decoration: none;
 }
 
+.editor-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  grid-template-rows: 1fr;
+}
+
+@media (max-width: 768px) {
+  .editor-layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    overflow: auto;
+  }
+
+  .preview-container {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+  }
+}
+

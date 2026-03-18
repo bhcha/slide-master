@@ -14,12 +14,11 @@ export function useSlideScale(
     if (!container) return
 
     const update = () => {
-      const padding = 48
-      const availableW = container.clientWidth - padding
-      const availableH = container.clientHeight - padding
+      const availableW = container.clientWidth
+      const availableH = container.clientHeight
       const scaleX = availableW / slideWidth
       const scaleY = availableH / slideHeight
-      setScale(Math.min(scaleX, scaleY, 1))
+      setScale(Math.min(scaleX, scaleY))
     }
 
     update()
