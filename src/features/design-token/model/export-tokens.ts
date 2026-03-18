@@ -59,6 +59,27 @@ const buildCssVariables = (tokens: SlideTokens): string => {
   return `:root {\n${lines.join('\n')}\n}`
 }
 
+// --- font CSS ---
+
+const collectFontFamilies = (tokens: SlideTokens): string[] => {
+  const families = new Set<string>()
+  for (const token of Object.values(tokens.typography)) {
+    const t = token as TextStyleToken
+    families.add(t.fontFamily)
+  }
+  return [...families]
+}
+
+const buildFontCss = (tokens: SlideTokens): string => {
+  const families = collectFontFamilies(tokens)
+
+  const googleFamilies = families
+    .map((f) => `family=${f.replace(/\s+/g, '+')}:wght@400;500;600;700;800`)
+    .join('&')
+
+  return `@import url('https://fonts.googleapis.com/css2?${googleFamilies}&display=swap');`
+}
+
 // --- layout CSS ---
 
 const v = (name: string) => `var(${name})`
@@ -79,8 +100,10 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
 
   return `
 .slide {
+  width: 100%;
+  height: 100%;
   display: grid;
-  grid-template-rows: ${v('--slide-spacing-header-height')} minmax(0, 1fr) ${v('--slide-spacing-footer-height')};
+  grid-template-rows: auto 1fr auto;
   padding-left: ${v('--slide-spacing-page-x')};
   padding-right: ${v('--slide-spacing-page-x')};
   background: ${v('--slide-color-background')};
@@ -100,7 +123,7 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
   border-bottom: ${headerBorder};
   padding-top: ${v('--slide-spacing-page-y')};
   padding-bottom: ${v('--slide-spacing-section-gap')};
-  min-height: 0;
+  min-height: ${v('--slide-spacing-header-height')};
 }
 
 .slide-body {
@@ -120,7 +143,7 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
   border-top: ${footerBorder};
   padding-top: ${v('--slide-spacing-item-gap')};
   padding-bottom: ${v('--slide-spacing-page-y')};
-  min-height: 0;
+  min-height: ${v('--slide-spacing-footer-height')};
 }
 
 .slide-subtitle-bar {
@@ -156,6 +179,39 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
   border: 1px solid ${v('--slide-color-border')};
   border-radius: ${v('--slide-radius-lg')};
   padding: ${v('--slide-spacing-stack-md')};
+}
+
+.slide .card h2, .slide .card .subheading {
+  font-size: calc(${v('--slide-font-subheading-size')} * 0.6);
+  margin-bottom: ${v('--slide-spacing-stack-sm')};
+}
+
+.slide .card p, .slide .card .body {
+  font-size: ${v('--slide-font-small-size')};
+  color: ${v('--slide-color-text-secondary')};
+}
+
+.slide .overlay-bar {
+  background: ${v('--slide-color-overlay')};
+  color: ${v('--slide-color-on-overlay')};
+  border-radius: ${v('--slide-radius-md')};
+  padding: ${v('--slide-spacing-stack-sm')} ${v('--slide-spacing-stack-md')};
+}
+
+.slide-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: ${v('--slide-spacing-item-gap')};
+}
+
+.slide-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: ${v('--slide-spacing-item-gap')};
+}
+
+.slide *, .slide *::before, .slide *::after {
+  box-sizing: border-box;
 }`.trim()
 }
 
@@ -215,6 +271,9 @@ export const exportSlideStylesheet = (
 ): string => {
   const tokens = options.tokens ?? baseSlideTokens
   return [
+    '/* === Font Import === */',
+    buildFontCss(tokens),
+    '',
     '/* === Slide Master Tokens === */',
     buildCssVariables(tokens),
     '',
