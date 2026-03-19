@@ -56,14 +56,21 @@ export function SlideEditorPanel({
     return (
       <div
         style={{
-          alignItems: 'center',
           background: editorTheme.background,
           borderLeft: `1px solid ${editorTheme.border}`,
-          display: 'flex',
-          justifyContent: 'center',
+          display: 'grid',
+          gridTemplateRows: 'auto 1fr',
         }}
       >
-        <p style={{ color: editorTheme.textSecondary, fontSize: 11 }}>Select a slide</p>
+        <div style={{ alignItems: 'center', borderBottom: `1px solid ${editorTheme.border}`, display: 'flex', justifyContent: 'space-between', padding: '6px 12px' }}>
+          <span style={{ color: editorTheme.textSecondary, fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Slide</span>
+          <button disabled={saving} onClick={handleSave} style={{ alignItems: 'center', background: saved ? '#2d8a4e' : 'transparent', border: 'none', borderRadius: 4, color: saved ? '#fff' : editorTheme.textSecondary, cursor: saving ? 'wait' : 'pointer', display: 'flex', opacity: saving ? 0.5 : 1, padding: 4 }} title={saved ? 'Saved!' : 'Save'} type="button">
+            <SaveIcon />
+          </button>
+        </div>
+        <div style={{ alignItems: 'center', display: 'flex', justifyContent: 'center' }}>
+          <p style={{ color: editorTheme.textSecondary, fontSize: 11 }}>Select a slide</p>
+        </div>
       </div>
     )
   }
