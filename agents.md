@@ -42,6 +42,7 @@
 | `#/deck` | 슬라이드 제작 | 덱 구성 + export |
 
 해시 기반 라우팅 (`useHashRoute` 훅), 상단 네비게이션 바로 전환.
+상단 nav 우측에 Export 버튼 (Master/Deck 공통). 탭 전환 시 미저장 변경사항이 있으면 확인 다이얼로그 표시.
 
 ### 마스터 에디터 (`#/master`)
 
@@ -56,22 +57,22 @@
 - 항상 resolved 값 편집, 변경은 레이아웃 오버라이드로 저장
 - 오버라이드된 값에 주황색 도트 + Reset 버튼
 - Save ▼ 드롭다운: "Save" / "Apply to All"
-- Export: All Layouts / Current / Variables 모드
+- Export: 상단 nav 우측 버튼 → 모달 (All Layouts / Current / Variables + Copy + Download)
 
 ### 슬라이드 제작 (`#/deck`)
 
 | 영역 | 내용 |
 |------|------|
 | 좌측 (200px) | 슬라이드 목록 (추가/삭제/선택) |
-| 중앙 (flex) | 구조 프리뷰 (선택된 슬라이드) |
+| 중앙 (flex) | 구조 프리뷰 (선택된 슬라이드, 빈 슬롯은 placeholder 표시) |
 | 우측 (300px) | 슬라이드 편집 패널 |
 
 슬라이드 편집 패널:
-- 헤더: "Slide" 라벨 + Save/Export 아이콘
-- 레이아웃 선택 (빈 상태로 생성, 이후 선택)
-- Content 섹션: 확정 텍스트 (headerTag, title, footer 등)
-- Prompt 섹션: AI 생성용 프롬프트 (bodyPrompt, leftPrompt 등)
-- AccordionSection으로 접힘/펼침
+- 헤더: "Slide" 라벨 + Save 아이콘 (Export는 상단 nav)
+- 레이아웃 선택 ("Select layout..." 기본, 빈 상태로 생성)
+- Content 섹션 (AccordionSection): 확정 텍스트 (headerTag, title, footer 등)
+- Prompt 섹션 (AccordionSection): AI 생성용 프롬프트 (bodyPrompt, leftPrompt 등)
+- 미저장 변경 시 탭 전환/브라우저 닫기 경고
 
 ---
 
@@ -107,9 +108,9 @@
 | 레이아웃 | 구조 | features |
 |---------|------|----------|
 | HeaderBodyFooter | header + body(1fr) + footer | header, footer, narrationBar |
-| TitleOnly | 중앙 정렬 title/subtitle | narrationBar |
+| TitleOnly | 중앙 정렬 tag/title/subtitle | narrationBar |
 | TwoColumn | header + 2열 body + footer | header, footer, narrationBar |
-| BlankCanvas | 전체 콘텐츠 영역 | narrationBar |
+| BlankCanvas | 전체 콘텐츠 영역 (pageX/pageY padding 적용) | narrationBar |
 
 - SlideShell 공통 컴포넌트 (배경, border, radius, narrationBar)
 - LayoutDefinition에 features, label, defaultTokenOverrides
@@ -336,13 +337,20 @@ export type SlotFieldDef = { key: string; label: string; multiline?: boolean; ty
 ### 마스터 CSS Export (`exportMasterStylesheet`)
 
 1. Font Import (@import Google Fonts)
-2. CSS Variables (:root)
-3. Layout Structure (.slide, .slide-header, .slide-body, .slide-footer, .slide-narration-*)
-4. Components (.badge, .card, .overlay-bar)
-5. Utilities (.slide-grid-2, .slide-grid-3, box-sizing)
-6. Typography Rules (h1~code)
-7. Layout Variants (.layout-title-only, .layout-two-column, .layout-blank-canvas)
-8. Layout Token Overrides (.layout-* 별 CSS 변수 오버라이드)
+2. Layout Wrapper (`[class^="layout-"]` width/height 100%)
+3. CSS Variables (:root)
+4. Layout Structure (.slide, .slide-header, .slide-body, .slide-footer, .slide-narration-*)
+5. Components (.badge justify-self:center, .card, .overlay-bar)
+6. Utilities (.slide-grid-2, .slide-grid-3, box-sizing)
+7. Typography Rules (h1~code)
+8. Layout Variants (.layout-title-only, .layout-two-column, .layout-blank-canvas)
+9. Layout Token Overrides (.layout-* 별 CSS 변수 오버라이드)
+
+주요 CSS 규칙:
+- `.slide { width: 100%; height: 100%; grid-template-rows: auto 1fr auto; position: relative }`
+- `.badge { justify-self: center }` — grid 컨테이너에서 stretch 방지
+- `.layout-blank-canvas .slide-body { height: 100%; padding: pageX }`
+- `.layout-blank-canvas .slide { padding: 0 }` — 콘텐츠 전체 영역
 
 ### 덱 Export
 
@@ -350,7 +358,12 @@ export type SlotFieldDef = { key: string; label: string; multiline?: boolean; ty
 |------|------|
 | JSON | `{ masterConfig, css, slides: [{ content, prompts, layoutId, layoutClass }] }` |
 | CSS | exportMasterStylesheet(masterConfig) |
-| Guide (MD) | 레이아웃별 HTML 구조 + 슬라이드별 content/prompts 테이블 |
+| Guide (MD) | 레이아웃별 HTML 구조 + 슬라이드별 content/prompts 테이블 + 소비자 규칙 |
+
+소비자 규칙 (Guide MD에 포함):
+- 슬라이드 데이터에 없는 슬롯은 렌더링하지 말 것
+- content/prompts에 없는 내용을 임의로 추가하지 말 것
+- content는 그대로 렌더링, prompts는 AI 생성 지시문
 
 ---
 
