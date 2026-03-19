@@ -77,6 +77,50 @@ export const frameConfigSchema = z.object({
   narrationBar: z.object({ text: z.string() }).optional(),
 })
 
+export const layoutConfigSchema = z.object({
+  frameOverrides: z.object({
+    footer: footerFrameSchema.extend({
+      left: frameItemSchema.nullable().optional(),
+      right: frameItemSchema.nullable().optional(),
+    }).nullable().optional(),
+    header: headerFrameSchema.extend({
+      subtitle: frameItemSchema.nullable().optional(),
+      tag: frameItemSchema.nullable().optional(),
+      title: frameItemSchema.nullable().optional(),
+    }).nullable().optional(),
+    narrationBar: z.object({ text: z.string() }).nullable().optional(),
+  }).optional(),
+  tokenOverrides: z.object({
+    colors: slideTokensSchema.shape.colors.partial().optional(),
+    radius: slideTokensSchema.shape.radius.partial().optional(),
+    spacing: slideTokensSchema.shape.spacing.partial().optional(),
+    typography: z.object({
+      body: textStyleTokenSchema.partial().optional(),
+      caption: textStyleTokenSchema.partial().optional(),
+      code: textStyleTokenSchema.partial().optional(),
+      heading: textStyleTokenSchema.partial().optional(),
+      small: textStyleTokenSchema.partial().optional(),
+      subheading: textStyleTokenSchema.partial().optional(),
+    }).partial().optional(),
+  }).optional(),
+})
+
+export const masterConfigSchema = z.object({
+  frame: frameConfigSchema,
+  layouts: z.record(z.string(), layoutConfigSchema),
+  tokens: slideTokensSchema,
+})
+
+export const slideEntrySchema = z.object({
+  id: z.string().min(1),
+  layoutId: z.string(),
+  slots: z.record(z.string(), z.string()),
+})
+
+export const deckConfigSchema = z.object({
+  slides: z.array(slideEntrySchema),
+})
+
 export const baseSlideDefinitionSchema = z.object({
   id: z.string().min(1),
   layoutId: z.string().min(1),

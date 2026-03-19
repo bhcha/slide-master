@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { baseSlideTokens } from '@/features/design-token/model'
-import { defaultFrameConfig } from '@/features/slide-master/model/constants'
+import { createDefaultDeckConfig } from './default-deck'
+import { createDefaultMasterConfig } from '@/features/slide-master/model/default-config'
 import type { MasterConfig } from '@/features/slide-master/model/types'
 import type { DeckConfig, SlideEntry } from './types'
 
@@ -9,22 +9,22 @@ let idCounter = 0
 const generateId = () => `slide-${Date.now()}-${++idCounter}`
 
 export function useDeckConfig() {
-  const [deck, setDeck] = useState<DeckConfig>({ slides: [] })
+  const [deck, setDeck] = useState<DeckConfig>(createDefaultDeckConfig())
   const [masterConfig, setMasterConfig] = useState<MasterConfig | null>(null)
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     Promise.all([
-      fetch('/api/deck').then((r) => r.json()).catch(() => ({ slides: [] })),
+      fetch('/api/deck').then((r) => r.json()).catch(() => createDefaultDeckConfig()),
       fetch('/api/config').then((r) => r.json()).catch(() => null),
     ]).then(([deckData, configData]) => {
       if (cancelled) return
       setDeck(deckData)
       setMasterConfig(
         configData?.tokens
-          ? { frame: configData.frame ?? defaultFrameConfig, layouts: configData.layouts ?? {}, tokens: configData.tokens }
-          : { frame: defaultFrameConfig, layouts: {}, tokens: JSON.parse(JSON.stringify(baseSlideTokens)) }
+          ? { frame: configData.frame, layouts: configData.layouts, tokens: configData.tokens }
+          : createDefaultMasterConfig()
       )
       setLoaded(true)
     })

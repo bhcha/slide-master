@@ -104,6 +104,8 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
 [class^="layout-"] {
   width: 100%;
   height: 100%;
+  border-radius: ${v('--slide-radius-xl')};
+  overflow: hidden;
 }
 
 .slide {

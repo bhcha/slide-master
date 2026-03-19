@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
 import type { SlideTokens } from '@/features/design-token/model'
-import type { DeepPartial } from '@/features/design-token/model/deep-merge'
+import { deepMerge, type DeepPartial } from '@/features/design-token/model/deep-merge'
 import type { LayoutDefinition } from '@/features/layout-registry/model/types'
-import type { FrameConfig, LayoutConfig } from '@/features/slide-master/model/types'
+import type { DeepNullablePartial, FrameConfig, LayoutConfig } from '@/features/slide-master/model/types'
 import { AccordionSection } from './AccordionSection'
 import { editorTheme } from './editor-theme'
 import { ColorInput } from './editors/ColorInput'
@@ -53,6 +53,62 @@ function OverrideDot() {
   )
 }
 
+function cloneObject<T>(value: T): T {
+  return structuredClone(value)
+}
+
+function getPathValue(source: unknown, path: string[]): unknown {
+  let current = source
+  for (const key of path) {
+    if (!current || typeof current !== 'object') return undefined
+    current = (current as Record<string, unknown>)[key]
+  }
+  return current
+}
+
+function setPathValue(target: Record<string, unknown>, path: string[], value: unknown) {
+  let current = target
+  for (let i = 0; i < path.length - 1; i++) {
+    const key = path[i]
+    if (!current[key] || typeof current[key] !== 'object') {
+      current[key] = {}
+    }
+    current = current[key] as Record<string, unknown>
+  }
+  current[path[path.length - 1]] = value
+}
+
+function deletePathValue(target: Record<string, unknown>, path: string[]) {
+  let current = target
+  for (let i = 0; i < path.length - 1; i++) {
+    const next = current[path[i]]
+    if (!next || typeof next !== 'object') return
+    current = next as Record<string, unknown>
+  }
+  delete current[path[path.length - 1]]
+}
+
+function pruneEmptyObjects(value: unknown): unknown {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value
+
+  const result: Record<string, unknown> = {}
+  for (const [key, child] of Object.entries(value)) {
+    if (child === undefined) continue
+    const next = pruneEmptyObjects(child)
+    if (next === undefined) continue
+    if (typeof next === 'object' && next !== null && !Array.isArray(next) && Object.keys(next).length === 0) {
+      continue
+    }
+    result[key] = next
+  }
+
+  return Object.keys(result).length > 0 ? result : undefined
+}
+
+function valuesEqual(left: unknown, right: unknown): boolean {
+  return JSON.stringify(left) === JSON.stringify(right)
+}
+
 type Tab = 'frame' | 'tokens'
 
 type MasterEditorPanelProps = {
@@ -92,58 +148,87 @@ export function MasterEditorPanel({
 
   const currentLayout = layouts.find((l) => l.id === layoutId)
   const features = currentLayout?.features ?? { footer: true, header: true, narrationBar: true }
+  const tokenBase = currentLayout?.defaultTokenOverrides
+    ? deepMerge(globalTokens, currentLayout.defaultTokenOverrides)
+    : globalTokens
+  const frameBase = currentLayout?.defaultFrameOverrides
+    ? deepMerge(
+      globalFrame as Record<string, unknown>,
+      currentLayout.defaultFrameOverrides as DeepPartial<Record<string, unknown>>
+    ) as FrameConfig
+    : globalFrame
 
   // --- Override helpers ---
-  const overrides = layoutConfig?.tokenOverrides ?? {}
+  const tokenOverrides = layoutConfig?.tokenOverrides ?? {}
+  const frameOverrides = layoutConfig?.frameOverrides ?? {}
 
-  const getOverrideValue = (path: string[]): unknown => {
-    let current: unknown = overrides
-    for (const key of path) {
-      if (!current || typeof current !== 'object') return undefined
-      current = (current as Record<string, unknown>)[key]
-    }
-    return current
-  }
+  const getTokenOverrideValue = (path: string[]): unknown => getPathValue(tokenOverrides, path)
+  const getFrameOverrideValue = (path: string[]): unknown => getPathValue(frameOverrides, path)
 
-  const hasOverride = (path: string[]): boolean => getOverrideValue(path) !== undefined
+  const hasTokenOverride = (path: string[]): boolean => getTokenOverrideValue(path) !== undefined
+  const hasFrameOverride = (path: string[]): boolean => getFrameOverrideValue(path) !== undefined
 
   const updateOverrideToken = (path: string[], value: number | string) => {
-    const newOverrides = JSON.parse(JSON.stringify(overrides)) as Record<string, unknown>
-    let current = newOverrides
-    for (let i = 0; i < path.length - 1; i++) {
-      if (!current[path[i]] || typeof current[path[i]] !== 'object') {
-        current[path[i]] = {}
-      }
-      current = current[path[i]] as Record<string, unknown>
-    }
-    current[path[path.length - 1]] = value
+    const newOverrides = cloneObject(tokenOverrides) as Record<string, unknown>
+    setPathValue(newOverrides, path, value)
     onLayoutOverrideChange({ ...layoutConfig, tokenOverrides: newOverrides as DeepPartial<SlideTokens> })
   }
 
   const clearOverrideToken = (path: string[]) => {
-    const newOverrides = JSON.parse(JSON.stringify(overrides)) as Record<string, unknown>
-    let current = newOverrides
-    for (let i = 0; i < path.length - 1; i++) {
-      if (!current[path[i]]) return
-      current = current[path[i]] as Record<string, unknown>
-    }
-    delete current[path[path.length - 1]]
-    onLayoutOverrideChange({ ...layoutConfig, tokenOverrides: newOverrides as DeepPartial<SlideTokens> })
+    const newOverrides = cloneObject(tokenOverrides) as Record<string, unknown>
+    deletePathValue(newOverrides, path)
+    onLayoutOverrideChange({
+      ...layoutConfig,
+      tokenOverrides: pruneEmptyObjects(newOverrides) as DeepPartial<SlideTokens> | undefined,
+    })
+  }
+
+  const updateOverrideFrame = (path: string[], value: unknown) => {
+    const newOverrides = cloneObject(frameOverrides) as Record<string, unknown>
+    setPathValue(newOverrides, path, value)
+    onLayoutOverrideChange({
+      ...layoutConfig,
+      frameOverrides: newOverrides as DeepNullablePartial<FrameConfig>,
+    })
+  }
+
+  const clearOverrideFrame = (path: string[]) => {
+    const newOverrides = cloneObject(frameOverrides) as Record<string, unknown>
+    deletePathValue(newOverrides, path)
+    onLayoutOverrideChange({
+      ...layoutConfig,
+      frameOverrides: pruneEmptyObjects(newOverrides) as DeepNullablePartial<FrameConfig> | undefined,
+    })
   }
 
   // Editing always updates the override (diff from global)
   const editToken = (path: string[], value: number | string) => {
-    // Check if value matches global — if so, clear override
-    let globalVal: unknown = globalTokens
-    for (const key of path) {
-      if (!globalVal || typeof globalVal !== 'object') break
-      globalVal = (globalVal as Record<string, unknown>)[key]
-    }
-    if (globalVal === value) {
+    const baseValue = getPathValue(tokenBase, path)
+    if (valuesEqual(baseValue, value)) {
       clearOverrideToken(path)
     } else {
       updateOverrideToken(path, value)
     }
+  }
+
+  const editFrame = (path: string[], value: unknown) => {
+    const baseValue = getPathValue(frameBase, path)
+    if (valuesEqual(baseValue, value)) {
+      clearOverrideFrame(path)
+      return
+    }
+
+    if (value === undefined && baseValue !== undefined) {
+      updateOverrideFrame(path, null)
+      return
+    }
+
+    if (value === undefined) {
+      clearOverrideFrame(path)
+      return
+    }
+
+    updateOverrideFrame(path, value)
   }
 
   // --- Save ---
@@ -190,41 +275,40 @@ export function MasterEditorPanel({
 
   // --- Render: Frame editor ---
   const renderFrameEditor = () => {
-    const frame = globalFrame
-    const onFrameChange = onGlobalFrameChange
+    const frame = resolvedFrame
     return (
       <>
         {features.header && (
           <AccordionSection title="Header">
-            <SegmentButton label="Align" onChange={(v) => onFrameChange({ ...frame, header: { ...frame.header, align: v as 'center' | 'left' } })} options={[{ label: 'Center', value: 'center' }, { label: 'Left', value: 'left' }]} value={frame.header?.align ?? 'center'} />
-            <ToggleRow checked={frame.header?.borderBottom !== false} label="Border" onChange={(on) => onFrameChange({ ...frame, header: { ...frame.header, borderBottom: on } })} />
-            <ToggleRow checked={!!frame.header?.tag} label="Tag" onChange={(on) => onFrameChange({ ...frame, header: { ...frame.header, tag: on ? { text: frame.header?.tag?.text || 'INTRO', variant: 'badge' } : undefined } })}>
-              <TextInput label="Text" onChange={(v) => onFrameChange({ ...frame, header: { ...frame.header, tag: { ...frame.header!.tag!, text: v } } })} value={frame.header?.tag?.text ?? ''} />
-              <SegmentButton label="Style" onChange={(v) => onFrameChange({ ...frame, header: { ...frame.header, tag: { ...frame.header!.tag!, variant: v as 'badge' | 'text' } } })} options={[{ label: 'Badge', value: 'badge' }, { label: 'Text', value: 'text' }]} value={frame.header?.tag?.variant ?? 'badge'} />
+            <SegmentButton label="Align" onChange={(v) => editFrame(['header', 'align'], v as 'center' | 'left')} options={[{ label: 'Center', value: 'center' }, { label: 'Left', value: 'left' }]} value={frame.header?.align ?? 'center'} />
+            <ToggleRow checked={frame.header?.borderBottom !== false} label="Border" onChange={(on) => editFrame(['header', 'borderBottom'], on)} />
+            <ToggleRow checked={!!frame.header?.tag} label={hasFrameOverride(['header', 'tag']) ? 'Tag *' : 'Tag'} onChange={(on) => editFrame(['header', 'tag'], on ? { text: frame.header?.tag?.text || 'INTRO', variant: frame.header?.tag?.variant ?? 'badge' } : undefined)}>
+              <TextInput label="Text" onChange={(v) => editFrame(['header', 'tag', 'text'], v)} value={frame.header?.tag?.text ?? ''} />
+              <SegmentButton label="Style" onChange={(v) => editFrame(['header', 'tag', 'variant'], v as 'badge' | 'text')} options={[{ label: 'Badge', value: 'badge' }, { label: 'Text', value: 'text' }]} value={frame.header?.tag?.variant ?? 'badge'} />
             </ToggleRow>
-            <ToggleRow checked={!!frame.header?.title} label="Title" onChange={(on) => onFrameChange({ ...frame, header: { ...frame.header, title: on ? { text: frame.header?.title?.text || '슬라이드 제목' } : undefined } })}>
-              <TextInput label="Text" onChange={(v) => onFrameChange({ ...frame, header: { ...frame.header, title: { ...frame.header!.title!, text: v } } })} value={frame.header?.title?.text ?? ''} />
+            <ToggleRow checked={!!frame.header?.title} label={hasFrameOverride(['header', 'title']) ? 'Title *' : 'Title'} onChange={(on) => editFrame(['header', 'title'], on ? { text: frame.header?.title?.text || '슬라이드 제목' } : undefined)}>
+              <TextInput label="Text" onChange={(v) => editFrame(['header', 'title', 'text'], v)} value={frame.header?.title?.text ?? ''} />
             </ToggleRow>
-            <ToggleRow checked={!!frame.header?.subtitle} label="Subtitle" onChange={(on) => onFrameChange({ ...frame, header: { ...frame.header, subtitle: on ? { text: frame.header?.subtitle?.text || '부제목' } : undefined } })}>
-              <TextInput label="Text" onChange={(v) => onFrameChange({ ...frame, header: { ...frame.header, subtitle: { ...frame.header!.subtitle!, text: v } } })} value={frame.header?.subtitle?.text ?? ''} />
+            <ToggleRow checked={!!frame.header?.subtitle} label={hasFrameOverride(['header', 'subtitle']) ? 'Subtitle *' : 'Subtitle'} onChange={(on) => editFrame(['header', 'subtitle'], on ? { text: frame.header?.subtitle?.text || '부제목' } : undefined)}>
+              <TextInput label="Text" onChange={(v) => editFrame(['header', 'subtitle', 'text'], v)} value={frame.header?.subtitle?.text ?? ''} />
             </ToggleRow>
           </AccordionSection>
         )}
         {features.footer && (
           <AccordionSection title="Footer">
-            <SegmentButton label="Align" onChange={(v) => onFrameChange({ ...frame, footer: { ...frame.footer, align: v as 'center' | 'left' } })} options={[{ label: 'Between', value: 'left' }, { label: 'Center', value: 'center' }]} value={frame.footer?.align ?? 'left'} />
-            <ToggleRow checked={frame.footer?.borderTop !== false} label="Border" onChange={(on) => onFrameChange({ ...frame, footer: { ...frame.footer, borderTop: on } })} />
-            <ToggleRow checked={!!frame.footer?.left} label="Left" onChange={(on) => onFrameChange({ ...frame, footer: { ...frame.footer, left: on ? { text: frame.footer?.left?.text || 'Footer Left' } : undefined } })}>
-              <TextInput label="Text" onChange={(v) => onFrameChange({ ...frame, footer: { ...frame.footer, left: { ...frame.footer!.left!, text: v } } })} value={frame.footer?.left?.text ?? ''} />
+            <SegmentButton label="Align" onChange={(v) => editFrame(['footer', 'align'], v as 'center' | 'left')} options={[{ label: 'Between', value: 'left' }, { label: 'Center', value: 'center' }]} value={frame.footer?.align ?? 'left'} />
+            <ToggleRow checked={frame.footer?.borderTop !== false} label="Border" onChange={(on) => editFrame(['footer', 'borderTop'], on)} />
+            <ToggleRow checked={!!frame.footer?.left} label={hasFrameOverride(['footer', 'left']) ? 'Left *' : 'Left'} onChange={(on) => editFrame(['footer', 'left'], on ? { text: frame.footer?.left?.text || 'Footer Left' } : undefined)}>
+              <TextInput label="Text" onChange={(v) => editFrame(['footer', 'left', 'text'], v)} value={frame.footer?.left?.text ?? ''} />
             </ToggleRow>
-            <ToggleRow checked={!!frame.footer?.right} label="Right" onChange={(on) => onFrameChange({ ...frame, footer: { ...frame.footer, right: on ? { text: frame.footer?.right?.text || 'Footer Right' } : undefined } })}>
-              <TextInput label="Text" onChange={(v) => onFrameChange({ ...frame, footer: { ...frame.footer, right: { ...frame.footer!.right!, text: v } } })} value={frame.footer?.right?.text ?? ''} />
+            <ToggleRow checked={!!frame.footer?.right} label={hasFrameOverride(['footer', 'right']) ? 'Right *' : 'Right'} onChange={(on) => editFrame(['footer', 'right'], on ? { text: frame.footer?.right?.text || 'Footer Right' } : undefined)}>
+              <TextInput label="Text" onChange={(v) => editFrame(['footer', 'right', 'text'], v)} value={frame.footer?.right?.text ?? ''} />
             </ToggleRow>
           </AccordionSection>
         )}
         {features.narrationBar && (
           <AccordionSection title="Narration Bar">
-            <TextInput label="Text" onChange={(v) => onFrameChange({ ...frame, narrationBar: v ? { text: v } : undefined })} placeholder="비우면 숨김" value={frame.narrationBar?.text ?? ''} />
+            <TextInput label="Text" onChange={(v) => editFrame(['narrationBar'], v ? { text: v } : undefined)} placeholder="비우면 숨김" value={frame.narrationBar?.text ?? ''} />
           </AccordionSection>
         )}
       </>
@@ -237,11 +321,11 @@ export function MasterEditorPanel({
       <AccordionSection title="Colors">
         {(Object.entries(resolvedTokens.colors) as Array<[keyof SlideTokens['colors'], string]>).map(([key, value]) => (
           <div key={key} style={{ alignItems: 'center', display: 'flex', gap: 4 }}>
-            {hasOverride(['colors', key]) && <OverrideDot />}
+            {hasTokenOverride(['colors', key]) && <OverrideDot />}
             <div style={{ flex: 1 }}>
               <ColorInput label={key} onChange={(v) => editToken(['colors', key], v)} value={value} />
             </div>
-            {hasOverride(['colors', key]) && (
+            {hasTokenOverride(['colors', key]) && (
               <button onClick={() => clearOverrideToken(['colors', key])} style={{ background: 'none', border: 'none', color: editorTheme.textSecondary, cursor: 'pointer', fontSize: 9 }} type="button">x</button>
             )}
           </div>
@@ -251,7 +335,7 @@ export function MasterEditorPanel({
       <AccordionSection defaultOpen={false} title="Typography">
         {(Object.keys(resolvedTokens.typography) as Array<keyof SlideTokens['typography']>).map((role) => {
           const t = resolvedTokens.typography[role]
-          const hasAny = hasOverride(['typography', role, 'fontSize']) || hasOverride(['typography', role, 'fontWeight']) || hasOverride(['typography', role, 'lineHeight'])
+          const hasAny = hasTokenOverride(['typography', role, 'fontSize']) || hasTokenOverride(['typography', role, 'fontWeight']) || hasTokenOverride(['typography', role, 'lineHeight'])
           return (
             <div key={role} style={{ display: 'grid', gap: 3 }}>
               <div style={{ alignItems: 'center', display: 'flex', gap: 4 }}>
@@ -272,11 +356,11 @@ export function MasterEditorPanel({
       <AccordionSection defaultOpen={false} title="Spacing">
         {(Object.entries(resolvedTokens.spacing) as Array<[keyof SlideTokens['spacing'], number]>).map(([key, value]) => (
           <div key={key} style={{ alignItems: 'center', display: 'flex', gap: 4 }}>
-            {hasOverride(['spacing', key]) && <OverrideDot />}
+            {hasTokenOverride(['spacing', key]) && <OverrideDot />}
             <div style={{ flex: 1 }}>
               <NumberInput label={key} max={300} onChange={(v) => editToken(['spacing', key], v)} value={value} />
             </div>
-            {hasOverride(['spacing', key]) && (
+            {hasTokenOverride(['spacing', key]) && (
               <button onClick={() => clearOverrideToken(['spacing', key])} style={{ background: 'none', border: 'none', color: editorTheme.textSecondary, cursor: 'pointer', fontSize: 9 }} type="button">x</button>
             )}
           </div>
@@ -286,11 +370,11 @@ export function MasterEditorPanel({
       <AccordionSection defaultOpen={false} title="Radius">
         {(Object.entries(resolvedTokens.radius) as Array<[keyof SlideTokens['radius'], number]>).map(([key, value]) => (
           <div key={key} style={{ alignItems: 'center', display: 'flex', gap: 4 }}>
-            {hasOverride(['radius', key]) && <OverrideDot />}
+            {hasTokenOverride(['radius', key]) && <OverrideDot />}
             <div style={{ flex: 1 }}>
               <NumberInput label={key} max={60} onChange={(v) => editToken(['radius', key], v)} value={value} />
             </div>
-            {hasOverride(['radius', key]) && (
+            {hasTokenOverride(['radius', key]) && (
               <button onClick={() => clearOverrideToken(['radius', key])} style={{ background: 'none', border: 'none', color: editorTheme.textSecondary, cursor: 'pointer', fontSize: 9 }} type="button">x</button>
             )}
           </div>

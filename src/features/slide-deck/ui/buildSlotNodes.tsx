@@ -3,13 +3,14 @@ import type { ReactNode } from 'react'
 import type { SlideTokens } from '@/features/design-token/model'
 import type { FrameConfig } from '@/features/slide-master/model/types'
 import { getLayout } from '@/features/layout-registry/model/registry'
+import type { SlideTextNodeToken } from '@/features/layout-registry/model/types'
 import { renderMasterFrame } from '@/features/slide-master/ui/render-master-frame'
 import type { SlideEntry } from '../model/types'
 
 function textNode(
   text: string | undefined,
   placeholder: string,
-  token: { color: string; fontFamily: string; fontSize: number; fontWeight: number },
+  token: SlideTextNodeToken,
   placeholderColor: string
 ): ReactNode {
   const isPlaceholder = !text
@@ -35,6 +36,7 @@ export function buildSlotNodes(
 ): Record<string, ReactNode> {
   const { layoutId, slots } = entry
   const layout = getLayout(layoutId)
+  if (!layout) return {}
   const schema = layout?.slotSchema ?? []
   const placeholderColor = tokens.colors.textMuted
 
@@ -69,48 +71,23 @@ export function buildSlotNodes(
   const { footer, header, narrationBar, tag } = renderMasterFrame(overriddenFrame, tokens)
 
   // Wrap frame nodes with placeholder opacity when slot is empty
-  const wrapPlaceholder = (node: ReactNode, slotKey: string): ReactNode => {
+  const wrapPlaceholder = (node: ReactNode, slotKeys: string[]): ReactNode => {
     if (!node) return null
-    const hasValue = !!slots[slotKey]
+    const hasValue = slotKeys.some((slotKey) => !!slots[slotKey])
     if (hasValue) return node
     return <span style={{ opacity: 0.35 }}>{node}</span>
   }
 
-  if (layoutId === 'title-only') {
-    return {
-      tag: wrapPlaceholder(tag, 'headerTag'),
-      narrationBar,
-      subtitle: textNode(slots.subtitle, 'Subtitle', { color: tokens.colors.textSecondary, fontFamily: tokens.typography.subheading.fontFamily, fontSize: tokens.typography.subheading.fontSize, fontWeight: tokens.typography.subheading.fontWeight }, placeholderColor),
-      title: textNode(slots.title, 'Title', { color: tokens.colors.text, fontFamily: tokens.typography.heading.fontFamily, fontSize: tokens.typography.heading.fontSize, fontWeight: tokens.typography.heading.fontWeight }, placeholderColor),
-    }
-  }
-
-  if (layoutId === 'two-column') {
-    return {
-      footer: wrapPlaceholder(footer, 'footerLeft'),
-      footerBorderTop: overriddenFrame.footer?.borderTop,
-      header: wrapPlaceholder(header, 'headerTitle'),
-      headerBorderBottom: overriddenFrame.header?.borderBottom,
-      left: textNode(slots.leftPrompt, 'Left Column', { color: tokens.colors.text, fontFamily: tokens.typography.body.fontFamily, fontSize: tokens.typography.body.fontSize, fontWeight: tokens.typography.body.fontWeight }, placeholderColor),
-      narrationBar,
-      right: textNode(slots.rightPrompt, 'Right Column', { color: tokens.colors.text, fontFamily: tokens.typography.body.fontFamily, fontSize: tokens.typography.body.fontSize, fontWeight: tokens.typography.body.fontWeight }, placeholderColor),
-    }
-  }
-
-  if (layoutId === 'blank-canvas') {
-    return {
-      content: textNode(slots.contentPrompt, 'Content', { color: tokens.colors.text, fontFamily: tokens.typography.body.fontFamily, fontSize: tokens.typography.body.fontSize, fontWeight: tokens.typography.body.fontWeight }, placeholderColor),
-      narrationBar,
-    }
-  }
-
-  // Default: header-body-footer
-  return {
-    body: textNode(slots.bodyPrompt, 'Body content', { color: tokens.colors.text, fontFamily: tokens.typography.body.fontFamily, fontSize: tokens.typography.body.fontSize, fontWeight: tokens.typography.body.fontWeight }, placeholderColor),
-    footer: wrapPlaceholder(footer, 'footerLeft'),
-    footerBorderTop: overriddenFrame.footer?.borderTop,
-    header: wrapPlaceholder(header, 'headerTag'),
-    headerBorderBottom: overriddenFrame.header?.borderBottom,
+  return layout.buildSlideSlots({
+    footer,
+    frame: overriddenFrame,
+    header,
     narrationBar,
-  }
+    placeholderColor,
+    slots,
+    tag,
+    textNode: (text, placeholder, token) => textNode(text, placeholder, token, placeholderColor),
+    tokens,
+    wrapPlaceholder,
+  }) as Record<string, ReactNode>
 }

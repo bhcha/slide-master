@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { baseSlideTokens, type SlideTokens } from '@/features/design-token/model'
 import { CssExportBlock } from '@/features/design-token/ui/CssExportBlock'
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
 import { MasterEditorPanel } from '@/features/design-token/ui/MasterEditorPanel'
@@ -10,16 +9,13 @@ import {
   SLIDE_HEIGHT,
   SLIDE_WIDTH,
 } from '@/features/slide-master/model/constants'
+import { createDefaultMasterConfig } from '@/features/slide-master/model/default-config'
 import { resolveFrame, resolveTokens } from '@/features/slide-master/model/resolve-config'
 import type { FrameConfig, LayoutConfig, MasterConfig } from '@/features/slide-master/model/types'
 import { renderMasterFrame } from '@/features/slide-master/ui/render-master-frame'
 import { useSlideScale } from '@/features/slide-master/ui/useSlideScale'
 
-const DEFAULT_MASTER_CONFIG: MasterConfig = {
-  frame: defaultFrameConfig,
-  layouts: {},
-  tokens: JSON.parse(JSON.stringify(baseSlideTokens)),
-}
+const DEFAULT_MASTER_CONFIG: MasterConfig = createDefaultMasterConfig()
 
 type MasterScreenProps = {
   onCloseExport?: () => void
@@ -60,7 +56,7 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
         setConfig({
           frame: data.frame ?? defaultFrameConfig,
           layouts: data.layouts ?? {},
-          tokens: data.tokens ?? JSON.parse(JSON.stringify(baseSlideTokens)),
+          tokens: data.tokens ?? createDefaultMasterConfig().tokens,
         })
         setLoaded(true)
       })

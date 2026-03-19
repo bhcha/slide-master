@@ -52,6 +52,19 @@ registerLayout<HeaderBodyFooterSlots>({
     headerBorderBottom: frame.header?.borderBottom,
     narrationBar,
   }),
+  buildSlideSlots: ({ footer, frame, header, narrationBar, placeholderColor, slots, textNode, tokens, wrapPlaceholder }) => ({
+    body: textNode(slots.bodyPrompt, 'Body content', {
+      color: tokens.colors.text,
+      fontFamily: tokens.typography.body.fontFamily,
+      fontSize: tokens.typography.body.fontSize,
+      fontWeight: tokens.typography.body.fontWeight,
+    }),
+    footer: wrapPlaceholder(footer, ['footerLeft', 'footerRight']),
+    footerBorderTop: frame.footer?.borderTop,
+    header: wrapPlaceholder(header, ['headerTag', 'headerTitle', 'headerSubtitle']),
+    headerBorderBottom: frame.header?.borderBottom,
+    narrationBar,
+  }),
   exportCssVariant: () => '',
   exportHtmlExample: () => [
     '<div class="layout-header-body-footer">',
@@ -92,6 +105,22 @@ registerLayout<TitleOnlySlots>({
     subtitle: previewText('Subtitle text here', { ...tokens.typography.subheading, color: tokens.colors.textSecondary }),
     tag,
     title: previewText('Title Slide', { ...tokens.typography.heading, color: tokens.colors.text }),
+  }),
+  buildSlideSlots: ({ narrationBar, placeholderColor, slots, tag, textNode, tokens, wrapPlaceholder }) => ({
+    narrationBar,
+    subtitle: textNode(slots.subtitle, 'Subtitle', {
+      color: tokens.colors.textSecondary,
+      fontFamily: tokens.typography.subheading.fontFamily,
+      fontSize: tokens.typography.subheading.fontSize,
+      fontWeight: tokens.typography.subheading.fontWeight,
+    }),
+    tag: wrapPlaceholder(tag, ['headerTag']),
+    title: textNode(slots.title, 'Title', {
+      color: tokens.colors.text,
+      fontFamily: tokens.typography.heading.fontFamily,
+      fontSize: tokens.typography.heading.fontSize,
+      fontWeight: tokens.typography.heading.fontWeight,
+    }),
   }),
   defaultTokenOverrides: {
     typography: { heading: { fontSize: 72 } },
@@ -140,6 +169,25 @@ registerLayout<TwoColumnSlots>({
     narrationBar,
     right: previewText('Right Column', { ...tokens.typography.body, color: tokens.colors.textMuted }),
   }),
+  buildSlideSlots: ({ footer, frame, header, narrationBar, slots, textNode, tokens, wrapPlaceholder }) => ({
+    footer: wrapPlaceholder(footer, ['footerLeft', 'footerRight']),
+    footerBorderTop: frame.footer?.borderTop,
+    header: wrapPlaceholder(header, ['headerTag', 'headerTitle', 'headerSubtitle']),
+    headerBorderBottom: frame.header?.borderBottom,
+    left: textNode(slots.leftPrompt, 'Left Column', {
+      color: tokens.colors.text,
+      fontFamily: tokens.typography.body.fontFamily,
+      fontSize: tokens.typography.body.fontSize,
+      fontWeight: tokens.typography.body.fontWeight,
+    }),
+    narrationBar,
+    right: textNode(slots.rightPrompt, 'Right Column', {
+      color: tokens.colors.text,
+      fontFamily: tokens.typography.body.fontFamily,
+      fontSize: tokens.typography.body.fontSize,
+      fontWeight: tokens.typography.body.fontWeight,
+    }),
+  }),
   exportCssVariant: () => [
     `.layout-two-column .slide-body {`,
     `  display: grid;`,
@@ -178,6 +226,15 @@ registerLayout<BlankCanvasSlots>({
   Component: BlankCanvasLayout,
   buildPreviewSlots: (tokens: SlideTokens, _frame, narrationBar) => ({
     content: React.createElement(ShowcaseSlideBody, { tokens }),
+    narrationBar,
+  }),
+  buildSlideSlots: ({ narrationBar, slots, textNode, tokens }) => ({
+    content: textNode(slots.contentPrompt, 'Content', {
+      color: tokens.colors.text,
+      fontFamily: tokens.typography.body.fontFamily,
+      fontSize: tokens.typography.body.fontSize,
+      fontWeight: tokens.typography.body.fontWeight,
+    }),
     narrationBar,
   }),
   defaultTokenOverrides: {

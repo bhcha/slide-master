@@ -58,8 +58,12 @@ export type TextSlideDefinition = BaseSlideDefinition & {
 
 export type SlideDefinition = TextSlideDefinition
 
+export type DeepNullablePartial<T> = {
+  [P in keyof T]?: T[P] extends object ? DeepNullablePartial<T[P]> | null : T[P] | null
+}
+
 export type LayoutConfig = {
-  frameOverrides?: DeepPartial<FrameConfig>
+  frameOverrides?: DeepNullablePartial<FrameConfig>
   tokenOverrides?: DeepPartial<SlideTokens>
 }
 

@@ -15,6 +15,11 @@ export {
 } from './model/export-tokens'
 export type { ExportOptions } from './model/export-tokens'
 export {
+  deckConfigSchema,
+  frameConfigSchema,
+  layoutConfigSchema,
+  masterConfigSchema,
+  slideEntrySchema,
   slideTokensSchema,
   textStyleTokenSchema,
 } from './model/schema'

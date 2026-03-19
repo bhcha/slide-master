@@ -26,9 +26,34 @@ export type SlotFieldDef = {
   type: SlotType
 }
 
+export type SlideTextNodeToken = {
+  color: string
+  fontFamily: string
+  fontSize: number
+  fontWeight: number
+}
+
+export type SlideSlotBuildContext = {
+  footer: ReactNode
+  frame: FrameConfig
+  header: ReactNode
+  narrationBar: ReactNode
+  placeholderColor: string
+  slots: Record<string, string>
+  tag: ReactNode
+  textNode: (
+    text: string | undefined,
+    placeholder: string,
+    token: SlideTextNodeToken
+  ) => ReactNode
+  tokens: SlideTokens
+  wrapPlaceholder: (node: ReactNode, slotKeys: string[]) => ReactNode
+}
+
 export type LayoutDefinition<TSlots> = {
   Component: ComponentType<LayoutRenderProps<TSlots>>
   buildPreviewSlots: (tokens: SlideTokens, frame: FrameConfig, narrationBar: ReactNode, tag: ReactNode, header: ReactNode, footer: ReactNode) => TSlots
+  buildSlideSlots: (context: SlideSlotBuildContext) => TSlots
   defaultFrameOverrides?: DeepPartial<FrameConfig>
   defaultTokenOverrides?: DeepPartial<SlideTokens>
   exportCssVariant?: () => string
