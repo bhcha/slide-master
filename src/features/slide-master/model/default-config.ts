@@ -1,4 +1,4 @@
-import { baseSlideTokens } from '@/features/design-token/model'
+import { baseSlideTokens } from '../../design-token/model'
 import type { MasterConfig } from './types'
 import { defaultFrameConfig } from './constants'
 

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { createDefaultDeckConfig } from './default-deck'
-import { createDefaultMasterConfig } from '@/features/slide-master/model/default-config'
 import type { MasterConfig } from '@/features/slide-master/model/types'
+import { createDefaultMasterConfig } from '../../slide-master/model/default-config'
+import { createDefaultDeckConfig } from './default-deck'
 import type { DeckConfig, SlideEntry } from './types'
 
 let idCounter = 0
