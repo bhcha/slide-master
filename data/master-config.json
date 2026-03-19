@@ -30,7 +30,22 @@
     },
     "blank-canvas": {
       "tokenOverrides": {
-        "colors": {}
+        "colors": {
+          "textSecondary": "#ffffff"
+        },
+        "spacing": {
+          "pageX": 50,
+          "pageY": 64,
+          "stackLg": 10,
+          "stackMd": 47,
+          "stackSm": 16,
+          "sectionGap": 9
+        }
+      }
+    },
+    "two-column": {
+      "tokenOverrides": {
+        "spacing": {}
       }
     }
   },

@@ -59,6 +59,7 @@ export function renderMasterFrame(
   tokens: SlideTokens
 ): Pick<HeaderBodyFooterSlots, 'footer' | 'header'> & {
   narrationBar: React.ReactNode
+  tag: React.ReactNode
 } {
   const header = frame?.header
   const footer = frame?.footer
@@ -145,5 +146,14 @@ export function renderMasterFrame(
     </div>
   ) : null
 
-  return { footer: footerNode, header: headerNode, narrationBar }
+  const tagNode = header?.tag ? (
+    <FrameItemView
+      defaultColor={tokens.colors.textSecondary}
+      defaultStyle={tokens.typography.small}
+      item={header.tag}
+      tokens={tokens}
+    />
+  ) : null
+
+  return { footer: footerNode, header: headerNode, narrationBar, tag: tagNode }
 }

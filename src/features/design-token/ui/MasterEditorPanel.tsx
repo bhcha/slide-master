@@ -3,9 +3,8 @@ import { useState } from 'react'
 import type { SlideTokens } from '@/features/design-token/model'
 import type { DeepPartial } from '@/features/design-token/model/deep-merge'
 import type { LayoutDefinition } from '@/features/layout-registry/model/types'
-import type { FrameConfig, LayoutConfig, MasterConfig } from '@/features/slide-master/model/types'
+import type { FrameConfig, LayoutConfig } from '@/features/slide-master/model/types'
 import { AccordionSection } from './AccordionSection'
-import { CssExportBlock } from './CssExportBlock'
 import { editorTheme } from './editor-theme'
 import { ColorInput } from './editors/ColorInput'
 import { NumberInput } from './editors/NumberInput'
@@ -23,15 +22,6 @@ function SaveIcon({ size = 14 }: { size?: number }) {
   )
 }
 
-function ExportIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg fill="none" height={size} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24" width={size}>
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="17 8 12 3 7 8" />
-      <line x1="12" x2="12" y1="3" y2="15" />
-    </svg>
-  )
-}
 
 function LayoutIcon({ features, selected }: { features: { footer?: boolean; header?: boolean }; selected: boolean }) {
   const c = selected ? editorTheme.primary : editorTheme.textSecondary
@@ -63,7 +53,7 @@ function OverrideDot() {
   )
 }
 
-type Tab = 'export' | 'frame' | 'tokens'
+type Tab = 'frame' | 'tokens'
 
 type MasterEditorPanelProps = {
   globalFrame: FrameConfig
@@ -72,7 +62,6 @@ type MasterEditorPanelProps = {
   layoutId: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   layouts: LayoutDefinition<any>[]
-  masterConfig: MasterConfig
   onApplyToAll: () => void
   onGlobalFrameChange: (frame: FrameConfig) => void
   onLayoutIdChange: (id: string) => void
@@ -88,7 +77,6 @@ export function MasterEditorPanel({
   layoutConfig,
   layoutId,
   layouts,
-  masterConfig,
   onApplyToAll,
   onGlobalFrameChange,
   onLayoutIdChange,
@@ -322,7 +310,7 @@ export function MasterEditorPanel({
         overflow: 'hidden',
       }}
     >
-      {/* Header: Save/Export */}
+      {/* Header: Save */}
       <div
         style={{
           alignItems: 'center',
@@ -334,7 +322,6 @@ export function MasterEditorPanel({
       >
         <span style={{ color: editorTheme.textSecondary, fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Editor</span>
         <div style={{ display: 'flex', gap: 2, position: 'relative' }}>
-          {/* Save button with dropdown */}
           <button
             disabled={saving}
             onClick={() => setShowSaveMenu((v) => !v)}
@@ -357,7 +344,6 @@ export function MasterEditorPanel({
             <span style={{ fontSize: 8 }}>▼</span>
           </button>
 
-          {/* Save dropdown menu */}
           {showSaveMenu && (
             <div
               style={{
@@ -415,10 +401,6 @@ export function MasterEditorPanel({
               </button>
             </div>
           )}
-
-          <button onClick={() => setTab(tab === 'export' ? 'frame' : 'export')} style={{ alignItems: 'center', background: tab === 'export' ? editorTheme.primary : 'transparent', border: 'none', borderRadius: 4, color: tab === 'export' ? '#fff' : editorTheme.textSecondary, cursor: 'pointer', display: 'flex', padding: 4 }} title="Export" type="button">
-            <ExportIcon />
-          </button>
         </div>
       </div>
 
@@ -466,7 +448,7 @@ export function MasterEditorPanel({
       <div
         style={{
           borderBottom: `1px solid ${editorTheme.border}`,
-          display: tab === 'export' ? 'none' : 'flex',
+          display: 'flex',
         }}
       >
         <button onClick={() => setTab('frame')} style={tabStyle('frame')} type="button">Frame</button>
@@ -475,11 +457,6 @@ export function MasterEditorPanel({
 
       {/* Content */}
       <div style={{ overflowY: 'auto', padding: '0 12px 12px' }}>
-        {tab === 'export' && (
-          <div style={{ paddingTop: 8 }}>
-            <CssExportBlock compact frame={resolvedFrame} masterConfig={masterConfig} tokens={resolvedTokens} />
-          </div>
-        )}
         {tab === 'frame' && renderFrameEditor()}
         {tab === 'tokens' && renderTokens()}
       </div>

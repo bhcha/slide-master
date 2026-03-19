@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { baseSlideTokens, type SlideTokens } from '@/features/design-token/model'
 import { deepMerge, type DeepPartial } from '@/features/design-token/model/deep-merge'
+import { CssExportBlock } from '@/features/design-token/ui/CssExportBlock'
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
 import { MasterEditorPanel } from '@/features/design-token/ui/MasterEditorPanel'
 import { getAllLayouts, getLayout } from '@/features/layout-registry/model/registry'
@@ -58,7 +59,31 @@ function resolveFrame(
   return frame
 }
 
-export function MasterScreen() {
+type MasterScreenProps = {
+  onCloseExport?: () => void
+  onDirtyChange?: (dirty: boolean) => void
+  showExport?: boolean
+}
+
+export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: MasterScreenProps) {
+  const [dirty, setDirty] = useState(false)
+  const markDirty = useCallback(() => {
+    setDirty(true)
+    onDirtyChange?.(true)
+  }, [onDirtyChange])
+  const clearDirty = useCallback(() => {
+    setDirty(false)
+    onDirtyChange?.(false)
+  }, [onDirtyChange])
+
+  useEffect(() => {
+    if (!dirty) return
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+    }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [dirty])
   const [config, setConfig] = useState<MasterConfig | null>(null)
   const [layoutId, setLayoutId] = useState('header-body-footer')
   const [loaded, setLoaded] = useState(false)
@@ -104,11 +129,13 @@ export function MasterScreen() {
       headers: { 'Content-Type': 'application/json' },
       method: 'PUT',
     })
-  }, [masterConfig])
+    clearDirty()
+  }, [masterConfig, clearDirty])
 
   const handleGlobalFrameChange = useCallback((frame: FrameConfig) => {
     setConfig((prev) => prev ? { ...prev, frame } : null)
-  }, [])
+    markDirty()
+  }, [markDirty])
 
   const handleLayoutOverrideChange = useCallback((override: LayoutConfig) => {
     setConfig((prev) => {
@@ -118,7 +145,8 @@ export function MasterScreen() {
         layouts: { ...prev.layouts, [layoutId]: override },
       }
     })
-  }, [layoutId])
+    markDirty()
+  }, [layoutId, markDirty])
 
   const handleApplyToAll = useCallback(() => {
     setConfig((prev) => {
@@ -129,11 +157,12 @@ export function MasterScreen() {
         layouts: { ...prev.layouts, [layoutId]: {} },
       }
     })
-  }, [layoutId, resolvedTokens])
+    markDirty()
+  }, [layoutId, resolvedTokens, markDirty])
 
   const scale = useSlideScale(containerRef, SLIDE_WIDTH, SLIDE_HEIGHT)
   const layouts = useMemo(() => getAllLayouts(), [])
-  const { footer, header, narrationBar } = renderMasterFrame(resolvedFrame, resolvedTokens)
+  const { footer, header, narrationBar, tag } = renderMasterFrame(resolvedFrame, resolvedTokens)
 
   const renderPreview = () => {
     if (!layout) return null
@@ -144,6 +173,7 @@ export function MasterScreen() {
         <LayoutComponent
           slots={{
             narrationBar,
+            tag,
             title: (
               <h1 style={{ color: resolvedTokens.colors.text, fontFamily: resolvedTokens.typography.heading.fontFamily, fontSize: resolvedTokens.typography.heading.fontSize, fontWeight: resolvedTokens.typography.heading.fontWeight, letterSpacing: resolvedTokens.typography.heading.letterSpacing, lineHeight: resolvedTokens.typography.heading.lineHeight, margin: 0 }}>
                 Title Slide
@@ -204,7 +234,7 @@ export function MasterScreen() {
   return (
     <section
       className="editor-layout"
-      style={{ display: 'grid', gap: 0, height: '100%', minHeight: 0, overflow: 'hidden' }}
+      style={{ display: 'grid', gap: 0, height: '100%', minHeight: 0, overflow: 'hidden', position: 'relative' }}
     >
       <div
         ref={containerRef}
@@ -229,7 +259,6 @@ export function MasterScreen() {
           layoutConfig={layoutConfig}
           layoutId={layoutId}
           layouts={layouts}
-          masterConfig={masterConfig}
           onApplyToAll={handleApplyToAll}
           onGlobalFrameChange={handleGlobalFrameChange}
           onLayoutIdChange={setLayoutId}
@@ -238,6 +267,23 @@ export function MasterScreen() {
           resolvedFrame={resolvedFrame}
           resolvedTokens={resolvedTokens}
         />
+      )}
+
+      {showExport && (
+        <div
+          onClick={onCloseExport}
+          style={{ background: 'rgba(0,0,0,0.6)', display: 'grid', height: '100%', left: 0, placeItems: 'center', position: 'absolute', top: 0, width: '100%', zIndex: 100 }}
+        >
+          <div onClick={(e) => e.stopPropagation()} style={{ background: editorTheme.background, border: `1px solid ${editorTheme.border}`, borderRadius: 12, display: 'grid', gap: 12, gridTemplateRows: 'auto minmax(0, 1fr)', height: '80%', maxHeight: 600, maxWidth: 700, padding: 16, width: '90%' }}>
+            <div style={{ alignItems: 'center', display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ color: editorTheme.textPrimary, fontSize: 14, fontWeight: 700 }}>Export Master</span>
+              <button onClick={onCloseExport} style={{ background: 'none', border: 'none', color: editorTheme.textSecondary, cursor: 'pointer', fontSize: 18 }} type="button">x</button>
+            </div>
+            <div style={{ overflow: 'auto' }}>
+              <CssExportBlock frame={resolvedFrame} masterConfig={masterConfig} tokens={resolvedTokens} />
+            </div>
+          </div>
+        </div>
       )}
     </section>
   )

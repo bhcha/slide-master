@@ -18,18 +18,7 @@ function SaveIcon({ size = 14 }: { size?: number }) {
   )
 }
 
-function ExportIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg fill="none" height={size} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24" width={size}>
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="17 8 12 3 7 8" />
-      <line x1="12" x2="12" y1="3" y2="15" />
-    </svg>
-  )
-}
-
 type SlideEditorPanelProps = {
-  onExport: () => void
   onLayoutChange: (layoutId: string) => void
   onSave: () => Promise<void>
   onSlotChange: (key: string, value: string) => void
@@ -37,7 +26,6 @@ type SlideEditorPanelProps = {
 }
 
 export function SlideEditorPanel({
-  onExport,
   onLayoutChange,
   onSave,
   onSlotChange,
@@ -145,23 +133,6 @@ export function SlideEditorPanel({
             type="button"
           >
             <SaveIcon />
-          </button>
-          <button
-            onClick={onExport}
-            style={{
-              alignItems: 'center',
-              background: 'transparent',
-              border: 'none',
-              borderRadius: 4,
-              color: editorTheme.textSecondary,
-              cursor: 'pointer',
-              display: 'flex',
-              padding: 4,
-            }}
-            title="Export"
-            type="button"
-          >
-            <ExportIcon />
           </button>
         </div>
       </div>

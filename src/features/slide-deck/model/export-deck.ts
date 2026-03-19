@@ -75,6 +75,13 @@ export function exportDeckAsMarkdown(
   lines.push('3. Add layout class (e.g., `layout-title-only`) to the wrapper `<div>`')
   lines.push('4. The CSS handles all styling — no inline styles needed')
   lines.push('')
+  lines.push('## Important Rules')
+  lines.push('')
+  lines.push('- **Only render slots that have values in the slide data.** If a slot (e.g., footerLeft, footerRight, narration) is not present in the slide\'s `content` or `prompts`, do NOT render that HTML element at all. Leave it empty.')
+  lines.push('- **Do NOT invent or add content** that is not specified in the slide data.')
+  lines.push('- **`content` fields** contain fixed text — render them exactly as-is.')
+  lines.push('- **`prompts` fields** contain instructions for AI content generation — use them to create appropriate HTML content using the available CSS classes.')
+  lines.push('')
 
   // Layout reference
   lines.push('## Available Layouts')

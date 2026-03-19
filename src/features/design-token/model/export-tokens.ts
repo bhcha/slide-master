@@ -100,6 +100,11 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
     frame?.footer?.align === 'center' ? 'center' : 'space-between'
 
   return `
+[class^="layout-"] {
+  width: 100%;
+  height: 100%;
+}
+
 .slide {
   width: 100%;
   height: 100%;
@@ -179,6 +184,7 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
   padding: ${v('--slide-badge-padding-y')} ${v('--slide-badge-padding-x')};
   text-transform: uppercase;
   display: inline-block;
+  justify-self: center;
 }
 
 .slide .badge--secondary {
@@ -294,6 +300,11 @@ const buildLayoutSpecificCss = (layoutId: string): string => {
 .layout-blank-canvas .slide {
   grid-template-rows: 1fr;
   padding: 0;
+}
+
+.layout-blank-canvas .slide-body {
+  height: 100%;
+  padding: ${v('--slide-spacing-page-x')};
 }
 
 .layout-blank-canvas .slide-header,

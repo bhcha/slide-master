@@ -11,6 +11,7 @@ export function BlankCanvasLayout({
         style={{
           height: '100%',
           overflow: 'hidden',
+          padding: `${tokens.spacing.pageY}px ${tokens.spacing.pageX}px`,
         }}
       >
         {slots.content}

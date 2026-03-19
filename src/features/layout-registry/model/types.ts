@@ -43,8 +43,9 @@ export type HeaderBodyFooterSlots = {
 
 export type TitleOnlySlots = {
   narrationBar?: ReactNode
-  title: ReactNode
   subtitle?: ReactNode
+  tag?: ReactNode
+  title: ReactNode
 }
 
 export type TwoColumnSlots = {

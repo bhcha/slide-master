@@ -51,6 +51,17 @@ export function CssExportBlock({ compact = false, frame, masterConfig, tokens }:
 
   const content = getContent()
 
+  const handleDownload = () => {
+    const filename = mode === 'variables' ? 'slide-variables.css' : 'slide-master.css'
+    const blob = new Blob([content], { type: 'text/css' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = filename
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   const handleCopy = async () => {
     await navigator.clipboard.writeText(content)
     setCopied(true)
@@ -93,26 +104,46 @@ export function CssExportBlock({ compact = false, frame, masterConfig, tokens }:
           ))}
         </div>
 
-        <button
-          onClick={handleCopy}
-          style={{
-            alignItems: 'center',
-            background: copied ? editorTheme.primary : editorTheme.background,
-            border: `1px solid ${copied ? editorTheme.primary : editorTheme.border}`,
-            borderRadius: 4,
-            color: copied ? '#fff' : editorTheme.textSecondary,
-            cursor: 'pointer',
-            display: 'flex',
-            gap: 4,
-            padding: '4px 10px',
-          }}
-          type="button"
-        >
-          {copied ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
-          <span style={{ fontSize: 11, fontWeight: 600 }}>
-            {copied ? 'Copied!' : 'Copy'}
-          </span>
-        </button>
+        <div style={{ display: 'flex', gap: 4 }}>
+          <button
+            onClick={handleCopy}
+            style={{
+              alignItems: 'center',
+              background: copied ? editorTheme.primary : editorTheme.background,
+              border: `1px solid ${copied ? editorTheme.primary : editorTheme.border}`,
+              borderRadius: 4,
+              color: copied ? '#fff' : editorTheme.textSecondary,
+              cursor: 'pointer',
+              display: 'flex',
+              gap: 4,
+              padding: '4px 10px',
+            }}
+            type="button"
+          >
+            {copied ? <CheckIcon size={12} /> : <CopyIcon size={12} />}
+            <span style={{ fontSize: 11, fontWeight: 600 }}>
+              {copied ? 'Copied!' : 'Copy'}
+            </span>
+          </button>
+          <button
+            onClick={handleDownload}
+            style={{
+              alignItems: 'center',
+              background: editorTheme.primary,
+              border: 'none',
+              borderRadius: 4,
+              color: '#fff',
+              cursor: 'pointer',
+              display: 'flex',
+              fontSize: 11,
+              fontWeight: 600,
+              padding: '4px 10px',
+            }}
+            type="button"
+          >
+            Download
+          </button>
+        </div>
       </div>
       <pre
         style={{

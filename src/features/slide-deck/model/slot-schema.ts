@@ -22,6 +22,7 @@ export const layoutSlotSchema: Record<string, SlotFieldDef[]> = {
     { key: 'narration', label: 'Narration', multiline: true, type: 'content' },
   ],
   'title-only': [
+    { key: 'headerTag', label: 'Tag', type: 'content' },
     { key: 'title', label: 'Title', type: 'content' },
     { key: 'subtitle', label: 'Subtitle', type: 'content' },
     { key: 'narration', label: 'Narration', multiline: true, type: 'content' },

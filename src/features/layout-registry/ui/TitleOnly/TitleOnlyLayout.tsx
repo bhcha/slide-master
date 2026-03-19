@@ -19,6 +19,7 @@ export function TitleOnlyLayout({
           textAlign: 'center',
         }}
       >
+        {slots.tag}
         {slots.title}
         {slots.subtitle}
       </div>
