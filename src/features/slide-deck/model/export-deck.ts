@@ -1,7 +1,7 @@
 import { exportMasterStylesheet } from '@/features/design-token/model/export-tokens'
-import { getAllLayouts } from '@/features/layout-registry/model/registry'
+import { getAllLayouts, getLayout } from '@/features/layout-registry/model/registry'
+import type { SlotFieldDef } from '@/features/layout-registry/model/types'
 import type { MasterConfig } from '@/features/slide-master/model/types'
-import { layoutSlotSchema } from './slot-schema'
 import type { DeckConfig } from './types'
 
 export type DeckExportSlide = {
@@ -19,7 +19,8 @@ export type DeckExportData = {
 }
 
 function splitSlots(layoutId: string, slots: Record<string, string>): { content: Record<string, string>; prompts: Record<string, string> } {
-  const schema = layoutSlotSchema[layoutId] ?? []
+  const layout = getLayout(layoutId)
+  const schema: SlotFieldDef[] = layout?.slotSchema ?? []
   const content: Record<string, string> = {}
   const prompts: Record<string, string> = {}
   for (const field of schema) {
@@ -87,68 +88,14 @@ export function exportDeckAsMarkdown(
   lines.push('## Available Layouts')
   lines.push('')
   for (const layout of layouts) {
-    const schema = layoutSlotSchema[layout.id]
     lines.push(`### ${layout.label}`)
     lines.push(`- CSS class: \`layout-${layout.id}\``)
     lines.push(`- Features: ${[layout.features.header && 'header', layout.features.footer && 'footer', layout.features.narrationBar && 'narration'].filter(Boolean).join(', ') || 'content only'}`)
-    if (schema) {
-      lines.push(`- Slots: ${schema.map((f) => f.key).join(', ')}`)
-    }
+    lines.push(`- Slots: ${layout.slotSchema.map((f) => f.key).join(', ')}`)
     lines.push('')
-
-    // HTML example
-    if (layout.id === 'header-body-footer') {
-      lines.push('```html')
-      lines.push('<div class="layout-header-body-footer">')
-      lines.push('  <div class="slide">')
-      lines.push('    <div class="slide-header">')
-      lines.push('      <span class="badge">TAG</span>')
-      lines.push('      <h1>Title</h1>')
-      lines.push('      <p>Subtitle</p>')
-      lines.push('    </div>')
-      lines.push('    <div class="slide-body">')
-      lines.push('      <p>Body content</p>')
-      lines.push('    </div>')
-      lines.push('    <div class="slide-footer">')
-      lines.push('      <p>Left</p>')
-      lines.push('      <p>Right</p>')
-      lines.push('    </div>')
-      lines.push('  </div>')
-      lines.push('</div>')
-      lines.push('```')
-    } else if (layout.id === 'title-only') {
-      lines.push('```html')
-      lines.push('<div class="layout-title-only">')
-      lines.push('  <div class="slide">')
-      lines.push('    <div class="slide-body">')
-      lines.push('      <h1>Title</h1>')
-      lines.push('      <p>Subtitle</p>')
-      lines.push('    </div>')
-      lines.push('  </div>')
-      lines.push('</div>')
-      lines.push('```')
-    } else if (layout.id === 'two-column') {
-      lines.push('```html')
-      lines.push('<div class="layout-two-column">')
-      lines.push('  <div class="slide">')
-      lines.push('    <div class="slide-header">...</div>')
-      lines.push('    <div class="slide-body">')
-      lines.push('      <div>Left column</div>')
-      lines.push('      <div>Right column</div>')
-      lines.push('    </div>')
-      lines.push('    <div class="slide-footer">...</div>')
-      lines.push('  </div>')
-      lines.push('</div>')
-      lines.push('```')
-    } else if (layout.id === 'blank-canvas') {
-      lines.push('```html')
-      lines.push('<div class="layout-blank-canvas">')
-      lines.push('  <div class="slide">')
-      lines.push('    <div class="slide-body">Full content area</div>')
-      lines.push('  </div>')
-      lines.push('</div>')
-      lines.push('```')
-    }
+    lines.push('```html')
+    lines.push(layout.exportHtmlExample())
+    lines.push('```')
     lines.push('')
   }
 

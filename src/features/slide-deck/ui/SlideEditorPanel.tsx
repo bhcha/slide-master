@@ -4,8 +4,7 @@ import { AccordionSection } from '@/features/design-token/ui/AccordionSection'
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
 import { TextArea } from '@/features/design-token/ui/editors/TextArea'
 import { TextInput } from '@/features/design-token/ui/editors/TextInput'
-import { getAllLayouts } from '@/features/layout-registry/model/registry'
-import { layoutSlotSchema } from '../model/slot-schema'
+import { getAllLayouts, getLayout } from '@/features/layout-registry/model/registry'
 import type { SlideEntry } from '../model/types'
 
 function SaveIcon({ size = 14 }: { size?: number }) {
@@ -63,7 +62,8 @@ export function SlideEditorPanel({
     )
   }
 
-  const fields = layoutSlotSchema[slide.layoutId] ?? []
+  const currentLayout = getLayout(slide.layoutId)
+  const fields = currentLayout?.slotSchema ?? []
   const contentFields = fields.filter((f) => f.type === 'content')
   const promptFields = fields.filter((f) => f.type === 'prompt')
 

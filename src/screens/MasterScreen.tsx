@@ -1,62 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { baseSlideTokens, type SlideTokens } from '@/features/design-token/model'
-import { deepMerge, type DeepPartial } from '@/features/design-token/model/deep-merge'
 import { CssExportBlock } from '@/features/design-token/ui/CssExportBlock'
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
 import { MasterEditorPanel } from '@/features/design-token/ui/MasterEditorPanel'
 import { getAllLayouts, getLayout } from '@/features/layout-registry/model/registry'
-import type { LayoutDefinition } from '@/features/layout-registry/model/types'
 import {
   defaultFrameConfig,
   SLIDE_HEIGHT,
   SLIDE_WIDTH,
 } from '@/features/slide-master/model/constants'
+import { resolveFrame, resolveTokens } from '@/features/slide-master/model/resolve-config'
 import type { FrameConfig, LayoutConfig, MasterConfig } from '@/features/slide-master/model/types'
 import { renderMasterFrame } from '@/features/slide-master/ui/render-master-frame'
-import { ShowcaseSlideBody } from '@/features/slide-master/ui/ShowcaseSlideBody'
 import { useSlideScale } from '@/features/slide-master/ui/useSlideScale'
 
 const DEFAULT_MASTER_CONFIG: MasterConfig = {
   frame: defaultFrameConfig,
   layouts: {},
   tokens: JSON.parse(JSON.stringify(baseSlideTokens)),
-}
-
-function resolveTokens(
-  globalTokens: SlideTokens,
-  layout: LayoutDefinition<unknown> | undefined,
-  layoutConfig?: LayoutConfig
-): SlideTokens {
-  let tokens = globalTokens
-  if (layout?.defaultTokenOverrides) {
-    tokens = deepMerge(tokens, layout.defaultTokenOverrides)
-  }
-  if (layoutConfig?.tokenOverrides) {
-    tokens = deepMerge(tokens, layoutConfig.tokenOverrides)
-  }
-  return tokens
-}
-
-function resolveFrame(
-  globalFrame: FrameConfig,
-  layout: LayoutDefinition<unknown> | undefined,
-  layoutConfig?: LayoutConfig
-): FrameConfig {
-  let frame = globalFrame
-  if (layout?.defaultFrameOverrides) {
-    frame = deepMerge(
-      frame as Record<string, unknown>,
-      layout.defaultFrameOverrides as DeepPartial<Record<string, unknown>>
-    ) as FrameConfig
-  }
-  if (layoutConfig?.frameOverrides) {
-    frame = deepMerge(
-      frame as Record<string, unknown>,
-      layoutConfig.frameOverrides as DeepPartial<Record<string, unknown>>
-    ) as FrameConfig
-  }
-  return frame
 }
 
 type MasterScreenProps = {
@@ -153,12 +115,13 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
       if (!prev) return null
       return {
         ...prev,
+        frame: resolvedFrame,
         tokens: resolvedTokens,
         layouts: { ...prev.layouts, [layoutId]: {} },
       }
     })
     markDirty()
-  }, [layoutId, resolvedTokens, markDirty])
+  }, [layoutId, resolvedTokens, resolvedFrame, markDirty])
 
   const scale = useSlideScale(containerRef, SLIDE_WIDTH, SLIDE_HEIGHT)
   const layouts = useMemo(() => getAllLayouts(), [])
@@ -166,69 +129,8 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
 
   const renderPreview = () => {
     if (!layout) return null
-    const LayoutComponent = layout.Component
-
-    if (layoutId === 'title-only') {
-      return (
-        <LayoutComponent
-          slots={{
-            narrationBar,
-            tag,
-            title: (
-              <h1 style={{ color: resolvedTokens.colors.text, fontFamily: resolvedTokens.typography.heading.fontFamily, fontSize: resolvedTokens.typography.heading.fontSize, fontWeight: resolvedTokens.typography.heading.fontWeight, letterSpacing: resolvedTokens.typography.heading.letterSpacing, lineHeight: resolvedTokens.typography.heading.lineHeight, margin: 0 }}>
-                Title Slide
-              </h1>
-            ),
-            subtitle: (
-              <p style={{ color: resolvedTokens.colors.textSecondary, fontFamily: resolvedTokens.typography.subheading.fontFamily, fontSize: resolvedTokens.typography.subheading.fontSize, fontWeight: resolvedTokens.typography.subheading.fontWeight, margin: 0 }}>
-                Subtitle text here
-              </p>
-            ),
-          }}
-          tokens={resolvedTokens}
-        />
-      )
-    }
-
-    if (layoutId === 'two-column') {
-      return (
-        <LayoutComponent
-          slots={{
-            footer, footerBorderTop: resolvedFrame.footer?.borderTop,
-            header, headerBorderBottom: resolvedFrame.header?.borderBottom,
-            left: <ShowcaseSlideBody tokens={resolvedTokens} />,
-            narrationBar,
-            right: (
-              <div style={{ alignContent: 'center', color: resolvedTokens.colors.textMuted, display: 'grid', fontFamily: resolvedTokens.typography.body.fontFamily, fontSize: resolvedTokens.typography.body.fontSize, height: '100%', justifyItems: 'center', textAlign: 'center' }}>
-                Right Column
-              </div>
-            ),
-          }}
-          tokens={resolvedTokens}
-        />
-      )
-    }
-
-    if (layoutId === 'blank-canvas') {
-      return (
-        <LayoutComponent
-          slots={{ content: <ShowcaseSlideBody tokens={resolvedTokens} />, narrationBar }}
-          tokens={resolvedTokens}
-        />
-      )
-    }
-
-    return (
-      <LayoutComponent
-        slots={{
-          body: <ShowcaseSlideBody tokens={resolvedTokens} />,
-          footer, footerBorderTop: resolvedFrame.footer?.borderTop,
-          header, headerBorderBottom: resolvedFrame.header?.borderBottom,
-          narrationBar,
-        }}
-        tokens={resolvedTokens}
-      />
-    )
+    const slots = layout.buildPreviewSlots(resolvedTokens, resolvedFrame, narrationBar, tag, header, footer)
+    return <layout.Component slots={slots} tokens={resolvedTokens} />
   }
 
   return (

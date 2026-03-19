@@ -17,13 +17,26 @@ export type LayoutFeatures = {
   narrationBar?: boolean
 }
 
+export type SlotType = 'content' | 'prompt'
+
+export type SlotFieldDef = {
+  key: string
+  label: string
+  multiline?: boolean
+  type: SlotType
+}
+
 export type LayoutDefinition<TSlots> = {
   Component: ComponentType<LayoutRenderProps<TSlots>>
+  buildPreviewSlots: (tokens: SlideTokens, frame: FrameConfig, narrationBar: ReactNode, tag: ReactNode, header: ReactNode, footer: ReactNode) => TSlots
   defaultFrameOverrides?: DeepPartial<FrameConfig>
   defaultTokenOverrides?: DeepPartial<SlideTokens>
+  exportCssVariant?: () => string
+  exportHtmlExample: () => string
   features: LayoutFeatures
   id: string
   label: string
+  slotSchema: SlotFieldDef[]
 }
 
 export type LayoutPreviewCard = {

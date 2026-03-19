@@ -1,5 +1,6 @@
 import { type SlideTokens, type TextStyleToken, baseSlideTokens } from '@/features/design-token/model'
 import { deepMerge } from '@/features/design-token/model/deep-merge'
+import { getAllLayouts } from '@/features/layout-registry/model/registry'
 import type { FrameConfig, MasterConfig } from '@/features/slide-master/model/types'
 
 // --- helpers ---
@@ -270,51 +271,7 @@ const buildTypographyCss = (): string => {
   return rules.join('\n\n')
 }
 
-// --- layout-specific CSS ---
-
-const buildLayoutSpecificCss = (layoutId: string): string => {
-  if (layoutId === 'title-only') {
-    return `
-.layout-title-only .slide {
-  grid-template-rows: 1fr;
-}
-
-.layout-title-only .slide-body {
-  align-content: center;
-  justify-items: center;
-  text-align: center;
-}`.trim()
-  }
-
-  if (layoutId === 'two-column') {
-    return `
-.layout-two-column .slide-body {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: ${v('--slide-spacing-section-gap')};
-}`.trim()
-  }
-
-  if (layoutId === 'blank-canvas') {
-    return `
-.layout-blank-canvas .slide {
-  grid-template-rows: 1fr;
-  padding: 0;
-}
-
-.layout-blank-canvas .slide-body {
-  height: 100%;
-  padding: ${v('--slide-spacing-page-x')};
-}
-
-.layout-blank-canvas .slide-header,
-.layout-blank-canvas .slide-footer {
-  display: none;
-}`.trim()
-  }
-
-  return ''
-}
+// --- layout-specific CSS (driven by registry) ---
 
 const buildOverrideVariables = (
   globalTokens: SlideTokens,
@@ -414,10 +371,10 @@ export const exportMasterStylesheet = (config: MasterConfig): string => {
     buildTypographyCss(),
   ]
 
-  // Layout-specific structure CSS
-  const layoutIds = ['title-only', 'two-column', 'blank-canvas']
-  const layoutStructures = layoutIds
-    .map((id) => buildLayoutSpecificCss(id))
+  // Layout-specific structure CSS (driven by registry)
+  const allLayouts = getAllLayouts()
+  const layoutStructures = allLayouts
+    .map((l) => l.exportCssVariant?.() ?? '')
     .filter(Boolean)
 
   if (layoutStructures.length > 0) {

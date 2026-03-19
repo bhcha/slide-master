@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 
 import type { SlideTokens } from '@/features/design-token/model'
 import type { FrameConfig } from '@/features/slide-master/model/types'
+import { getLayout } from '@/features/layout-registry/model/registry'
 import { renderMasterFrame } from '@/features/slide-master/ui/render-master-frame'
-import { layoutSlotSchema } from '../model/slot-schema'
 import type { SlideEntry } from '../model/types'
 
 function textNode(
@@ -34,7 +34,8 @@ export function buildSlotNodes(
   tokens: SlideTokens
 ): Record<string, ReactNode> {
   const { layoutId, slots } = entry
-  const schema = layoutSlotSchema[layoutId] ?? []
+  const layout = getLayout(layoutId)
+  const schema = layout?.slotSchema ?? []
   const placeholderColor = tokens.colors.textMuted
 
   // Build frame with slide values or placeholders for preview

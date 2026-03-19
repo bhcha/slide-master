@@ -6,6 +6,8 @@ export type {
   LayoutFeatures,
   LayoutId,
   LayoutRenderProps,
+  SlotFieldDef,
+  SlotType,
   TitleOnlySlots,
   TwoColumnSlots,
 } from './model/types'
