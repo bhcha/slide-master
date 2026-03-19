@@ -1,3 +1,28 @@
 {
-  "slides": []
+  "slides": [
+    {
+      "id": "slide-1773907843550-1",
+      "layoutId": "header-body-footer",
+      "slots": {
+        "headerTag": "날씨",
+        "headerTitle": "오늘의 날씨",
+        "headerSubtitle": "서울",
+        "bodyPrompt": "오늘의 날씨를 보여줄거라고 예고하는 컨텐츠"
+      }
+    },
+    {
+      "id": "slide-1773907844617-2",
+      "layoutId": "blank-canvas",
+      "slots": {
+        "contentPrompt": "오늘의 서울날씨를 그래픽으로 보여줘."
+      }
+    },
+    {
+      "id": "slide-1773907845088-3",
+      "layoutId": "blank-canvas",
+      "slots": {
+        "contentPrompt": "내일의 날씨를 그래픽으로 보여줘."
+      }
+    }
+  ]
 }

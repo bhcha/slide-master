@@ -10,6 +10,7 @@ export type DeckExportSlide = {
   id: string
   layoutClass: string
   layoutId: string
+  narration?: string
   prompts: Record<string, string>
 }
 
@@ -36,21 +37,24 @@ export type IntegratedExportBundle = {
   master: MasterExportBundle
 }
 
-function splitSlots(layoutId: string, slots: Record<string, string>): { content: Record<string, string>; prompts: Record<string, string> } {
+function splitSlots(layoutId: string, slots: Record<string, string>): { content: Record<string, string>; narration?: string; prompts: Record<string, string> } {
   const layout = getLayout(layoutId)
   const schema: SlotFieldDef[] = layout?.slotSchema ?? []
   const content: Record<string, string> = {}
   const prompts: Record<string, string> = {}
+  let narration: string | undefined
   for (const field of schema) {
     const value = slots[field.key]
     if (!value) continue
-    if (field.type === 'prompt') {
+    if (field.key === 'narration') {
+      narration = value
+    } else if (field.type === 'prompt') {
       prompts[field.key] = value
     } else {
       content[field.key] = value
     }
   }
-  return { content, prompts }
+  return { content, narration, prompts }
 }
 
 export function exportDeckAsJson(
@@ -63,12 +67,13 @@ export function exportDeckAsJson(
     issues: getDeckIssues(deck).map((issue) => issue.message),
     masterConfig,
     slides: sanitizedDeck.slides.map((s) => {
-      const { content, prompts } = splitSlots(s.layoutId, s.slots)
+      const { content, narration, prompts } = splitSlots(s.layoutId, s.slots)
       return {
         content,
         id: s.id,
         layoutClass: `layout-${s.layoutId}`,
         layoutId: s.layoutId,
+        ...(narration ? { narration } : {}),
         prompts,
       }
     }),

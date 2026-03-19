@@ -232,6 +232,24 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
 
 .slide *, .slide *::before, .slide *::after {
   box-sizing: border-box;
+}
+
+.slide .text-lg { font-size: calc(${v('--slide-font-body-size')} * 1.15); }
+.slide .text-xl { font-size: calc(${v('--slide-font-body-size')} * 1.3); }
+.slide .text-2xl { font-size: calc(${v('--slide-font-body-size')} * 1.5); }
+.slide .text-3xl { font-size: calc(${v('--slide-font-body-size')} * 1.75); }
+.slide .text-muted { color: ${v('--slide-color-text-muted')}; }
+.slide .text-center { text-align: center; }
+.slide .font-bold { font-weight: 700; }
+
+.slide .footnote {
+  position: absolute;
+  bottom: ${v('--slide-spacing-page-y')};
+  left: ${v('--slide-spacing-page-x')};
+  right: ${v('--slide-spacing-page-x')};
+  font-family: ${v('--slide-font-small-family')};
+  font-size: ${v('--slide-font-small-size')};
+  color: ${v('--slide-color-text-muted')};
 }`.trim()
 }
 
