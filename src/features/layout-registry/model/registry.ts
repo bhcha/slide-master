@@ -44,15 +44,7 @@ function previewText(text: string, token: { color: string; fontFamily: string; f
 
 registerLayout<HeaderBodyFooterSlots>({
   Component: HeaderBodyFooterLayout,
-  buildPreviewSlots: (tokens: SlideTokens, frame, narrationBar, _tag, header, footer) => ({
-    body: React.createElement(ShowcaseSlideBody, { tokens }),
-    footer,
-    footerBorderTop: frame.footer?.borderTop,
-    header,
-    headerBorderBottom: frame.header?.borderBottom,
-    narrationBar,
-  }),
-  buildSlideSlots: ({ footer, frame, header, narrationBar, placeholderColor, slots, textNode, tokens, wrapPlaceholder }) => ({
+  buildSlideSlots: ({ footer, frame, header, narrationBar, slots, textNode, tokens, wrapPlaceholder }) => ({
     body: textNode(slots.bodyPrompt, 'Body content', {
       color: tokens.colors.text,
       fontFamily: tokens.typography.body.fontFamily,
@@ -87,6 +79,14 @@ registerLayout<HeaderBodyFooterSlots>({
   features: { footer: true, header: true, narrationBar: true },
   id: 'header-body-footer',
   label: 'Header / Body / Footer',
+  previewSlide: {
+    bodyPrompt: 'Body content',
+    footerLeft: 'Slide Master',
+    footerRight: 'Token Showcase',
+    headerTag: 'Preview',
+    headerTitle: 'Slide Master Preview',
+    headerSubtitle: 'Resolved tokens and frame',
+  },
   slotSchema: [
     { key: 'headerTag', label: 'Header Tag', type: 'content' },
     { key: 'headerTitle', label: 'Header Title', type: 'content' },
@@ -100,13 +100,7 @@ registerLayout<HeaderBodyFooterSlots>({
 
 registerLayout<TitleOnlySlots>({
   Component: TitleOnlyLayout,
-  buildPreviewSlots: (tokens: SlideTokens, _frame, narrationBar, tag) => ({
-    narrationBar,
-    subtitle: previewText('Subtitle text here', { ...tokens.typography.subheading, color: tokens.colors.textSecondary }),
-    tag,
-    title: previewText('Title Slide', { ...tokens.typography.heading, color: tokens.colors.text }),
-  }),
-  buildSlideSlots: ({ narrationBar, placeholderColor, slots, tag, textNode, tokens, wrapPlaceholder }) => ({
+  buildSlideSlots: ({ narrationBar, slots, tag, textNode, tokens, wrapPlaceholder }) => ({
     narrationBar,
     subtitle: textNode(slots.subtitle, 'Subtitle', {
       color: tokens.colors.textSecondary,
@@ -150,6 +144,11 @@ registerLayout<TitleOnlySlots>({
   features: { narrationBar: true },
   id: 'title-only',
   label: 'Title Only',
+  previewSlide: {
+    headerTag: 'Preview',
+    subtitle: 'Subtitle text here',
+    title: 'Title Slide',
+  },
   slotSchema: [
     { key: 'headerTag', label: 'Tag', type: 'content' },
     { key: 'title', label: 'Title', type: 'content' },
@@ -160,15 +159,6 @@ registerLayout<TitleOnlySlots>({
 
 registerLayout<TwoColumnSlots>({
   Component: TwoColumnLayout,
-  buildPreviewSlots: (tokens: SlideTokens, frame, narrationBar, _tag, header, footer) => ({
-    footer,
-    footerBorderTop: frame.footer?.borderTop,
-    header,
-    headerBorderBottom: frame.header?.borderBottom,
-    left: React.createElement(ShowcaseSlideBody, { tokens }),
-    narrationBar,
-    right: previewText('Right Column', { ...tokens.typography.body, color: tokens.colors.textMuted }),
-  }),
   buildSlideSlots: ({ footer, frame, header, narrationBar, slots, textNode, tokens, wrapPlaceholder }) => ({
     footer: wrapPlaceholder(footer, ['footerLeft', 'footerRight']),
     footerBorderTop: frame.footer?.borderTop,
@@ -210,6 +200,15 @@ registerLayout<TwoColumnSlots>({
   features: { footer: true, header: true, narrationBar: true },
   id: 'two-column',
   label: 'Two Column',
+  previewSlide: {
+    footerLeft: 'Slide Master',
+    footerRight: 'Two Column',
+    headerTag: 'Preview',
+    headerTitle: 'Two Column Layout',
+    headerSubtitle: 'Resolved tokens and frame',
+    leftPrompt: 'Left Column',
+    rightPrompt: 'Right Column',
+  },
   slotSchema: [
     { key: 'headerTag', label: 'Header Tag', type: 'content' },
     { key: 'headerTitle', label: 'Header Title', type: 'content' },
@@ -224,10 +223,6 @@ registerLayout<TwoColumnSlots>({
 
 registerLayout<BlankCanvasSlots>({
   Component: BlankCanvasLayout,
-  buildPreviewSlots: (tokens: SlideTokens, _frame, narrationBar) => ({
-    content: React.createElement(ShowcaseSlideBody, { tokens }),
-    narrationBar,
-  }),
   buildSlideSlots: ({ narrationBar, slots, textNode, tokens }) => ({
     content: textNode(slots.contentPrompt, 'Content', {
       color: tokens.colors.text,
@@ -266,6 +261,9 @@ registerLayout<BlankCanvasSlots>({
   features: { narrationBar: true },
   id: 'blank-canvas',
   label: 'Blank Canvas',
+  previewSlide: {
+    contentPrompt: 'Content',
+  },
   slotSchema: [
     { key: 'contentPrompt', label: 'Content', multiline: true, type: 'prompt' },
     { key: 'narration', label: 'Narration', multiline: true, type: 'content' },

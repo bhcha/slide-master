@@ -11,6 +11,7 @@ import { NumberInput } from './editors/NumberInput'
 import { SegmentButton } from './editors/SegmentButton'
 import { TextInput } from './editors/TextInput'
 import { ToggleRow } from './editors/ToggleRow'
+import { SaveStatusBadge } from './SaveStatusBadge'
 
 function SaveIcon({ size = 14 }: { size?: number }) {
   return (
@@ -119,10 +120,10 @@ type MasterEditorPanelProps = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   layouts: LayoutDefinition<any>[]
   onApplyToAll: () => void
-  onGlobalFrameChange: (frame: FrameConfig) => void
   onLayoutIdChange: (id: string) => void
   onLayoutOverrideChange: (config: LayoutConfig) => void
   onSave?: () => Promise<void>
+  saveError?: string | null
   resolvedFrame: FrameConfig
   resolvedTokens: SlideTokens
 }
@@ -134,10 +135,10 @@ export function MasterEditorPanel({
   layoutId,
   layouts,
   onApplyToAll,
-  onGlobalFrameChange,
   onLayoutIdChange,
   onLayoutOverrideChange,
   onSave,
+  saveError,
   resolvedFrame,
   resolvedTokens,
 }: MasterEditorPanelProps) {
@@ -405,7 +406,8 @@ export function MasterEditorPanel({
         }}
       >
         <span style={{ color: editorTheme.textSecondary, fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Editor</span>
-        <div style={{ display: 'flex', gap: 2, position: 'relative' }}>
+        <div style={{ alignItems: 'center', display: 'flex', gap: 8, position: 'relative' }}>
+          <SaveStatusBadge error={saveError} savedLabel={saved === 'all' ? 'Applied' : 'Saved'} showSaved={!!saved} />
           <button
             disabled={saving}
             onClick={() => setShowSaveMenu((v) => !v)}

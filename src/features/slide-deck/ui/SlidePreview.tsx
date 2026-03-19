@@ -1,12 +1,6 @@
-import { useMemo, useRef } from 'react'
-
-import { getLayout } from '@/features/layout-registry/model/registry'
-import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@/features/slide-master/model/constants'
-import { resolveFrame, resolveTokens } from '@/features/slide-master/model/resolve-config'
 import type { MasterConfig } from '@/features/slide-master/model/types'
-import { useSlideScale } from '@/features/slide-master/ui/useSlideScale'
+import { ResolvedSlidePreview } from '@/features/slide-master/ui/ResolvedSlidePreview'
 import type { SlideEntry } from '../model/types'
-import { buildSlotNodes } from './buildSlotNodes'
 
 type SlidePreviewProps = {
   masterConfig: MasterConfig
@@ -14,49 +8,5 @@ type SlidePreviewProps = {
 }
 
 export function SlidePreview({ masterConfig, slide }: SlidePreviewProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const scale = useSlideScale(containerRef, SLIDE_WIDTH, SLIDE_HEIGHT)
-
-  const layout = slide ? getLayout(slide.layoutId) : undefined
-  const layoutConfig = slide ? masterConfig.layouts[slide.layoutId] : undefined
-
-  const resolvedTokens = useMemo(
-    () => resolveTokens(masterConfig.tokens, layout, layoutConfig),
-    [masterConfig.tokens, layout, layoutConfig]
-  )
-
-  const resolvedFrame = useMemo(
-    () => resolveFrame(masterConfig.frame, layout, layoutConfig),
-    [masterConfig.frame, layout, layoutConfig]
-  )
-
-  const slotNodes = useMemo(() => {
-    if (!slide) return null
-    return buildSlotNodes(slide, resolvedFrame, resolvedTokens)
-  }, [slide, resolvedFrame, resolvedTokens])
-
-  return (
-    <div
-      ref={containerRef}
-      style={{
-        alignItems: 'center',
-        background: '#e8e4de',
-        display: 'flex',
-        height: '100%',
-        justifyContent: 'center',
-        minHeight: 0,
-        overflow: 'hidden',
-      }}
-    >
-      {slide && layout && slotNodes ? (
-        <div style={{ height: SLIDE_HEIGHT * scale, overflow: 'hidden', width: SLIDE_WIDTH * scale }}>
-          <div style={{ height: SLIDE_HEIGHT, transform: `scale(${scale})`, transformOrigin: 'top left', width: SLIDE_WIDTH }}>
-            <layout.Component slots={slotNodes} tokens={resolvedTokens} />
-          </div>
-        </div>
-      ) : (
-        <p style={{ color: '#999', fontSize: 14 }}>Select a slide to preview</p>
-      )}
-    </div>
-  )
+  return <ResolvedSlidePreview masterConfig={masterConfig} slide={slide} />
 }

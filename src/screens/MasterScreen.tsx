@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { CssExportBlock } from '@/features/design-token/ui/CssExportBlock'
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
@@ -6,14 +6,10 @@ import { MasterEditorPanel } from '@/features/design-token/ui/MasterEditorPanel'
 import { getAllLayouts, getLayout } from '@/features/layout-registry/model/registry'
 import {
   defaultFrameConfig,
-  SLIDE_HEIGHT,
-  SLIDE_WIDTH,
 } from '@/features/slide-master/model/constants'
 import { createDefaultMasterConfig } from '@/features/slide-master/model/default-config'
-import { resolveFrame, resolveTokens } from '@/features/slide-master/model/resolve-config'
 import type { FrameConfig, LayoutConfig, MasterConfig } from '@/features/slide-master/model/types'
-import { renderMasterFrame } from '@/features/slide-master/ui/render-master-frame'
-import { useSlideScale } from '@/features/slide-master/ui/useSlideScale'
+import { ResolvedSlidePreview } from '@/features/slide-master/ui/ResolvedSlidePreview'
 
 const DEFAULT_MASTER_CONFIG: MasterConfig = createDefaultMasterConfig()
 
@@ -25,9 +21,11 @@ type MasterScreenProps = {
 
 export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: MasterScreenProps) {
   const [dirty, setDirty] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const markDirty = useCallback(() => {
     setDirty(true)
     onDirtyChange?.(true)
+    setSaveError(null)
   }, [onDirtyChange])
   const clearDirty = useCallback(() => {
     setDirty(false)
@@ -45,7 +43,6 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
   const [config, setConfig] = useState<MasterConfig | null>(null)
   const [layoutId, setLayoutId] = useState('header-body-footer')
   const [loaded, setLoaded] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -71,29 +68,29 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
   const masterConfig = config ?? DEFAULT_MASTER_CONFIG
   const layout = getLayout(layoutId)
   const layoutConfig = masterConfig.layouts[layoutId]
-
-  const resolvedTokens = useMemo(
-    () => resolveTokens(masterConfig.tokens, layout, layoutConfig),
-    [masterConfig.tokens, layout, layoutConfig]
-  )
-  const resolvedFrame = useMemo(
-    () => resolveFrame(masterConfig.frame, layout, layoutConfig),
-    [masterConfig.frame, layout, layoutConfig]
-  )
+  const previewSlide = useMemo(() => {
+    if (!layout) return undefined
+    return {
+      id: `preview-${layout.id}`,
+      layoutId: layout.id,
+      slots: layout.previewSlide,
+    }
+  }, [layout])
 
   const handleSave = useCallback(async () => {
-    await fetch('/api/config', {
+    const response = await fetch('/api/config', {
       body: JSON.stringify(masterConfig),
       headers: { 'Content-Type': 'application/json' },
       method: 'PUT',
     })
+    if (!response.ok) {
+      const message = await response.text()
+      setSaveError(message || 'Failed to save master config.')
+      throw new Error(message || 'Failed to save master config.')
+    }
+    setSaveError(null)
     clearDirty()
   }, [masterConfig, clearDirty])
-
-  const handleGlobalFrameChange = useCallback((frame: FrameConfig) => {
-    setConfig((prev) => prev ? { ...prev, frame } : null)
-    markDirty()
-  }, [markDirty])
 
   const handleLayoutOverrideChange = useCallback((override: LayoutConfig) => {
     setConfig((prev) => {
@@ -109,25 +106,17 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
   const handleApplyToAll = useCallback(() => {
     setConfig((prev) => {
       if (!prev) return null
+      if (!layout) return prev
       return {
         ...prev,
-        frame: resolvedFrame,
-        tokens: resolvedTokens,
+        frame: masterConfig.frame,
+        tokens: masterConfig.tokens,
         layouts: { ...prev.layouts, [layoutId]: {} },
       }
     })
     markDirty()
-  }, [layoutId, resolvedTokens, resolvedFrame, markDirty])
-
-  const scale = useSlideScale(containerRef, SLIDE_WIDTH, SLIDE_HEIGHT)
+  }, [layout, layoutId, masterConfig.frame, masterConfig.tokens, markDirty])
   const layouts = useMemo(() => getAllLayouts(), [])
-  const { footer, header, narrationBar, tag } = renderMasterFrame(resolvedFrame, resolvedTokens)
-
-  const renderPreview = () => {
-    if (!layout) return null
-    const slots = layout.buildPreviewSlots(resolvedTokens, resolvedFrame, narrationBar, tag, header, footer)
-    return <layout.Component slots={slots} tokens={resolvedTokens} />
-  }
 
   return (
     <section
@@ -135,16 +124,11 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
       style={{ display: 'grid', gap: 0, height: '100%', minHeight: 0, overflow: 'hidden', position: 'relative' }}
     >
       <div
-        ref={containerRef}
         className="preview-container"
         style={{ alignItems: 'center', background: '#e8e4de', display: 'flex', justifyContent: 'center', minHeight: 0, overflow: 'hidden' }}
       >
         {loaded ? (
-          <div style={{ height: SLIDE_HEIGHT * scale, overflow: 'hidden', width: SLIDE_WIDTH * scale }}>
-            <div style={{ height: SLIDE_HEIGHT, transform: `scale(${scale})`, transformOrigin: 'top left', width: SLIDE_WIDTH }}>
-              {renderPreview()}
-            </div>
-          </div>
+          <ResolvedSlidePreview emptyLabel="Select a layout to preview" masterConfig={masterConfig} slide={previewSlide} />
         ) : (
           <p style={{ color: editorTheme.textSecondary, fontSize: 14 }}>Loading...</p>
         )}
@@ -158,12 +142,12 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
           layoutId={layoutId}
           layouts={layouts}
           onApplyToAll={handleApplyToAll}
-          onGlobalFrameChange={handleGlobalFrameChange}
           onLayoutIdChange={setLayoutId}
           onLayoutOverrideChange={handleLayoutOverrideChange}
           onSave={handleSave}
-          resolvedFrame={resolvedFrame}
-          resolvedTokens={resolvedTokens}
+          saveError={saveError}
+          resolvedFrame={previewSlide ? masterConfig.frame : masterConfig.frame}
+          resolvedTokens={masterConfig.tokens}
         />
       )}
 
@@ -178,7 +162,7 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
               <button onClick={onCloseExport} style={{ background: 'none', border: 'none', color: editorTheme.textSecondary, cursor: 'pointer', fontSize: 18 }} type="button">x</button>
             </div>
             <div style={{ overflow: 'auto' }}>
-              <CssExportBlock frame={resolvedFrame} masterConfig={masterConfig} tokens={resolvedTokens} />
+              <CssExportBlock frame={masterConfig.frame} masterConfig={masterConfig} tokens={masterConfig.tokens} />
             </div>
           </div>
         </div>

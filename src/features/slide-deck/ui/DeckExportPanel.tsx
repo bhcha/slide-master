@@ -1,11 +1,18 @@
 import { useState } from 'react'
 
+import { ExportActionBar } from '@/features/design-token/ui/ExportActionBar'
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
+import { ExportModeTabs } from '@/features/design-token/ui/ExportModeTabs'
 import type { MasterConfig } from '@/features/slide-master/model/types'
-import { exportDeckAsCss, exportDeckAsJson, exportDeckAsMarkdown } from '../model/export-deck'
+import { getDeckIssues } from '../model/deck-validation'
+import {
+  exportDeckBundle,
+  exportIntegratedBundle,
+  exportMasterBundle,
+} from '../model/export-deck'
 import type { DeckConfig } from '../model/types'
 
-type ExportMode = 'css' | 'guide' | 'json'
+type ExportScope = 'deck-only' | 'integrated' | 'master-only'
 
 type DeckExportPanelProps = {
   deck: DeckConfig
@@ -24,16 +31,26 @@ function download(content: string, filename: string, type: string) {
 }
 
 export function DeckExportPanel({ deck, masterConfig, onClose }: DeckExportPanelProps) {
-  const [mode, setMode] = useState<ExportMode>('json')
+  const [scope, setScope] = useState<ExportScope>('integrated')
   const [copied, setCopied] = useState(false)
+  const issues = getDeckIssues(deck)
 
   const getContent = () => {
-    if (mode === 'json') return JSON.stringify(exportDeckAsJson(deck, masterConfig), null, 2)
-    if (mode === 'css') return exportDeckAsCss(masterConfig)
-    return exportDeckAsMarkdown(deck, masterConfig)
+    if (scope === 'master-only') {
+      return JSON.stringify(exportMasterBundle(masterConfig), null, 2)
+    }
+    if (scope === 'deck-only') {
+      return JSON.stringify(exportDeckBundle(deck, masterConfig), null, 2)
+    }
+    return JSON.stringify(exportIntegratedBundle(deck, masterConfig), null, 2)
   }
 
   const content = getContent()
+  const summaryLabel = scope === 'integrated'
+    ? 'Integrated package: master config + CSS + sanitized deck slides + guide.'
+    : scope === 'master-only'
+      ? 'Master-only package: master config + CSS.'
+      : 'Deck-only package: sanitized slides + validation issues.'
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(content)
@@ -42,21 +59,13 @@ export function DeckExportPanel({ deck, masterConfig, onClose }: DeckExportPanel
   }
 
   const handleDownload = () => {
-    if (mode === 'json') download(content, 'deck-export.json', 'application/json')
-    else if (mode === 'css') download(content, 'slide-master.css', 'text/css')
-    else download(content, 'deck-guide.md', 'text/markdown')
+    const filename = scope === 'integrated'
+      ? 'slide-package.json'
+      : scope === 'master-only'
+        ? 'slide-master-package.json'
+        : 'slide-deck-package.json'
+    download(content, filename, 'application/json')
   }
-
-  const modeStyle = (m: ExportMode) => ({
-    background: mode === m ? editorTheme.primary : 'transparent',
-    border: `1px solid ${mode === m ? editorTheme.primary : editorTheme.border}`,
-    borderRadius: 4,
-    color: mode === m ? '#fff' : editorTheme.textSecondary,
-    cursor: 'pointer' as const,
-    fontSize: 10,
-    fontWeight: 600,
-    padding: '4px 10px',
-  })
 
   return (
     <div
@@ -94,11 +103,50 @@ export function DeckExportPanel({ deck, masterConfig, onClose }: DeckExportPanel
         </div>
 
         {/* Mode tabs */}
-        <div style={{ display: 'flex', gap: 4 }}>
-          <button onClick={() => setMode('json')} style={modeStyle('json')} type="button">JSON</button>
-          <button onClick={() => setMode('css')} style={modeStyle('css')} type="button">CSS</button>
-          <button onClick={() => setMode('guide')} style={modeStyle('guide')} type="button">Guide (MD)</button>
+        <ExportModeTabs
+          mode={scope}
+          modes={[
+            { id: 'integrated', label: 'Integrated' },
+            { id: 'master-only', label: 'Master Only' },
+            { id: 'deck-only', label: 'Deck Only' },
+          ]}
+          onChange={setScope}
+        />
+
+        <div
+          style={{
+            background: editorTheme.surface,
+            border: `1px solid ${editorTheme.border}`,
+            borderRadius: 6,
+            color: editorTheme.textSecondary,
+            fontSize: 10,
+            padding: 10,
+          }}
+        >
+          {summaryLabel}
         </div>
+
+        {issues.length > 0 && (
+          <div
+            style={{
+              background: 'rgba(217,144,54,0.12)',
+              border: '1px solid rgba(217,144,54,0.4)',
+              borderRadius: 6,
+              color: '#d99036',
+              display: 'grid',
+              fontSize: 10,
+              gap: 4,
+              padding: 10,
+            }}
+          >
+            <span style={{ fontWeight: 700 }}>Validation Notes</span>
+            {issues.map((issue) => (
+              <span key={`${issue.slideId}-${issue.message}`}>
+                {issue.slideId}: {issue.message}
+              </span>
+            ))}
+          </div>
+        )}
 
         {/* Content */}
         <pre
@@ -119,39 +167,8 @@ export function DeckExportPanel({ deck, masterConfig, onClose }: DeckExportPanel
         </pre>
 
         {/* Actions */}
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <button
-            onClick={handleCopy}
-            style={{
-              background: copied ? '#2d8a4e' : editorTheme.surface,
-              border: `1px solid ${editorTheme.border}`,
-              borderRadius: 6,
-              color: copied ? '#fff' : editorTheme.textPrimary,
-              cursor: 'pointer',
-              fontSize: 11,
-              fontWeight: 600,
-              padding: '6px 16px',
-            }}
-            type="button"
-          >
-            {copied ? 'Copied!' : 'Copy'}
-          </button>
-          <button
-            onClick={handleDownload}
-            style={{
-              background: editorTheme.primary,
-              border: 'none',
-              borderRadius: 6,
-              color: '#fff',
-              cursor: 'pointer',
-              fontSize: 11,
-              fontWeight: 600,
-              padding: '6px 16px',
-            }}
-            type="button"
-          >
-            Download
-          </button>
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <ExportActionBar copied={copied} onCopy={handleCopy} onDownload={handleDownload} />
         </div>
       </div>
     </div>

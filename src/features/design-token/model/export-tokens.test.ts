@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import { baseSlideTokens } from '@/features/design-token/model'
+import { createDefaultMasterConfig } from '@/features/slide-master/model/default-config'
 import type { FrameConfig } from '@/features/slide-master/model/types'
 import {
+  exportMasterStylesheet,
   exportSlideStylesheet,
   exportTokensAsCssVariables,
 } from './export-tokens'
@@ -84,5 +86,29 @@ describe('exportSlideStylesheet', () => {
     const css = exportSlideStylesheet()
     expect(css).toContain('var(--slide-narration-padding-y)')
     expect(css).not.toMatch(/padding: 12px 24px/)
+  })
+})
+
+describe('exportMasterStylesheet', () => {
+  it('includes registry-driven layout variants', () => {
+    const css = exportMasterStylesheet(createDefaultMasterConfig())
+    expect(css).toContain('.layout-title-only .slide')
+    expect(css).toContain('.layout-two-column .slide-body')
+    expect(css).toContain('.layout-blank-canvas .slide')
+  })
+
+  it('includes layout token overrides', () => {
+    const config = createDefaultMasterConfig()
+    config.layouts['title-only'] = {
+      tokenOverrides: {
+        colors: {
+          text: '#123456',
+        },
+      },
+    }
+
+    const css = exportMasterStylesheet(config)
+    expect(css).toContain('.layout-title-only')
+    expect(css).toContain('#123456')
   })
 })

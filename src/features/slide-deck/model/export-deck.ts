@@ -2,6 +2,7 @@ import { exportMasterStylesheet } from '@/features/design-token/model/export-tok
 import { getAllLayouts, getLayout } from '@/features/layout-registry/model/registry'
 import type { SlotFieldDef } from '@/features/layout-registry/model/types'
 import type { MasterConfig } from '@/features/slide-master/model/types'
+import { getDeckIssues, sanitizeDeckConfig } from './deck-validation'
 import type { DeckConfig } from './types'
 
 export type DeckExportSlide = {
@@ -14,8 +15,25 @@ export type DeckExportSlide = {
 
 export type DeckExportData = {
   css: string
+  issues: string[]
   masterConfig: MasterConfig
   slides: DeckExportSlide[]
+}
+
+export type MasterExportBundle = {
+  css: string
+  masterConfig: MasterConfig
+}
+
+export type DeckOnlyExportBundle = {
+  issues: string[]
+  slides: DeckExportSlide[]
+}
+
+export type IntegratedExportBundle = {
+  deck: DeckOnlyExportBundle
+  guide: string
+  master: MasterExportBundle
 }
 
 function splitSlots(layoutId: string, slots: Record<string, string>): { content: Record<string, string>; prompts: Record<string, string> } {
@@ -39,10 +57,12 @@ export function exportDeckAsJson(
   deck: DeckConfig,
   masterConfig: MasterConfig
 ): DeckExportData {
+  const sanitizedDeck = sanitizeDeckConfig(deck)
   return {
     css: exportMasterStylesheet(masterConfig),
+    issues: getDeckIssues(deck).map((issue) => issue.message),
     masterConfig,
-    slides: deck.slides.map((s) => {
+    slides: sanitizedDeck.slides.map((s) => {
       const { content, prompts } = splitSlots(s.layoutId, s.slots)
       return {
         content,
@@ -59,10 +79,41 @@ export function exportDeckAsCss(masterConfig: MasterConfig): string {
   return exportMasterStylesheet(masterConfig)
 }
 
+export function exportMasterBundle(masterConfig: MasterConfig): MasterExportBundle {
+  return {
+    css: exportMasterStylesheet(masterConfig),
+    masterConfig,
+  }
+}
+
+export function exportDeckBundle(
+  deck: DeckConfig,
+  masterConfig: MasterConfig
+): DeckOnlyExportBundle {
+  const data = exportDeckAsJson(deck, masterConfig)
+  return {
+    issues: data.issues,
+    slides: data.slides,
+  }
+}
+
+export function exportIntegratedBundle(
+  deck: DeckConfig,
+  masterConfig: MasterConfig
+): IntegratedExportBundle {
+  return {
+    deck: exportDeckBundle(deck, masterConfig),
+    guide: exportDeckAsMarkdown(deck, masterConfig),
+    master: exportMasterBundle(masterConfig),
+  }
+}
+
 export function exportDeckAsMarkdown(
   deck: DeckConfig,
   masterConfig: MasterConfig
 ): string {
+  const sanitizedDeck = sanitizeDeckConfig(deck)
+  const issues = getDeckIssues(deck)
   const layouts = getAllLayouts()
   const css = exportMasterStylesheet(masterConfig)
   const lines: string[] = []
@@ -84,6 +135,15 @@ export function exportDeckAsMarkdown(
   lines.push('- **`prompts` fields** contain instructions for AI content generation — use them to create appropriate HTML content using the available CSS classes.')
   lines.push('')
 
+  if (issues.length > 0) {
+    lines.push('## Validation Notes')
+    lines.push('')
+    for (const issue of issues) {
+      lines.push(`- Slide \`${issue.slideId}\`: ${issue.message}`)
+    }
+    lines.push('')
+  }
+
   // Layout reference
   lines.push('## Available Layouts')
   lines.push('')
@@ -102,8 +162,8 @@ export function exportDeckAsMarkdown(
   // Slides
   lines.push('## Slides')
   lines.push('')
-  for (let i = 0; i < deck.slides.length; i++) {
-    const slide = deck.slides[i]
+  for (let i = 0; i < sanitizedDeck.slides.length; i++) {
+    const slide = sanitizedDeck.slides[i]
     const layoutLabel = layouts.find((l) => l.id === slide.layoutId)?.label ?? slide.layoutId
     lines.push(`### Slide ${i + 1}: ${layoutLabel}`)
     lines.push(`- Layout: \`${slide.layoutId}\` (class: \`layout-${slide.layoutId}\`)`)

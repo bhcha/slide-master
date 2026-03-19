@@ -52,7 +52,6 @@ export type SlideSlotBuildContext = {
 
 export type LayoutDefinition<TSlots> = {
   Component: ComponentType<LayoutRenderProps<TSlots>>
-  buildPreviewSlots: (tokens: SlideTokens, frame: FrameConfig, narrationBar: ReactNode, tag: ReactNode, header: ReactNode, footer: ReactNode) => TSlots
   buildSlideSlots: (context: SlideSlotBuildContext) => TSlots
   defaultFrameOverrides?: DeepPartial<FrameConfig>
   defaultTokenOverrides?: DeepPartial<SlideTokens>
@@ -61,6 +60,7 @@ export type LayoutDefinition<TSlots> = {
   features: LayoutFeatures
   id: string
   label: string
+  previewSlide: Record<string, string>
   slotSchema: SlotFieldDef[]
 }
 

@@ -4,7 +4,9 @@ import { AccordionSection } from '@/features/design-token/ui/AccordionSection'
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
 import { TextArea } from '@/features/design-token/ui/editors/TextArea'
 import { TextInput } from '@/features/design-token/ui/editors/TextInput'
+import { SaveStatusBadge } from '@/features/design-token/ui/SaveStatusBadge'
 import { getAllLayouts, getLayout } from '@/features/layout-registry/model/registry'
+import type { DeckIssue } from '../model/deck-validation'
 import type { SlideEntry } from '../model/types'
 
 function SaveIcon({ size = 14 }: { size?: number }) {
@@ -21,6 +23,8 @@ type SlideEditorPanelProps = {
   onLayoutChange: (layoutId: string) => void
   onSave: () => Promise<void>
   onSlotChange: (key: string, value: string) => void
+  saveError?: string | null
+  validationIssues: DeckIssue[]
   slide: SlideEntry | undefined
 }
 
@@ -28,6 +32,8 @@ export function SlideEditorPanel({
   onLayoutChange,
   onSave,
   onSlotChange,
+  saveError,
+  validationIssues,
   slide,
 }: SlideEditorPanelProps) {
   const layouts = getAllLayouts()
@@ -64,8 +70,10 @@ export function SlideEditorPanel({
 
   const currentLayout = getLayout(slide.layoutId)
   const fields = currentLayout?.slotSchema ?? []
-  const contentFields = fields.filter((f) => f.type === 'content')
+  const narrationField = fields.find((f) => f.key === 'narration')
+  const contentFields = fields.filter((f) => f.type === 'content' && f.key !== 'narration')
   const promptFields = fields.filter((f) => f.type === 'prompt')
+  const slideIssues = validationIssues.filter((issue) => issue.slideId === slide.id)
 
   const renderField = (field: typeof fields[number]) => {
     if (field.multiline) {
@@ -114,7 +122,8 @@ export function SlideEditorPanel({
         <span style={{ color: editorTheme.textSecondary, fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
           Slide
         </span>
-        <div style={{ display: 'flex', gap: 2 }}>
+        <div style={{ alignItems: 'center', display: 'flex', gap: 8 }}>
+          <SaveStatusBadge error={saveError} showSaved={saved} />
           <button
             disabled={saving}
             onClick={handleSave}
@@ -167,6 +176,14 @@ export function SlideEditorPanel({
 
       {/* Slot fields */}
       <div style={{ alignContent: 'start', display: 'grid', gap: 0, overflowY: 'auto', padding: '0 12px 12px' }}>
+        {slideIssues.length > 0 && (
+          <div style={{ background: 'rgba(217,144,54,0.12)', border: '1px solid rgba(217,144,54,0.4)', borderRadius: 6, color: '#d99036', display: 'grid', fontSize: 10, gap: 4, marginTop: 12, padding: 10 }}>
+            {slideIssues.map((issue) => (
+              <span key={issue.message}>{issue.message}</span>
+            ))}
+          </div>
+        )}
+
         {!slide.layoutId && (
           <p style={{ color: editorTheme.textSecondary, fontSize: 11, padding: '12px 0' }}>
             Select a layout to start editing
@@ -182,6 +199,12 @@ export function SlideEditorPanel({
         {promptFields.length > 0 && (
           <AccordionSection title="Prompt">
             {promptFields.map(renderField)}
+          </AccordionSection>
+        )}
+
+        {narrationField && (
+          <AccordionSection title="Narration">
+            {renderField(narrationField)}
           </AccordionSection>
         )}
 
