@@ -77,12 +77,6 @@ export type LayoutDefinition<TSlots> = {
   slotSchema: SlotFieldDef[]
 }
 
-export type LayoutPreviewCard = {
-  description: string
-  id: string
-  title: string
-}
-
 export type HeaderBodyFooterSlots = {
   body: ReactNode
   footer?: ReactNode

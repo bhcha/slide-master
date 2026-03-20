@@ -23,4 +23,3 @@ export {
   slideTokensSchema,
   textStyleTokenSchema,
 } from './model/schema'
-export { TokenPreview } from './ui/TokenPreview'

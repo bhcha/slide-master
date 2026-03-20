@@ -1,6 +1,5 @@
 import type { SlideTokens } from '@/features/design-token/model'
 import type { DeepPartial } from '@/features/design-token/model/deep-merge'
-import type { LayoutId } from '@/features/layout-registry/model/types'
 
 export type FrameItemVariant = 'badge' | 'text'
 
@@ -36,27 +35,6 @@ export type FrameConfig = {
   header?: HeaderFrame
   narrationBar?: NarrationBar
 }
-
-export type SlideMaster = {
-  frame: FrameConfig
-  layoutId: LayoutId
-  tokens: SlideTokens
-}
-
-export type BaseSlideDefinition = {
-  id: string
-  layoutId: LayoutId
-}
-
-export type TextSlideDefinition = BaseSlideDefinition & {
-  content: {
-    body: string
-    title: string
-  }
-  type: 'text'
-}
-
-export type SlideDefinition = TextSlideDefinition
 
 export type DeepNullablePartial<T> = {
   [P in keyof T]?: T[P] extends object ? DeepNullablePartial<T[P]> | null : T[P] | null

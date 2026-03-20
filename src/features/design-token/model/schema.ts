@@ -123,18 +123,3 @@ export const projectFileSchema = z.object({
   master: masterConfigSchema,
   version: z.literal(2),
 })
-
-export const baseSlideDefinitionSchema = z.object({
-  id: z.string().min(1),
-  layoutId: z.string().min(1),
-})
-
-export const textSlideDefinitionSchema = baseSlideDefinitionSchema.extend({
-  content: z.object({
-    body: z.string(),
-    title: z.string(),
-  }),
-  type: z.literal('text'),
-})
-
-export const slideDefinitionSchema = textSlideDefinitionSchema
