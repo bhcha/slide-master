@@ -5,8 +5,8 @@ import { DeckScreen } from '@/features/slide-deck/ui/DeckScreen'
 import { useHashRoute } from '@/hooks/useHashRoute'
 import {
   autoSave,
+  clearAutoSave,
   getCurrentFileName,
-  hasOpenFile,
   isFileSystemSupported,
   loadAutoSave,
   newProject,
@@ -17,18 +17,7 @@ import {
 } from '@/lib/storage'
 import { MasterScreen } from '@/screens/MasterScreen'
 
-function ExportIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg fill="none" height={size} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24" width={size}>
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="17 8 12 3 7 8" />
-      <line x1="12" x2="12" y1="3" y2="15" />
-    </svg>
-  )
-}
-
 export function App() {
-  // Browser support check
   if (!isFileSystemSupported()) {
     return (
       <main style={{ alignItems: 'center', background: '#1e1e1e', color: '#e0e0e0', display: 'flex', flexDirection: 'column', gap: 16, height: '100dvh', justifyContent: 'center' }}>
@@ -46,9 +35,9 @@ export function App() {
 
 function AppContent() {
   const [route, navigate] = useHashRoute('master')
-  const [showExport, setShowExport] = useState(false)
   const [project, setProject] = useState<ProjectFile | null>(null)
   const [fileName, setFileName] = useState<string | null>(null)
+  const [status, setStatus] = useState<string>('')
   const dirtyRef = useRef(false)
   const [dirty, setDirty] = useState(false)
 
@@ -79,14 +68,28 @@ function AppContent() {
     return () => window.removeEventListener('keydown', handler)
   })
 
+  // beforeunload
+  useEffect(() => {
+    if (!dirty) return
+    const handler = (e: BeforeUnloadEvent) => { e.preventDefault() }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [dirty])
+
   const markDirty = useCallback(() => {
     dirtyRef.current = true
     setDirty(true)
+    setStatus('')
   }, [])
 
   const clearDirty = useCallback(() => {
     dirtyRef.current = false
     setDirty(false)
+  }, [])
+
+  const showStatus = useCallback((msg: string) => {
+    setStatus(msg)
+    setTimeout(() => setStatus(''), 2000)
   }, [])
 
   const handleNew = useCallback(() => {
@@ -96,8 +99,10 @@ function AppContent() {
     }
     setProject(newProject())
     setFileName(null)
+    clearAutoSave()
     clearDirty()
-  }, [clearDirty])
+    showStatus('새 프로젝트')
+  }, [clearDirty, showStatus])
 
   const handleOpen = useCallback(async () => {
     if (dirtyRef.current) {
@@ -109,10 +114,11 @@ function AppContent() {
       setProject(data)
       setFileName(getCurrentFileName())
       clearDirty()
+      showStatus('열림')
     } catch {
-      // User cancelled picker
+      // User cancelled
     }
-  }, [clearDirty])
+  }, [clearDirty, showStatus])
 
   const handleSave = useCallback(async () => {
     if (!project) return
@@ -120,10 +126,11 @@ function AppContent() {
       await saveProjectFile(project)
       setFileName(getCurrentFileName())
       clearDirty()
+      showStatus('저장됨')
     } catch {
-      // User cancelled picker (first save)
+      // User cancelled (first save triggers Save As)
     }
-  }, [project, clearDirty])
+  }, [project, clearDirty, showStatus])
 
   const handleSaveAs = useCallback(async () => {
     if (!project) return
@@ -131,10 +138,11 @@ function AppContent() {
       await saveProjectFileAs(project)
       setFileName(getCurrentFileName())
       clearDirty()
+      showStatus('저장됨')
     } catch {
-      // User cancelled picker
+      // User cancelled
     }
-  }, [project, clearDirty])
+  }, [project, clearDirty, showStatus])
 
   const handleMasterChange = useCallback((master: ProjectFile['master']) => {
     setProject((prev) => prev ? { ...prev, master } : null)
@@ -148,7 +156,6 @@ function AppContent() {
 
   const handleNavigate = (target: string) => {
     if (target === route) return
-    setShowExport(false)
     navigate(target)
   }
 
@@ -185,40 +192,33 @@ function AppContent() {
     padding: '4px 8px',
   }
 
+  const displayName = fileName ?? 'Untitled'
+  const statusText = status
+    ? ` — ${status}`
+    : dirty
+      ? ' •'
+      : ''
+
   return (
     <main style={{ display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', height: '100dvh', overflow: 'hidden' }}>
       <nav style={{ alignItems: 'center', background: editorTheme.background, borderBottom: `1px solid ${editorTheme.border}`, display: 'flex', justifyContent: 'space-between', padding: '0 8px 0 0' }}>
         <div style={{ alignItems: 'center', display: 'flex', gap: 0 }}>
-          {/* File menu */}
-          <button onClick={handleNew} style={menuBtnStyle} title="New" type="button">New</button>
-          <button onClick={handleOpen} style={menuBtnStyle} title="Open" type="button">Open</button>
-          <button onClick={handleSave} style={menuBtnStyle} title="Save (Ctrl+S)" type="button">Save</button>
-          <button onClick={handleSaveAs} style={menuBtnStyle} title="Save As" type="button">Save As</button>
+          {/* File operations */}
+          <button onClick={handleNew} style={menuBtnStyle} title="새 프로젝트" type="button">New</button>
+          <button onClick={handleOpen} style={menuBtnStyle} title="프로젝트 파일 열기" type="button">Open</button>
+          <button onClick={handleSave} style={menuBtnStyle} title="프로젝트 저장 (Ctrl+S)" type="button">Save</button>
+          <button onClick={handleSaveAs} style={menuBtnStyle} title="다른 이름으로 저장" type="button">Save As</button>
 
-          {/* Separator */}
           <div style={{ background: editorTheme.border, height: 16, margin: '0 4px', width: 1 }} />
 
-          {/* Tabs */}
+          {/* Screen tabs */}
           <button onClick={() => handleNavigate('master')} style={navStyle('master')} type="button">Master</button>
           <button onClick={() => handleNavigate('deck')} style={navStyle('deck')} type="button">Deck</button>
         </div>
 
-        <div style={{ alignItems: 'center', display: 'flex', gap: 8 }}>
-          {/* File name + dirty indicator */}
-          <span style={{ color: editorTheme.textSecondary, fontSize: 10 }}>
-            {fileName ?? 'Untitled'}{dirty ? ' •' : ''}
-          </span>
-
-          <button
-            onClick={() => setShowExport(true)}
-            style={menuBtnStyle}
-            title="Export"
-            type="button"
-          >
-            <ExportIcon size={12} />
-            Export
-          </button>
-        </div>
+        <span style={{ color: status === '저장됨' || status === '열림' ? '#2d8a4e' : editorTheme.textSecondary, fontSize: 10, transition: 'color 0.3s' }}>
+          {displayName}{statusText}
+        </span>
       </nav>
 
       {route === 'master' && (
@@ -226,8 +226,6 @@ function AppContent() {
           masterConfig={project.master}
           onMasterChange={handleMasterChange}
           onDirtyChange={() => markDirty()}
-          showExport={showExport}
-          onCloseExport={() => setShowExport(false)}
         />
       )}
       {route === 'deck' && (
@@ -236,8 +234,6 @@ function AppContent() {
           masterConfig={project.master}
           onDeckChange={handleDeckChange}
           onDirtyChange={() => markDirty()}
-          showExport={showExport}
-          onCloseExport={() => setShowExport(false)}
         />
       )}
     </main>

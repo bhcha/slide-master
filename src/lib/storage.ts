@@ -1,5 +1,6 @@
 import type { DeckConfig } from '@/features/slide-deck/model/types'
 import { createDefaultDeckConfig } from '@/features/slide-deck/model/default-deck'
+import { exportMasterStylesheet } from '@/features/design-token/model/export-tokens'
 import { createDefaultMasterConfig } from '@/features/slide-master/model/default-config'
 import type { MasterConfig } from '@/features/slide-master/model/types'
 
@@ -10,6 +11,7 @@ export function isFileSystemSupported(): boolean {
 }
 
 export type ProjectFile = {
+  css?: string
   deck: DeckConfig
   master: MasterConfig
 }
@@ -39,12 +41,21 @@ export async function openProjectFile(): Promise<ProjectFile> {
   return parseProjectJson(text)
 }
 
+function buildSaveData(data: ProjectFile): ProjectFile {
+  return {
+    css: exportMasterStylesheet(data.master),
+    deck: data.deck,
+    master: data.master,
+  }
+}
+
 export async function saveProjectFile(data: ProjectFile): Promise<void> {
   if (!currentFileHandle) {
     return saveProjectFileAs(data)
   }
+  const saveData = buildSaveData(data)
   const writable = await currentFileHandle.createWritable()
-  await writable.write(JSON.stringify(data, null, 2))
+  await writable.write(JSON.stringify(saveData, null, 2))
   await writable.close()
 }
 
@@ -54,8 +65,9 @@ export async function saveProjectFileAs(data: ProjectFile): Promise<void> {
     suggestedName: 'slide-project.json',
   })
   currentFileHandle = handle
+  const saveData = buildSaveData(data)
   const writable = await handle.createWritable()
-  await writable.write(JSON.stringify(data, null, 2))
+  await writable.write(JSON.stringify(saveData, null, 2))
   await writable.close()
 }
 

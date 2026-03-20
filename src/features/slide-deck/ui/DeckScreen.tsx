@@ -1,10 +1,8 @@
 import { useCallback, useState } from 'react'
 
-import { editorTheme } from '@/features/design-token/ui/editor-theme'
 import type { MasterConfig } from '@/features/slide-master/model/types'
 import { getDeckIssues } from '../model/deck-validation'
 import type { DeckConfig, SlideEntry } from '../model/types'
-import { DeckExportPanel } from './DeckExportPanel'
 import { SlideEditorPanel } from './SlideEditorPanel'
 import { SlideListPanel } from './SlideListPanel'
 import { SlidePreview } from './SlidePreview'
@@ -15,13 +13,11 @@ const generateId = () => `slide-${Date.now()}-${++idCounter}`
 type DeckScreenProps = {
   deckConfig: DeckConfig
   masterConfig: MasterConfig
-  onCloseExport?: () => void
   onDeckChange: (deck: DeckConfig) => void
   onDirtyChange?: () => void
-  showExport?: boolean
 }
 
-export function DeckScreen({ deckConfig, masterConfig, onCloseExport, onDeckChange, onDirtyChange, showExport }: DeckScreenProps) {
+export function DeckScreen({ deckConfig, masterConfig, onDeckChange, onDirtyChange }: DeckScreenProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const deck = deckConfig
@@ -123,13 +119,6 @@ export function DeckScreen({ deckConfig, masterConfig, onCloseExport, onDeckChan
         slide={selectedSlide}
       />
 
-      {showExport && (
-        <DeckExportPanel
-          deck={deck}
-          masterConfig={masterConfig}
-          onClose={() => onCloseExport?.()}
-        />
-      )}
     </section>
   )
 }
