@@ -4,12 +4,10 @@ import { CssExportBlock } from '@/features/design-token/ui/CssExportBlock'
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
 import { MasterEditorPanel } from '@/features/design-token/ui/MasterEditorPanel'
 import { getAllLayouts, getLayout } from '@/features/layout-registry/model/registry'
-import {
-  defaultFrameConfig,
-} from '@/features/slide-master/model/constants'
 import { createDefaultMasterConfig } from '@/features/slide-master/model/default-config'
-import type { FrameConfig, LayoutConfig, MasterConfig } from '@/features/slide-master/model/types'
+import type { LayoutConfig, MasterConfig } from '@/features/slide-master/model/types'
 import { ResolvedSlidePreview } from '@/features/slide-master/ui/ResolvedSlidePreview'
+import { loadMasterConfig, saveMasterConfig } from '@/lib/storage'
 
 const DEFAULT_MASTER_CONFIG: MasterConfig = createDefaultMasterConfig()
 
@@ -45,24 +43,8 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
-    let cancelled = false
-    fetch('/api/config')
-      .then((res) => res.json())
-      .then((data) => {
-        if (cancelled) return
-        setConfig({
-          frame: data.frame ?? defaultFrameConfig,
-          layouts: data.layouts ?? {},
-          tokens: data.tokens ?? createDefaultMasterConfig().tokens,
-        })
-        setLoaded(true)
-      })
-      .catch(() => {
-        if (cancelled) return
-        setConfig(DEFAULT_MASTER_CONFIG)
-        setLoaded(true)
-      })
-    return () => { cancelled = true }
+    setConfig(loadMasterConfig())
+    setLoaded(true)
   }, [])
 
   const masterConfig = config ?? DEFAULT_MASTER_CONFIG
@@ -78,18 +60,15 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
   }, [layout])
 
   const handleSave = useCallback(async () => {
-    const response = await fetch('/api/config', {
-      body: JSON.stringify(masterConfig),
-      headers: { 'Content-Type': 'application/json' },
-      method: 'PUT',
-    })
-    if (!response.ok) {
-      const message = await response.text()
-      setSaveError(message || 'Failed to save master config.')
-      throw new Error(message || 'Failed to save master config.')
+    try {
+      saveMasterConfig(masterConfig)
+      setSaveError(null)
+      clearDirty()
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to save.'
+      setSaveError(message)
+      throw error
     }
-    setSaveError(null)
-    clearDirty()
   }, [masterConfig, clearDirty])
 
   const handleLayoutOverrideChange = useCallback((override: LayoutConfig) => {

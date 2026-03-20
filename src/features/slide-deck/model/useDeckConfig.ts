@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import type { MasterConfig } from '@/features/slide-master/model/types'
-import { createDefaultMasterConfig } from '../../slide-master/model/default-config'
-import { createDefaultDeckConfig } from './default-deck'
+import { loadDeckConfig, loadMasterConfig, saveDeckConfig } from '@/lib/storage'
 import { sanitizeDeckConfig } from './deck-validation'
 import type { DeckConfig, SlideEntry } from './types'
 
@@ -10,26 +9,14 @@ let idCounter = 0
 const generateId = () => `slide-${Date.now()}-${++idCounter}`
 
 export function useDeckConfig() {
-  const [deck, setDeck] = useState<DeckConfig>(createDefaultDeckConfig())
+  const [deck, setDeck] = useState<DeckConfig>({ slides: [] })
   const [masterConfig, setMasterConfig] = useState<MasterConfig | null>(null)
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
-    let cancelled = false
-    Promise.all([
-      fetch('/api/deck').then((r) => r.json()).catch(() => createDefaultDeckConfig()),
-      fetch('/api/config').then((r) => r.json()).catch(() => null),
-    ]).then(([deckData, configData]) => {
-      if (cancelled) return
-      setDeck(deckData)
-      setMasterConfig(
-        configData?.tokens
-          ? { frame: configData.frame, layouts: configData.layouts, tokens: configData.tokens }
-          : createDefaultMasterConfig()
-      )
-      setLoaded(true)
-    })
-    return () => { cancelled = true }
+    setDeck(loadDeckConfig())
+    setMasterConfig(loadMasterConfig())
+    setLoaded(true)
   }, [])
 
   const addSlide = useCallback(() => {
@@ -89,15 +76,7 @@ export function useDeckConfig() {
 
   const saveDeck = useCallback(async () => {
     const sanitizedDeck = sanitizeDeckConfig(deck)
-    const response = await fetch('/api/deck', {
-      body: JSON.stringify(sanitizedDeck),
-      headers: { 'Content-Type': 'application/json' },
-      method: 'PUT',
-    })
-    if (!response.ok) {
-      const message = await response.text()
-      throw new Error(message || 'Failed to save deck.')
-    }
+    saveDeckConfig(sanitizedDeck)
     setDeck(sanitizedDeck)
   }, [deck])
 
