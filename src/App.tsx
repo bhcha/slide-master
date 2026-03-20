@@ -1,20 +1,21 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
 import { DeckScreen } from '@/features/slide-deck/ui/DeckScreen'
 import { useHashRoute } from '@/hooks/useHashRoute'
-import { importFromJson, saveDeckConfig, saveMasterConfig } from '@/lib/storage'
+import {
+  autoSave,
+  getCurrentFileName,
+  hasOpenFile,
+  isFileSystemSupported,
+  loadAutoSave,
+  newProject,
+  openProjectFile,
+  type ProjectFile,
+  saveProjectFile,
+  saveProjectFileAs,
+} from '@/lib/storage'
 import { MasterScreen } from '@/screens/MasterScreen'
-
-function ImportIcon({ size = 14 }: { size?: number }) {
-  return (
-    <svg fill="none" height={size} stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} viewBox="0 0 24 24" width={size}>
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="7 10 12 15 17 10" />
-      <line x1="12" x2="12" y1="15" y2="3" />
-    </svg>
-  )
-}
 
 function ExportIcon({ size = 14 }: { size?: number }) {
   return (
@@ -27,48 +28,136 @@ function ExportIcon({ size = 14 }: { size?: number }) {
 }
 
 export function App() {
+  // Browser support check
+  if (!isFileSystemSupported()) {
+    return (
+      <main style={{ alignItems: 'center', background: '#1e1e1e', color: '#e0e0e0', display: 'flex', flexDirection: 'column', gap: 16, height: '100dvh', justifyContent: 'center' }}>
+        <h1 style={{ fontSize: 24, margin: 0 }}>Slide Master Studio</h1>
+        <p style={{ color: '#999', fontSize: 14, maxWidth: 400, textAlign: 'center' }}>
+          이 앱은 File System Access API가 필요합니다.<br />
+          Chrome 또는 Edge 브라우저에서 열어주세요.
+        </p>
+      </main>
+    )
+  }
+
+  return <AppContent />
+}
+
+function AppContent() {
   const [route, navigate] = useHashRoute('master')
   const [showExport, setShowExport] = useState(false)
+  const [project, setProject] = useState<ProjectFile | null>(null)
+  const [fileName, setFileName] = useState<string | null>(null)
   const dirtyRef = useRef(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [dirty, setDirty] = useState(false)
 
-  const handleImport = useCallback(() => {
-    fileInputRef.current?.click()
+  // Load autosave on mount
+  useEffect(() => {
+    const saved = loadAutoSave()
+    if (saved) {
+      setProject(saved)
+    } else {
+      setProject(newProject())
+    }
   }, [])
 
-  const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
-      try {
-        const { master, deck } = importFromJson(reader.result as string)
-        if (master) saveMasterConfig(master)
-        if (deck) saveDeckConfig(deck)
-        window.location.reload()
-      } catch {
-        alert('Invalid JSON file.')
+  // Autosave on changes
+  useEffect(() => {
+    if (project) autoSave(project)
+  }, [project])
+
+  // Ctrl+S shortcut
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+        e.preventDefault()
+        handleSave()
       }
     }
-    reader.readAsText(file)
-    e.target.value = ''
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  })
+
+  const markDirty = useCallback(() => {
+    dirtyRef.current = true
+    setDirty(true)
   }, [])
 
-  const handleDirtyChange = useCallback((dirty: boolean) => {
-    dirtyRef.current = dirty
+  const clearDirty = useCallback(() => {
+    dirtyRef.current = false
+    setDirty(false)
   }, [])
+
+  const handleNew = useCallback(() => {
+    if (dirtyRef.current) {
+      const confirmed = window.confirm('저장하지 않은 변경사항이 있습니다. 새 프로젝트를 만들까요?')
+      if (!confirmed) return
+    }
+    setProject(newProject())
+    setFileName(null)
+    clearDirty()
+  }, [clearDirty])
+
+  const handleOpen = useCallback(async () => {
+    if (dirtyRef.current) {
+      const confirmed = window.confirm('저장하지 않은 변경사항이 있습니다. 다른 파일을 열까요?')
+      if (!confirmed) return
+    }
+    try {
+      const data = await openProjectFile()
+      setProject(data)
+      setFileName(getCurrentFileName())
+      clearDirty()
+    } catch {
+      // User cancelled picker
+    }
+  }, [clearDirty])
+
+  const handleSave = useCallback(async () => {
+    if (!project) return
+    try {
+      await saveProjectFile(project)
+      setFileName(getCurrentFileName())
+      clearDirty()
+    } catch {
+      // User cancelled picker (first save)
+    }
+  }, [project, clearDirty])
+
+  const handleSaveAs = useCallback(async () => {
+    if (!project) return
+    try {
+      await saveProjectFileAs(project)
+      setFileName(getCurrentFileName())
+      clearDirty()
+    } catch {
+      // User cancelled picker
+    }
+  }, [project, clearDirty])
+
+  const handleMasterChange = useCallback((master: ProjectFile['master']) => {
+    setProject((prev) => prev ? { ...prev, master } : null)
+    markDirty()
+  }, [markDirty])
+
+  const handleDeckChange = useCallback((deck: ProjectFile['deck']) => {
+    setProject((prev) => prev ? { ...prev, deck } : null)
+    markDirty()
+  }, [markDirty])
 
   const handleNavigate = (target: string) => {
     if (target === route) return
-    if (dirtyRef.current) {
-      const confirmed = window.confirm(
-        '이 페이지를 벗어나면 마지막 저장 후 수정된 내용은 저장되지 않습니다.\n\n계속하시겠습니까?'
-      )
-      if (!confirmed) return
-    }
-    dirtyRef.current = false
     setShowExport(false)
     navigate(target)
+  }
+
+  if (!project) {
+    return (
+      <main style={{ alignItems: 'center', background: '#1e1e1e', color: '#999', display: 'flex', height: '100dvh', justifyContent: 'center' }}>
+        Loading...
+      </main>
+    )
   }
 
   const navStyle = (r: string) => ({
@@ -82,64 +171,75 @@ export function App() {
     padding: '8px 16px',
   })
 
+  const menuBtnStyle = {
+    alignItems: 'center' as const,
+    background: 'transparent',
+    border: 'none',
+    borderRadius: 4,
+    color: editorTheme.textSecondary,
+    cursor: 'pointer' as const,
+    display: 'flex',
+    fontSize: 11,
+    fontWeight: 600,
+    gap: 4,
+    padding: '4px 8px',
+  }
+
   return (
     <main style={{ display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', height: '100dvh', overflow: 'hidden' }}>
       <nav style={{ alignItems: 'center', background: editorTheme.background, borderBottom: `1px solid ${editorTheme.border}`, display: 'flex', justifyContent: 'space-between', padding: '0 8px 0 0' }}>
-        <div style={{ display: 'flex' }}>
+        <div style={{ alignItems: 'center', display: 'flex', gap: 0 }}>
+          {/* File menu */}
+          <button onClick={handleNew} style={menuBtnStyle} title="New" type="button">New</button>
+          <button onClick={handleOpen} style={menuBtnStyle} title="Open" type="button">Open</button>
+          <button onClick={handleSave} style={menuBtnStyle} title="Save (Ctrl+S)" type="button">Save</button>
+          <button onClick={handleSaveAs} style={menuBtnStyle} title="Save As" type="button">Save As</button>
+
+          {/* Separator */}
+          <div style={{ background: editorTheme.border, height: 16, margin: '0 4px', width: 1 }} />
+
+          {/* Tabs */}
           <button onClick={() => handleNavigate('master')} style={navStyle('master')} type="button">Master</button>
           <button onClick={() => handleNavigate('deck')} style={navStyle('deck')} type="button">Deck</button>
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button
-            onClick={handleImport}
-            style={{
-              alignItems: 'center',
-              background: 'transparent',
-              border: 'none',
-              borderRadius: 4,
-              color: editorTheme.textSecondary,
-              cursor: 'pointer',
-              display: 'flex',
-              gap: 4,
-              padding: 4,
-            }}
-            title="Import JSON"
-            type="button"
-          >
-            <ImportIcon />
-            <span style={{ fontSize: 11, fontWeight: 600 }}>Import</span>
-          </button>
+
+        <div style={{ alignItems: 'center', display: 'flex', gap: 8 }}>
+          {/* File name + dirty indicator */}
+          <span style={{ color: editorTheme.textSecondary, fontSize: 10 }}>
+            {fileName ?? 'Untitled'}{dirty ? ' •' : ''}
+          </span>
+
           <button
             onClick={() => setShowExport(true)}
-            style={{
-              alignItems: 'center',
-              background: 'transparent',
-              border: 'none',
-              borderRadius: 4,
-              color: editorTheme.textSecondary,
-              cursor: 'pointer',
-              display: 'flex',
-              gap: 4,
-              padding: 4,
-            }}
+            style={menuBtnStyle}
             title="Export"
             type="button"
           >
-            <ExportIcon />
-            <span style={{ fontSize: 11, fontWeight: 600 }}>Export</span>
+            <ExportIcon size={12} />
+            Export
           </button>
-          <input
-            accept=".json"
-            onChange={handleFileChange}
-            ref={fileInputRef}
-            style={{ display: 'none' }}
-            type="file"
-          />
         </div>
       </nav>
 
-      {route === 'master' && <MasterScreen onDirtyChange={handleDirtyChange} showExport={showExport} onCloseExport={() => setShowExport(false)} />}
-      {route === 'deck' && <DeckScreen onDirtyChange={handleDirtyChange} showExport={showExport} onCloseExport={() => setShowExport(false)} />}
+      {route === 'master' && (
+        <MasterScreen
+          masterConfig={project.master}
+          onMasterChange={handleMasterChange}
+          onDirtyChange={() => markDirty()}
+          showExport={showExport}
+          onCloseExport={() => setShowExport(false)}
+        />
+      )}
+      {route === 'deck' && (
+        <DeckScreen
+          deckConfig={project.deck}
+          masterConfig={project.master}
+          onDeckChange={handleDeckChange}
+          onDirtyChange={() => markDirty()}
+          showExport={showExport}
+          onCloseExport={() => setShowExport(false)}
+        />
+      )}
     </main>
   )
 }

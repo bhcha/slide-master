@@ -1,105 +1,101 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
+import type { MasterConfig } from '@/features/slide-master/model/types'
 import { getDeckIssues } from '../model/deck-validation'
-import { useDeckConfig } from '../model/useDeckConfig'
+import type { DeckConfig, SlideEntry } from '../model/types'
 import { DeckExportPanel } from './DeckExportPanel'
 import { SlideEditorPanel } from './SlideEditorPanel'
 import { SlideListPanel } from './SlideListPanel'
 import { SlidePreview } from './SlidePreview'
 
+let idCounter = 0
+const generateId = () => `slide-${Date.now()}-${++idCounter}`
+
 type DeckScreenProps = {
+  deckConfig: DeckConfig
+  masterConfig: MasterConfig
   onCloseExport?: () => void
-  onDirtyChange?: (dirty: boolean) => void
+  onDeckChange: (deck: DeckConfig) => void
+  onDirtyChange?: () => void
   showExport?: boolean
 }
 
-export function DeckScreen({ onCloseExport, onDirtyChange, showExport }: DeckScreenProps) {
-  const { addSlide, deck, duplicateSlide, loaded, masterConfig, moveSlide, removeSlide, saveDeck, updateSlide } = useDeckConfig()
+export function DeckScreen({ deckConfig, masterConfig, onCloseExport, onDeckChange, onDirtyChange, showExport }: DeckScreenProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [dirty, setDirty] = useState(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
 
-  const markDirty = useCallback(() => {
-    setDirty(true)
-    onDirtyChange?.(true)
-    setSaveError(null)
-  }, [onDirtyChange])
-
+  const deck = deckConfig
   const selectedSlide = deck.slides.find((s) => s.id === selectedId)
   const validationIssues = getDeckIssues(deck)
 
+  const updateDeck = useCallback((updater: (prev: DeckConfig) => DeckConfig) => {
+    onDeckChange(updater(deck))
+    onDirtyChange?.()
+  }, [deck, onDeckChange, onDirtyChange])
+
+  const handleAdd = useCallback(() => {
+    const newSlide: SlideEntry = { id: generateId(), layoutId: '', slots: {} }
+    updateDeck((prev) => ({ slides: [...prev.slides, newSlide] }))
+    setSelectedId(newSlide.id)
+    return newSlide.id
+  }, [updateDeck])
+
   const handleRemove = useCallback((id: string) => {
     const currentIndex = deck.slides.findIndex((slide) => slide.id === id)
-    removeSlide(id)
     if (selectedId === id) {
       const nextSlide = deck.slides[currentIndex + 1] ?? deck.slides[currentIndex - 1]
       setSelectedId(nextSlide?.id ?? null)
     }
-    markDirty()
-  }, [deck.slides, removeSlide, selectedId, markDirty])
-
-  const handleAdd = useCallback(() => {
-    const newId = addSlide()
-    setSelectedId(newId)
-    markDirty()
-    return newId
-  }, [addSlide, markDirty])
+    updateDeck((prev) => ({ slides: prev.slides.filter((s) => s.id !== id) }))
+  }, [deck.slides, selectedId, updateDeck])
 
   const handleDuplicate = useCallback((id: string) => {
-    const duplicatedId = duplicateSlide(id)
-    setSelectedId(duplicatedId)
-    markDirty()
-  }, [duplicateSlide, markDirty])
+    const nextId = generateId()
+    updateDeck((prev) => {
+      const index = prev.slides.findIndex((s) => s.id === id)
+      if (index < 0) return prev
+      const source = prev.slides[index]
+      const duplicated: SlideEntry = { id: nextId, layoutId: source.layoutId, slots: structuredClone(source.slots) }
+      return { slides: [...prev.slides.slice(0, index + 1), duplicated, ...prev.slides.slice(index + 1)] }
+    })
+    setSelectedId(nextId)
+  }, [updateDeck])
 
   const handleMove = useCallback((id: string, direction: 'down' | 'up') => {
-    moveSlide(id, direction)
-    markDirty()
-  }, [markDirty, moveSlide])
+    updateDeck((prev) => {
+      const index = prev.slides.findIndex((s) => s.id === id)
+      if (index < 0) return prev
+      const target = direction === 'up' ? index - 1 : index + 1
+      if (target < 0 || target >= prev.slides.length) return prev
+      const slides = [...prev.slides]
+      const [slide] = slides.splice(index, 1)
+      slides.splice(target, 0, slide)
+      return { slides }
+    })
+  }, [updateDeck])
 
   const handleSlotChange = useCallback((key: string, value: string) => {
     if (!selectedId) return
-    const slide = deck.slides.find((s) => s.id === selectedId)
-    if (!slide) return
-    updateSlide(selectedId, { slots: { ...slide.slots, [key]: value } })
-    markDirty()
-  }, [selectedId, deck.slides, updateSlide, markDirty])
+    updateDeck((prev) => ({
+      slides: prev.slides.map((s) =>
+        s.id === selectedId ? { ...s, slots: { ...s.slots, [key]: value } } : s
+      ),
+    }))
+  }, [selectedId, updateDeck])
 
   const handleLayoutChange = useCallback((layoutId: string) => {
     if (!selectedId) return
-    updateSlide(selectedId, { layoutId })
-    markDirty()
-  }, [selectedId, updateSlide, markDirty])
+    updateDeck((prev) => ({
+      slides: prev.slides.map((s) =>
+        s.id === selectedId ? { ...s, layoutId } : s
+      ),
+    }))
+  }, [selectedId, updateDeck])
 
+  // Save is now handled by App (Ctrl+S / Save button)
   const handleSave = useCallback(async () => {
-    try {
-      await saveDeck()
-      setDirty(false)
-      setSaveError(null)
-      onDirtyChange?.(false)
-    } catch (error) {
-      setSaveError(error instanceof Error ? error.message : 'Failed to save deck.')
-      throw error
-    }
-  }, [saveDeck, onDirtyChange])
-
-  // Browser beforeunload warning
-  useEffect(() => {
-    if (!dirty) return
-    const handler = (e: BeforeUnloadEvent) => {
-      e.preventDefault()
-    }
-    window.addEventListener('beforeunload', handler)
-    return () => window.removeEventListener('beforeunload', handler)
-  }, [dirty])
-
-  if (!loaded || !masterConfig) {
-    return (
-      <div style={{ alignItems: 'center', display: 'flex', height: '100%', justifyContent: 'center' }}>
-        <p style={{ color: editorTheme.textSecondary, fontSize: 14 }}>Loading...</p>
-      </div>
-    )
-  }
+    // no-op: saving is managed by App level
+  }, [])
 
   return (
     <section
@@ -123,12 +119,11 @@ export function DeckScreen({ onCloseExport, onDirtyChange, showExport }: DeckScr
         onLayoutChange={handleLayoutChange}
         onSave={handleSave}
         onSlotChange={handleSlotChange}
-        saveError={saveError}
         validationIssues={validationIssues}
         slide={selectedSlide}
       />
 
-      {showExport && masterConfig && (
+      {showExport && (
         <DeckExportPanel
           deck={deck}
           masterConfig={masterConfig}

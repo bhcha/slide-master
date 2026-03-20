@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import { CssExportBlock } from '@/features/design-token/ui/CssExportBlock'
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
@@ -7,47 +7,18 @@ import { getAllLayouts, getLayout } from '@/features/layout-registry/model/regis
 import { createDefaultMasterConfig } from '@/features/slide-master/model/default-config'
 import type { LayoutConfig, MasterConfig } from '@/features/slide-master/model/types'
 import { ResolvedSlidePreview } from '@/features/slide-master/ui/ResolvedSlidePreview'
-import { loadMasterConfig, saveMasterConfig } from '@/lib/storage'
-
-const DEFAULT_MASTER_CONFIG: MasterConfig = createDefaultMasterConfig()
 
 type MasterScreenProps = {
+  masterConfig: MasterConfig
   onCloseExport?: () => void
-  onDirtyChange?: (dirty: boolean) => void
+  onDirtyChange?: () => void
+  onMasterChange: (config: MasterConfig) => void
   showExport?: boolean
 }
 
-export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: MasterScreenProps) {
-  const [dirty, setDirty] = useState(false)
-  const [saveError, setSaveError] = useState<string | null>(null)
-  const markDirty = useCallback(() => {
-    setDirty(true)
-    onDirtyChange?.(true)
-    setSaveError(null)
-  }, [onDirtyChange])
-  const clearDirty = useCallback(() => {
-    setDirty(false)
-    onDirtyChange?.(false)
-  }, [onDirtyChange])
-
-  useEffect(() => {
-    if (!dirty) return
-    const handler = (e: BeforeUnloadEvent) => {
-      e.preventDefault()
-    }
-    window.addEventListener('beforeunload', handler)
-    return () => window.removeEventListener('beforeunload', handler)
-  }, [dirty])
-  const [config, setConfig] = useState<MasterConfig | null>(null)
+export function MasterScreen({ masterConfig, onCloseExport, onDirtyChange, onMasterChange, showExport }: MasterScreenProps) {
   const [layoutId, setLayoutId] = useState('header-body-footer')
-  const [loaded, setLoaded] = useState(false)
 
-  useEffect(() => {
-    setConfig(loadMasterConfig())
-    setLoaded(true)
-  }, [])
-
-  const masterConfig = config ?? DEFAULT_MASTER_CONFIG
   const layout = getLayout(layoutId)
   const layoutConfig = masterConfig.layouts[layoutId]
   const previewSlide = useMemo(() => {
@@ -59,42 +30,23 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
     }
   }, [layout])
 
-  const handleSave = useCallback(async () => {
-    try {
-      saveMasterConfig(masterConfig)
-      setSaveError(null)
-      clearDirty()
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to save.'
-      setSaveError(message)
-      throw error
-    }
-  }, [masterConfig, clearDirty])
-
   const handleLayoutOverrideChange = useCallback((override: LayoutConfig) => {
-    setConfig((prev) => {
-      if (!prev) return null
-      return {
-        ...prev,
-        layouts: { ...prev.layouts, [layoutId]: override },
-      }
+    onMasterChange({
+      ...masterConfig,
+      layouts: { ...masterConfig.layouts, [layoutId]: override },
     })
-    markDirty()
-  }, [layoutId, markDirty])
+    onDirtyChange?.()
+  }, [masterConfig, layoutId, onMasterChange, onDirtyChange])
 
   const handleApplyToAll = useCallback(() => {
-    setConfig((prev) => {
-      if (!prev) return null
-      if (!layout) return prev
-      return {
-        ...prev,
-        frame: masterConfig.frame,
-        tokens: masterConfig.tokens,
-        layouts: { ...prev.layouts, [layoutId]: {} },
-      }
+    if (!layout) return
+    onMasterChange({
+      ...masterConfig,
+      layouts: { ...masterConfig.layouts, [layoutId]: {} },
     })
-    markDirty()
-  }, [layout, layoutId, masterConfig.frame, masterConfig.tokens, markDirty])
+    onDirtyChange?.()
+  }, [layout, layoutId, masterConfig, onMasterChange, onDirtyChange])
+
   const layouts = useMemo(() => getAllLayouts(), [])
 
   return (
@@ -106,29 +58,21 @@ export function MasterScreen({ onCloseExport, onDirtyChange, showExport }: Maste
         className="preview-container"
         style={{ alignItems: 'center', background: '#e8e4de', display: 'flex', justifyContent: 'center', minHeight: 0, overflow: 'hidden' }}
       >
-        {loaded ? (
-          <ResolvedSlidePreview emptyLabel="Select a layout to preview" masterConfig={masterConfig} slide={previewSlide} />
-        ) : (
-          <p style={{ color: editorTheme.textSecondary, fontSize: 14 }}>Loading...</p>
-        )}
+        <ResolvedSlidePreview emptyLabel="Select a layout to preview" masterConfig={masterConfig} slide={previewSlide} />
       </div>
 
-      {loaded && (
-        <MasterEditorPanel
-          globalFrame={masterConfig.frame}
-          globalTokens={masterConfig.tokens}
-          layoutConfig={layoutConfig}
-          layoutId={layoutId}
-          layouts={layouts}
-          onApplyToAll={handleApplyToAll}
-          onLayoutIdChange={setLayoutId}
-          onLayoutOverrideChange={handleLayoutOverrideChange}
-          onSave={handleSave}
-          saveError={saveError}
-          resolvedFrame={previewSlide ? masterConfig.frame : masterConfig.frame}
-          resolvedTokens={masterConfig.tokens}
-        />
-      )}
+      <MasterEditorPanel
+        globalFrame={masterConfig.frame}
+        globalTokens={masterConfig.tokens}
+        layoutConfig={layoutConfig}
+        layoutId={layoutId}
+        layouts={layouts}
+        onApplyToAll={handleApplyToAll}
+        onLayoutIdChange={setLayoutId}
+        onLayoutOverrideChange={handleLayoutOverrideChange}
+        resolvedFrame={masterConfig.frame}
+        resolvedTokens={masterConfig.tokens}
+      />
 
       {showExport && (
         <div
