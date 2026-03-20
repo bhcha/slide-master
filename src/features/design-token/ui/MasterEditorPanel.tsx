@@ -283,33 +283,24 @@ export function MasterEditorPanel({
           <AccordionSection title="Header">
             <SegmentButton label="Align" onChange={(v) => editFrame(['header', 'align'], v as 'center' | 'left')} options={[{ label: 'Center', value: 'center' }, { label: 'Left', value: 'left' }]} value={frame.header?.align ?? 'center'} />
             <ToggleRow checked={frame.header?.borderBottom !== false} label="Border" onChange={(on) => editFrame(['header', 'borderBottom'], on)} />
-            <ToggleRow checked={!!frame.header?.tag} label={hasFrameOverride(['header', 'tag']) ? 'Tag *' : 'Tag'} onChange={(on) => editFrame(['header', 'tag'], on ? { text: frame.header?.tag?.text || 'INTRO', variant: frame.header?.tag?.variant ?? 'badge' } : undefined)}>
-              <TextInput label="Text" onChange={(v) => editFrame(['header', 'tag', 'text'], v)} value={frame.header?.tag?.text ?? ''} />
+            <ToggleRow checked={!!frame.header?.tag} label={hasFrameOverride(['header', 'tag']) ? 'Tag *' : 'Tag'} onChange={(on) => editFrame(['header', 'tag'], on ? { text: 'TAG', variant: frame.header?.tag?.variant ?? 'badge' } : undefined)}>
               <SegmentButton label="Style" onChange={(v) => editFrame(['header', 'tag', 'variant'], v as 'badge' | 'text')} options={[{ label: 'Badge', value: 'badge' }, { label: 'Text', value: 'text' }]} value={frame.header?.tag?.variant ?? 'badge'} />
             </ToggleRow>
-            <ToggleRow checked={!!frame.header?.title} label={hasFrameOverride(['header', 'title']) ? 'Title *' : 'Title'} onChange={(on) => editFrame(['header', 'title'], on ? { text: frame.header?.title?.text || '슬라이드 제목' } : undefined)}>
-              <TextInput label="Text" onChange={(v) => editFrame(['header', 'title', 'text'], v)} value={frame.header?.title?.text ?? ''} />
-            </ToggleRow>
-            <ToggleRow checked={!!frame.header?.subtitle} label={hasFrameOverride(['header', 'subtitle']) ? 'Subtitle *' : 'Subtitle'} onChange={(on) => editFrame(['header', 'subtitle'], on ? { text: frame.header?.subtitle?.text || '부제목' } : undefined)}>
-              <TextInput label="Text" onChange={(v) => editFrame(['header', 'subtitle', 'text'], v)} value={frame.header?.subtitle?.text ?? ''} />
-            </ToggleRow>
+            <ToggleRow checked={!!frame.header?.title} label={hasFrameOverride(['header', 'title']) ? 'Title *' : 'Title'} onChange={(on) => editFrame(['header', 'title'], on ? { text: 'Title' } : undefined)} />
+            <ToggleRow checked={!!frame.header?.subtitle} label={hasFrameOverride(['header', 'subtitle']) ? 'Subtitle *' : 'Subtitle'} onChange={(on) => editFrame(['header', 'subtitle'], on ? { text: 'Subtitle' } : undefined)} />
           </AccordionSection>
         )}
         {features.footer && (
           <AccordionSection title="Footer">
             <SegmentButton label="Align" onChange={(v) => editFrame(['footer', 'align'], v as 'center' | 'left')} options={[{ label: 'Between', value: 'left' }, { label: 'Center', value: 'center' }]} value={frame.footer?.align ?? 'left'} />
             <ToggleRow checked={frame.footer?.borderTop !== false} label="Border" onChange={(on) => editFrame(['footer', 'borderTop'], on)} />
-            <ToggleRow checked={!!frame.footer?.left} label={hasFrameOverride(['footer', 'left']) ? 'Left *' : 'Left'} onChange={(on) => editFrame(['footer', 'left'], on ? { text: frame.footer?.left?.text || 'Footer Left' } : undefined)}>
-              <TextInput label="Text" onChange={(v) => editFrame(['footer', 'left', 'text'], v)} value={frame.footer?.left?.text ?? ''} />
-            </ToggleRow>
-            <ToggleRow checked={!!frame.footer?.right} label={hasFrameOverride(['footer', 'right']) ? 'Right *' : 'Right'} onChange={(on) => editFrame(['footer', 'right'], on ? { text: frame.footer?.right?.text || 'Footer Right' } : undefined)}>
-              <TextInput label="Text" onChange={(v) => editFrame(['footer', 'right', 'text'], v)} value={frame.footer?.right?.text ?? ''} />
-            </ToggleRow>
+            <ToggleRow checked={!!frame.footer?.left} label={hasFrameOverride(['footer', 'left']) ? 'Left *' : 'Left'} onChange={(on) => editFrame(['footer', 'left'], on ? { text: 'Left' } : undefined)} />
+            <ToggleRow checked={!!frame.footer?.right} label={hasFrameOverride(['footer', 'right']) ? 'Right *' : 'Right'} onChange={(on) => editFrame(['footer', 'right'], on ? { text: 'Right' } : undefined)} />
           </AccordionSection>
         )}
         {features.narrationBar && (
           <AccordionSection title="Narration Bar">
-            <TextInput label="Text" onChange={(v) => editFrame(['narrationBar'], v ? { text: v } : undefined)} placeholder="비우면 숨김" value={frame.narrationBar?.text ?? ''} />
+            <ToggleRow checked={!!frame.narrationBar} label="Enabled" onChange={(on) => editFrame(['narrationBar'], on ? { text: 'Narration' } : undefined)} />
           </AccordionSection>
         )}
       </>

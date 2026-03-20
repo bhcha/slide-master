@@ -233,7 +233,7 @@ registerLayout<BlankCanvasSlots>({
     narrationBar,
   }),
   defaultTokenOverrides: {
-    spacing: { pageX: 0, pageY: 0 },
+    spacing: { pageX: 72, pageY: 48 },
   },
   exportCssVariant: () => [
     `.layout-blank-canvas .slide {`,

@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 
 import { MasterEditorPanel } from '@/features/design-token/ui/MasterEditorPanel'
 import { getAllLayouts, getLayout } from '@/features/layout-registry/model/registry'
+import { resolveFrame, resolveTokens } from '@/features/slide-master/model/resolve-config'
 import type { LayoutConfig, MasterConfig } from '@/features/slide-master/model/types'
 import { ResolvedSlidePreview } from '@/features/slide-master/ui/ResolvedSlidePreview'
 
@@ -16,6 +17,16 @@ export function MasterScreen({ masterConfig, onDirtyChange, onMasterChange }: Ma
 
   const layout = getLayout(layoutId)
   const layoutConfig = masterConfig.layouts[layoutId]
+
+  const resolvedTokensValue = useMemo(
+    () => resolveTokens(masterConfig.tokens, layout, layoutConfig),
+    [masterConfig.tokens, layout, layoutConfig]
+  )
+  const resolvedFrameValue = useMemo(
+    () => resolveFrame(masterConfig.frame, layout, layoutConfig),
+    [masterConfig.frame, layout, layoutConfig]
+  )
+
   const previewSlide = useMemo(() => {
     if (!layout) return undefined
     return {
@@ -37,10 +48,12 @@ export function MasterScreen({ masterConfig, onDirtyChange, onMasterChange }: Ma
     if (!layout) return
     onMasterChange({
       ...masterConfig,
+      frame: resolvedFrameValue,
+      tokens: resolvedTokensValue,
       layouts: { ...masterConfig.layouts, [layoutId]: {} },
     })
     onDirtyChange?.()
-  }, [layout, layoutId, masterConfig, onMasterChange, onDirtyChange])
+  }, [layout, layoutId, masterConfig, resolvedFrameValue, resolvedTokensValue, onMasterChange, onDirtyChange])
 
   const layouts = useMemo(() => getAllLayouts(), [])
 
@@ -65,8 +78,8 @@ export function MasterScreen({ masterConfig, onDirtyChange, onMasterChange }: Ma
         onApplyToAll={handleApplyToAll}
         onLayoutIdChange={setLayoutId}
         onLayoutOverrideChange={handleLayoutOverrideChange}
-        resolvedFrame={masterConfig.frame}
-        resolvedTokens={masterConfig.tokens}
+        resolvedFrame={resolvedFrameValue}
+        resolvedTokens={resolvedTokensValue}
       />
     </section>
   )
