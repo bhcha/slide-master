@@ -4,8 +4,6 @@ import { exportMasterStylesheet } from '@/features/design-token/model/export-tok
 import { createDefaultMasterConfig } from '@/features/slide-master/model/default-config'
 import type { MasterConfig } from '@/features/slide-master/model/types'
 
-// --- File System Access API ---
-
 export function isFileSystemSupported(): boolean {
   return 'showOpenFilePicker' in window && 'showSaveFilePicker' in window
 }
@@ -27,10 +25,6 @@ let currentFileHandle: FileSystemFileHandle | null = null
 
 export function getCurrentFileName(): string | null {
   return currentFileHandle?.name ?? null
-}
-
-export function hasOpenFile(): boolean {
-  return currentFileHandle !== null
 }
 
 export async function openProjectFile(): Promise<ProjectFile> {
@@ -79,39 +73,13 @@ export function newProject(): ProjectFile {
   }
 }
 
-// --- Auto-save (localStorage backup) ---
-
-const AUTOSAVE_KEY = 'slide-master-autosave'
-
-export function autoSave(data: ProjectFile): void {
-  try {
-    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(data))
-  } catch { /* quota exceeded, ignore */ }
-}
-
-export function loadAutoSave(): ProjectFile | null {
-  try {
-    const raw = localStorage.getItem(AUTOSAVE_KEY)
-    if (raw) return JSON.parse(raw)
-  } catch { /* ignore */ }
-  return null
-}
-
-export function clearAutoSave(): void {
-  localStorage.removeItem(AUTOSAVE_KEY)
-}
-
-// --- Parse project JSON (supports multiple formats) ---
-
 function parseProjectJson(json: string): ProjectFile {
   const data = JSON.parse(json)
 
-  // Our project file format { master, deck }
   if (data.master && data.deck) {
     return data as ProjectFile
   }
 
-  // Integrated export format { master: { masterConfig, css }, deck: { slides } }
   if (data.master?.masterConfig) {
     return {
       master: data.master.masterConfig,
@@ -125,7 +93,6 @@ function parseProjectJson(json: string): ProjectFile {
     }
   }
 
-  // Direct master config format { tokens, frame, layouts }
   if (data.tokens && data.frame) {
     return {
       master: data as MasterConfig,

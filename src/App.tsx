@@ -4,11 +4,8 @@ import { editorTheme } from '@/features/design-token/ui/editor-theme'
 import { DeckScreen } from '@/features/slide-deck/ui/DeckScreen'
 import { useHashRoute } from '@/hooks/useHashRoute'
 import {
-  autoSave,
-  clearAutoSave,
   getCurrentFileName,
   isFileSystemSupported,
-  loadAutoSave,
   newProject,
   openProjectFile,
   type ProjectFile,
@@ -35,28 +32,13 @@ export function App() {
 
 function AppContent() {
   const [route, navigate] = useHashRoute('master')
-  const [project, setProject] = useState<ProjectFile | null>(null)
+  const [project, setProject] = useState<ProjectFile>(() => newProject())
   const [fileName, setFileName] = useState<string | null>(null)
   const [status, setStatus] = useState<string>('')
   const dirtyRef = useRef(false)
   const [dirty, setDirty] = useState(false)
 
-  // Load autosave on mount
-  useEffect(() => {
-    const saved = loadAutoSave()
-    if (saved) {
-      setProject(saved)
-    } else {
-      setProject(newProject())
-    }
-  }, [])
-
-  // Autosave on changes
-  useEffect(() => {
-    if (project) autoSave(project)
-  }, [project])
-
-  // Ctrl+S shortcut
+  // Ctrl+S
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 's') {
@@ -94,20 +76,17 @@ function AppContent() {
 
   const handleNew = useCallback(() => {
     if (dirtyRef.current) {
-      const confirmed = window.confirm('저장하지 않은 변경사항이 있습니다. 새 프로젝트를 만들까요?')
-      if (!confirmed) return
+      if (!window.confirm('저장하지 않은 변경사항이 있습니다. 새 프로젝트를 만들까요?')) return
     }
     setProject(newProject())
     setFileName(null)
-    clearAutoSave()
     clearDirty()
     showStatus('새 프로젝트')
   }, [clearDirty, showStatus])
 
   const handleOpen = useCallback(async () => {
     if (dirtyRef.current) {
-      const confirmed = window.confirm('저장하지 않은 변경사항이 있습니다. 다른 파일을 열까요?')
-      if (!confirmed) return
+      if (!window.confirm('저장하지 않은 변경사항이 있습니다. 다른 파일을 열까요?')) return
     }
     try {
       const data = await openProjectFile()
@@ -115,57 +94,36 @@ function AppContent() {
       setFileName(getCurrentFileName())
       clearDirty()
       showStatus('열림')
-    } catch {
-      // User cancelled
-    }
+    } catch { /* cancelled */ }
   }, [clearDirty, showStatus])
 
   const handleSave = useCallback(async () => {
-    if (!project) return
     try {
       await saveProjectFile(project)
       setFileName(getCurrentFileName())
       clearDirty()
       showStatus('저장됨')
-    } catch {
-      // User cancelled (first save triggers Save As)
-    }
+    } catch { /* cancelled */ }
   }, [project, clearDirty, showStatus])
 
   const handleSaveAs = useCallback(async () => {
-    if (!project) return
     try {
       await saveProjectFileAs(project)
       setFileName(getCurrentFileName())
       clearDirty()
       showStatus('저장됨')
-    } catch {
-      // User cancelled
-    }
+    } catch { /* cancelled */ }
   }, [project, clearDirty, showStatus])
 
   const handleMasterChange = useCallback((master: ProjectFile['master']) => {
-    setProject((prev) => prev ? { ...prev, master } : null)
+    setProject((prev) => ({ ...prev, master }))
     markDirty()
   }, [markDirty])
 
   const handleDeckChange = useCallback((deck: ProjectFile['deck']) => {
-    setProject((prev) => prev ? { ...prev, deck } : null)
+    setProject((prev) => ({ ...prev, deck }))
     markDirty()
   }, [markDirty])
-
-  const handleNavigate = (target: string) => {
-    if (target === route) return
-    navigate(target)
-  }
-
-  if (!project) {
-    return (
-      <main style={{ alignItems: 'center', background: '#1e1e1e', color: '#999', display: 'flex', height: '100dvh', justifyContent: 'center' }}>
-        Loading...
-      </main>
-    )
-  }
 
   const navStyle = (r: string) => ({
     background: route === r ? editorTheme.surface : 'transparent',
@@ -193,48 +151,30 @@ function AppContent() {
   }
 
   const displayName = fileName ?? 'Untitled'
-  const statusText = status
-    ? ` — ${status}`
-    : dirty
-      ? ' •'
-      : ''
+  const statusText = status ? ` — ${status}` : dirty ? ' •' : ''
 
   return (
     <main style={{ display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', height: '100dvh', overflow: 'hidden' }}>
       <nav style={{ alignItems: 'center', background: editorTheme.background, borderBottom: `1px solid ${editorTheme.border}`, display: 'flex', justifyContent: 'space-between', padding: '0 8px 0 0' }}>
         <div style={{ alignItems: 'center', display: 'flex', gap: 0 }}>
-          {/* File operations */}
           <button onClick={handleNew} style={menuBtnStyle} title="새 프로젝트" type="button">New</button>
           <button onClick={handleOpen} style={menuBtnStyle} title="프로젝트 파일 열기" type="button">Open</button>
-          <button onClick={handleSave} style={menuBtnStyle} title="프로젝트 저장 (Ctrl+S)" type="button">Save</button>
+          <button onClick={handleSave} style={menuBtnStyle} title="저장 (Ctrl+S)" type="button">Save</button>
           <button onClick={handleSaveAs} style={menuBtnStyle} title="다른 이름으로 저장" type="button">Save As</button>
-
           <div style={{ background: editorTheme.border, height: 16, margin: '0 4px', width: 1 }} />
-
-          {/* Screen tabs */}
-          <button onClick={() => handleNavigate('master')} style={navStyle('master')} type="button">Master</button>
-          <button onClick={() => handleNavigate('deck')} style={navStyle('deck')} type="button">Deck</button>
+          <button onClick={() => navigate('master')} style={navStyle('master')} type="button">Master</button>
+          <button onClick={() => navigate('deck')} style={navStyle('deck')} type="button">Deck</button>
         </div>
-
         <span style={{ color: status === '저장됨' || status === '열림' ? '#2d8a4e' : editorTheme.textSecondary, fontSize: 10, transition: 'color 0.3s' }}>
           {displayName}{statusText}
         </span>
       </nav>
 
       {route === 'master' && (
-        <MasterScreen
-          masterConfig={project.master}
-          onMasterChange={handleMasterChange}
-          onDirtyChange={() => markDirty()}
-        />
+        <MasterScreen masterConfig={project.master} onMasterChange={handleMasterChange} onDirtyChange={() => markDirty()} />
       )}
       {route === 'deck' && (
-        <DeckScreen
-          deckConfig={project.deck}
-          masterConfig={project.master}
-          onDeckChange={handleDeckChange}
-          onDirtyChange={() => markDirty()}
-        />
+        <DeckScreen deckConfig={project.deck} masterConfig={project.master} onDeckChange={handleDeckChange} onDirtyChange={() => markDirty()} />
       )}
     </main>
   )
