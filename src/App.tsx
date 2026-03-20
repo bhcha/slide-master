@@ -1,25 +1,32 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
+import { UI_TIMING } from '@/features/design-token/ui/ui-constants'
 import { DeckScreen } from '@/features/slide-deck/ui/DeckScreen'
 import { useHashRoute } from '@/hooks/useHashRoute'
+import { useProjectFileState } from '@/hooks/useProjectFileState'
 import {
   getCurrentFileName,
   isFileSystemSupported,
   newProject,
   openProjectFile,
-  type ProjectFile,
+type ProjectFile,
   saveProjectFile,
   saveProjectFileAs,
 } from '@/lib/storage'
 import { MasterScreen } from '@/screens/MasterScreen'
 
+type AppStatus =
+  | { kind: 'idle' }
+  | { kind: 'success'; message: string }
+  | { kind: 'error'; message: string }
+
 export function App() {
   if (!isFileSystemSupported()) {
     return (
-      <main style={{ alignItems: 'center', background: '#1e1e1e', color: '#e0e0e0', display: 'flex', flexDirection: 'column', gap: 16, height: '100dvh', justifyContent: 'center' }}>
+      <main style={{ alignItems: 'center', background: editorTheme.background, color: editorTheme.textPrimary, display: 'flex', flexDirection: 'column', gap: 16, height: '100dvh', justifyContent: 'center' }}>
         <h1 style={{ fontSize: 24, margin: 0 }}>Slide Master Studio</h1>
-        <p style={{ color: '#999', fontSize: 14, maxWidth: 400, textAlign: 'center' }}>
+        <p style={{ color: editorTheme.textSecondary, fontSize: 14, maxWidth: 400, textAlign: 'center' }}>
           이 앱은 File System Access API가 필요합니다.<br />
           Chrome 또는 Edge 브라우저에서 열어주세요.
         </p>
@@ -34,44 +41,26 @@ function AppContent() {
   const [route, navigate] = useHashRoute('master')
   const [project, setProject] = useState<ProjectFile>(() => newProject())
   const [fileName, setFileName] = useState<string | null>(null)
-  const [status, setStatus] = useState<string>('')
-  const dirtyRef = useRef(false)
-  const [dirty, setDirty] = useState(false)
+  const [appStatus, setAppStatus] = useState<AppStatus>({ kind: 'idle' })
+  const { clearDirty, dirty, dirtyRef, markDirty: markDirtyRaw } = useProjectFileState()
+  const statusTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  // Ctrl+S
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
-        e.preventDefault()
-        handleSave()
-      }
-    }
-    window.addEventListener('keydown', handler)
-    return () => window.removeEventListener('keydown', handler)
-  })
-
-  // beforeunload
-  useEffect(() => {
-    if (!dirty) return
-    const handler = (e: BeforeUnloadEvent) => { e.preventDefault() }
-    window.addEventListener('beforeunload', handler)
-    return () => window.removeEventListener('beforeunload', handler)
-  }, [dirty])
+  const isAbortError = (error: unknown) =>
+    error instanceof DOMException && error.name === 'AbortError'
 
   const markDirty = useCallback(() => {
-    dirtyRef.current = true
-    setDirty(true)
-    setStatus('')
-  }, [])
-
-  const clearDirty = useCallback(() => {
-    dirtyRef.current = false
-    setDirty(false)
-  }, [])
+    markDirtyRaw()
+    setAppStatus({ kind: 'idle' })
+  }, [markDirtyRaw])
 
   const showStatus = useCallback((msg: string) => {
-    setStatus(msg)
-    setTimeout(() => setStatus(''), 2000)
+    setAppStatus({ kind: 'success', message: msg })
+    if (statusTimerRef.current) clearTimeout(statusTimerRef.current)
+    statusTimerRef.current = setTimeout(() => setAppStatus({ kind: 'idle' }), UI_TIMING.STATUS_MESSAGE_MS)
+  }, [])
+
+  const showError = useCallback((msg: string) => {
+    setAppStatus({ kind: 'error', message: msg })
   }, [])
 
   const handleNew = useCallback(() => {
@@ -82,7 +71,7 @@ function AppContent() {
     setFileName(null)
     clearDirty()
     showStatus('새 프로젝트')
-  }, [clearDirty, showStatus])
+  }, [clearDirty, dirtyRef, showStatus])
 
   const handleOpen = useCallback(async () => {
     if (dirtyRef.current) {
@@ -94,17 +83,24 @@ function AppContent() {
       setFileName(getCurrentFileName())
       clearDirty()
       showStatus('열림')
-    } catch { /* cancelled */ }
-  }, [clearDirty, showStatus])
+    } catch (error) {
+      if (isAbortError(error)) return
+      showError(error instanceof Error ? error.message : '파일을 열지 못했습니다.')
+    }
+  }, [clearDirty, dirtyRef, showError, showStatus])
 
-  const handleSave = useCallback(async () => {
+  const handleSave = useCallback(async (nextProject: ProjectFile = project) => {
     try {
-      await saveProjectFile(project)
+      await saveProjectFile(nextProject)
       setFileName(getCurrentFileName())
       clearDirty()
       showStatus('저장됨')
-    } catch { /* cancelled */ }
-  }, [project, clearDirty, showStatus])
+    } catch (error) {
+      if (isAbortError(error)) return
+      showError(error instanceof Error ? error.message : '파일을 저장하지 못했습니다.')
+      throw error
+    }
+  }, [project, clearDirty, showError, showStatus])
 
   const handleSaveAs = useCallback(async () => {
     try {
@@ -112,8 +108,32 @@ function AppContent() {
       setFileName(getCurrentFileName())
       clearDirty()
       showStatus('저장됨')
-    } catch { /* cancelled */ }
-  }, [project, clearDirty, showStatus])
+    } catch (error) {
+      if (isAbortError(error)) return
+      showError(error instanceof Error ? error.message : '파일을 저장하지 못했습니다.')
+      throw error
+    }
+  }, [project, clearDirty, showError, showStatus])
+
+  // Ctrl+S
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 's') {
+        e.preventDefault()
+        void handleSave().catch(() => {})
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [handleSave])
+
+  // beforeunload
+  useEffect(() => {
+    if (!dirty) return
+    const handler = (e: BeforeUnloadEvent) => { e.preventDefault() }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [dirty])
 
   const handleMasterChange = useCallback((master: ProjectFile['master']) => {
     setProject((prev) => ({ ...prev, master }))
@@ -151,7 +171,13 @@ function AppContent() {
   }
 
   const displayName = fileName ?? 'Untitled'
-  const statusText = status ? ` — ${status}` : dirty ? ' •' : ''
+  const statusText = appStatus.kind === 'success' ? ` — ${appStatus.message}` : dirty ? ' •' : ''
+  const saveError = appStatus.kind === 'error' ? appStatus.message : null
+  const statusColor = appStatus.kind === 'error'
+    ? editorTheme.error
+    : appStatus.kind === 'success'
+      ? editorTheme.success
+      : editorTheme.textSecondary
 
   return (
     <main style={{ display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', height: '100dvh', overflow: 'hidden' }}>
@@ -159,22 +185,28 @@ function AppContent() {
         <div style={{ alignItems: 'center', display: 'flex', gap: 0 }}>
           <button onClick={handleNew} style={menuBtnStyle} title="새 프로젝트" type="button">New</button>
           <button onClick={handleOpen} style={menuBtnStyle} title="프로젝트 파일 열기" type="button">Open</button>
-          <button onClick={handleSave} style={menuBtnStyle} title="저장 (Ctrl+S)" type="button">Save</button>
-          <button onClick={handleSaveAs} style={menuBtnStyle} title="다른 이름으로 저장" type="button">Save As</button>
+          <button onClick={() => { void handleSave().catch(() => {}) }} style={menuBtnStyle} title="저장 (Ctrl+S)" type="button">Save</button>
+          <button onClick={() => { void handleSaveAs().catch(() => {}) }} style={menuBtnStyle} title="다른 이름으로 저장" type="button">Save As</button>
           <div style={{ background: editorTheme.border, height: 16, margin: '0 4px', width: 1 }} />
           <button onClick={() => navigate('master')} style={navStyle('master')} type="button">Master</button>
           <button onClick={() => navigate('deck')} style={navStyle('deck')} type="button">Deck</button>
         </div>
-        <span style={{ color: status === '저장됨' || status === '열림' ? '#2d8a4e' : editorTheme.textSecondary, fontSize: 10, transition: 'color 0.3s' }}>
-          {displayName}{statusText}
+        <span style={{ color: statusColor, fontSize: 10, transition: 'color 0.3s' }}>
+          {displayName}{statusText}{saveError ? ` — ${saveError}` : ''}
         </span>
       </nav>
 
       {route === 'master' && (
-        <MasterScreen masterConfig={project.master} onMasterChange={handleMasterChange} onDirtyChange={() => markDirty()} />
+        <MasterScreen
+          masterConfig={project.master}
+          onDirtyChange={() => markDirty()}
+          onMasterChange={handleMasterChange}
+          onSave={(master) => handleSave({ ...project, master })}
+          saveError={saveError}
+        />
       )}
       {route === 'deck' && (
-        <DeckScreen deckConfig={project.deck} masterConfig={project.master} onDeckChange={handleDeckChange} onDirtyChange={() => markDirty()} />
+        <DeckScreen deckConfig={project.deck} masterConfig={project.master} onDeckChange={handleDeckChange} onDirtyChange={() => markDirty()} onSave={handleSave} saveError={saveError} />
       )}
     </main>
   )

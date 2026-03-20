@@ -13,10 +13,10 @@ export function TitleOnlyLayout({
           display: 'grid',
           gap: tokens.spacing.stackMd,
           height: '100%',
-          justifyItems: 'center',
+          justifyItems: slots.align === 'left' ? 'start' : 'center',
           paddingLeft: tokens.spacing.pageX,
           paddingRight: tokens.spacing.pageX,
-          textAlign: 'center',
+          textAlign: slots.align === 'left' ? 'left' : 'center',
         }}
       >
         {slots.tag}

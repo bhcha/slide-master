@@ -1,6 +1,7 @@
 import type { DeckConfig } from '@/features/slide-deck/model/types'
 import { createDefaultDeckConfig } from '@/features/slide-deck/model/default-deck'
 import { exportMasterStylesheet } from '@/features/design-token/model/export-tokens'
+import { deckConfigSchema, masterConfigSchema, projectFileSchema } from '@/features/design-token/model/schema'
 import { createDefaultMasterConfig } from '@/features/slide-master/model/default-config'
 import type { MasterConfig } from '@/features/slide-master/model/types'
 
@@ -12,6 +13,7 @@ export type ProjectFile = {
   css?: string
   deck: DeckConfig
   master: MasterConfig
+  version?: number
 }
 
 const FILE_OPTS = {
@@ -20,6 +22,8 @@ const FILE_OPTS = {
     description: 'Slide Master Project',
   }],
 }
+
+const DEFAULT_PROJECT_FILE_NAME = 'slide-project.json'
 
 let currentFileHandle: FileSystemFileHandle | null = null
 
@@ -40,6 +44,7 @@ function buildSaveData(data: ProjectFile): ProjectFile {
     css: exportMasterStylesheet(data.master),
     deck: data.deck,
     master: data.master,
+    version: 2,
   }
 }
 
@@ -56,7 +61,7 @@ export async function saveProjectFile(data: ProjectFile): Promise<void> {
 export async function saveProjectFileAs(data: ProjectFile): Promise<void> {
   const handle = await window.showSaveFilePicker({
     ...FILE_OPTS,
-    suggestedName: 'slide-project.json',
+    suggestedName: DEFAULT_PROJECT_FILE_NAME,
   })
   currentFileHandle = handle
   const saveData = buildSaveData(data)
@@ -74,29 +79,68 @@ export function newProject(): ProjectFile {
 }
 
 function parseProjectJson(json: string): ProjectFile {
-  const data = JSON.parse(json)
+  const raw = JSON.parse(json) as unknown
+  return migrateProjectFile(raw)
+}
 
-  if (data.master && data.deck) {
-    return data as ProjectFile
+function migrateProjectFile(raw: unknown): ProjectFile {
+  // v2 (current format)
+  const projectResult = projectFileSchema.safeParse(raw)
+  if (projectResult.success) {
+    return projectResult.data as ProjectFile
   }
 
-  if (data.master?.masterConfig) {
+  // v1 (master.masterConfig pattern)
+  if (
+    typeof raw === 'object' &&
+    raw !== null &&
+    'master' in raw &&
+    typeof raw.master === 'object' &&
+    raw.master !== null &&
+    'masterConfig' in raw.master
+  ) {
+    const root = raw as {
+      deck?: { slides?: unknown[] }
+      master: { masterConfig: unknown }
+    }
+    const legacyMaster = masterConfigSchema.parse(root.master.masterConfig) as MasterConfig
+    const legacyDeck = (
+      typeof root.deck === 'object' &&
+      root.deck !== null &&
+      Array.isArray(root.deck.slides)
+    )
+      ? {
+        slides: root.deck.slides.map((s) => {
+          const slide = s as { content?: Record<string, string>; id: string; layoutId: string; narration?: string; prompts?: Record<string, string> }
+          return {
+            id: slide.id,
+            layoutId: slide.layoutId,
+            slots: { ...slide.content, ...slide.prompts, ...(slide.narration ? { narration: slide.narration } : {}) },
+          }
+        }),
+      }
+      : createDefaultDeckConfig()
+
     return {
-      master: data.master.masterConfig,
-      deck: data.deck?.slides ? {
-        slides: data.deck.slides.map((s: { content?: Record<string,string>; id: string; layoutId: string; narration?: string; prompts?: Record<string,string> }) => ({
-          id: s.id,
-          layoutId: s.layoutId,
-          slots: { ...s.content, ...s.prompts, ...(s.narration ? { narration: s.narration } : {}) },
-        })),
-      } : createDefaultDeckConfig(),
+      deck: deckConfigSchema.parse(legacyDeck),
+      master: legacyMaster,
     }
   }
 
-  if (data.tokens && data.frame) {
+  // legacy (tokens + frame only)
+  if (
+    typeof raw === 'object' &&
+    raw !== null &&
+    'tokens' in raw &&
+    'frame' in raw
+  ) {
     return {
-      master: data as MasterConfig,
       deck: createDefaultDeckConfig(),
+      master: masterConfigSchema.parse({
+        frame: (raw as MasterConfig).frame,
+        layouts: (raw as Partial<MasterConfig>).layouts ?? {},
+        tokens: (raw as MasterConfig).tokens,
+      }) as MasterConfig,
     }
   }
 

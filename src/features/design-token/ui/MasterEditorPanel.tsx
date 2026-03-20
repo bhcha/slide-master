@@ -2,8 +2,10 @@ import { useState } from 'react'
 
 import type { SlideTokens } from '@/features/design-token/model'
 import { deepMerge, type DeepPartial } from '@/features/design-token/model/deep-merge'
+import { INPUT_CONSTRAINTS } from '@/features/design-token/model/input-constraints'
 import type { LayoutDefinition } from '@/features/layout-registry/model/types'
 import type { DeepNullablePartial, FrameConfig, LayoutConfig } from '@/features/slide-master/model/types'
+import { UI_TIMING } from './ui-constants'
 import { AccordionSection } from './AccordionSection'
 import { editorTheme } from './editor-theme'
 import { ColorInput } from './editors/ColorInput'
@@ -119,7 +121,7 @@ type MasterEditorPanelProps = {
   layoutId: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   layouts: LayoutDefinition<any>[]
-  onApplyToAll: () => void
+  onApplyToAll: () => Promise<void> | void
   onLayoutIdChange: (id: string) => void
   onLayoutOverrideChange: (config: LayoutConfig) => void
   onSave?: () => Promise<void>
@@ -239,7 +241,9 @@ export function MasterEditorPanel({
     try {
       await onSave()
       setSaved('layout')
-      setTimeout(() => setSaved(false), 1500)
+      setTimeout(() => setSaved(false), UI_TIMING.TRANSIENT_BADGE_MS)
+    } catch {
+      setSaved(false)
     } finally {
       setSaving(false)
       setShowSaveMenu(false)
@@ -247,15 +251,14 @@ export function MasterEditorPanel({
   }
 
   const handleApplyToAll = async () => {
-    onApplyToAll()
-    if (!onSave || saving) return
+    if (saving) return
     setSaving(true)
     try {
-      // Small delay to let state propagate
-      await new Promise((r) => setTimeout(r, 50))
-      await onSave()
+      await onApplyToAll()
       setSaved('all')
-      setTimeout(() => setSaved(false), 1500)
+      setTimeout(() => setSaved(false), UI_TIMING.TRANSIENT_BADGE_MS)
+    } catch {
+      setSaved(false)
     } finally {
       setSaving(false)
       setShowSaveMenu(false)
@@ -294,15 +297,15 @@ export function MasterEditorPanel({
           <AccordionSection title="Header">
             <SegmentButton label="Align" onChange={(v) => editFrame(['header', 'align'], v as 'center' | 'left')} options={[{ label: 'Center', value: 'center' }, { label: 'Left', value: 'left' }]} value={frame.header?.align ?? 'center'} />
             {sectionLabel('Visibility')}
-            {vRow('Border', frame.header?.borderBottom !== false, (on) => editFrame(['header', 'borderBottom'], on))}
-            {vRow('Tag', !!frame.header?.tag, (on) => editFrame(['header', 'tag'], on ? { text: 'TAG', variant: frame.header?.tag?.variant ?? 'badge' } : undefined))}
+            {features.headerBorder !== false && vRow('Border', frame.header?.borderBottom !== false, (on) => editFrame(['header', 'borderBottom'], on))}
+            {vRow('Tag', !!frame.header?.tag, (on) => editFrame(['header', 'tag'], on ? { text: '', variant: frame.header?.tag?.variant ?? 'badge' } : undefined))}
             {frame.header?.tag && (
               <div style={{ paddingLeft: 16 }}>
                 <SegmentButton label="Style" onChange={(v) => editFrame(['header', 'tag', 'variant'], v as 'badge' | 'text')} options={[{ label: 'Badge', value: 'badge' }, { label: 'Text', value: 'text' }]} value={frame.header?.tag?.variant ?? 'badge'} />
               </div>
             )}
-            {vRow('Title', !!frame.header?.title, (on) => editFrame(['header', 'title'], on ? { text: 'Title' } : undefined))}
-            {vRow('Subtitle', !!frame.header?.subtitle, (on) => editFrame(['header', 'subtitle'], on ? { text: 'Subtitle' } : undefined))}
+            {vRow('Title', !!frame.header?.title, (on) => editFrame(['header', 'title'], on ? { text: '' } : undefined))}
+            {vRow('Subtitle', !!frame.header?.subtitle, (on) => editFrame(['header', 'subtitle'], on ? { text: '' } : undefined))}
           </AccordionSection>
         )}
         {features.footer && (
@@ -310,14 +313,14 @@ export function MasterEditorPanel({
             <SegmentButton label="Align" onChange={(v) => editFrame(['footer', 'align'], v as 'center' | 'left')} options={[{ label: 'Between', value: 'left' }, { label: 'Center', value: 'center' }]} value={frame.footer?.align ?? 'left'} />
             {sectionLabel('Visibility')}
             {vRow('Border', frame.footer?.borderTop !== false, (on) => editFrame(['footer', 'borderTop'], on))}
-            {vRow('Left', !!frame.footer?.left, (on) => editFrame(['footer', 'left'], on ? { text: 'Left' } : undefined))}
-            {vRow('Right', !!frame.footer?.right, (on) => editFrame(['footer', 'right'], on ? { text: 'Right' } : undefined))}
+            {vRow('Left', !!frame.footer?.left, (on) => editFrame(['footer', 'left'], on ? { text: '' } : undefined))}
+            {vRow('Right', !!frame.footer?.right, (on) => editFrame(['footer', 'right'], on ? { text: '' } : undefined))}
           </AccordionSection>
         )}
         {features.narrationBar && (
           <AccordionSection title="Narration Bar">
             {sectionLabel('Visibility')}
-            {vRow('Narration Bar', !!frame.narrationBar, (on) => editFrame(['narrationBar'], on ? { text: 'Narration' } : undefined))}
+            {vRow('Narration Bar', !!frame.narrationBar, (on) => editFrame(['narrationBar'], on ? { text: '' } : undefined))}
           </AccordionSection>
         )}
       </>
@@ -355,9 +358,9 @@ export function MasterEditorPanel({
                   <button onClick={() => { clearOverrideToken(['typography', role, 'fontSize']); clearOverrideToken(['typography', role, 'fontWeight']); clearOverrideToken(['typography', role, 'lineHeight']) }} style={{ background: 'none', border: 'none', color: editorTheme.textSecondary, cursor: 'pointer', fontSize: 9, marginLeft: 'auto' }} type="button">Reset</button>
                 )}
               </div>
-              <NumberInput label="Size" max={120} min={8} onChange={(v) => editToken(['typography', role, 'fontSize'], v)} value={t.fontSize} />
-              <NumberInput label="Weight" max={900} min={100} onChange={(v) => editToken(['typography', role, 'fontWeight'], v)} step={100} suffix="" value={t.fontWeight} />
-              <NumberInput label="Height" max={3} min={0.8} onChange={(v) => editToken(['typography', role, 'lineHeight'], v)} step={0.05} suffix="" value={t.lineHeight} />
+              <NumberInput label="Size" max={INPUT_CONSTRAINTS.fontSize.max} min={INPUT_CONSTRAINTS.fontSize.min} onChange={(v) => editToken(['typography', role, 'fontSize'], v)} step={INPUT_CONSTRAINTS.fontSize.step} value={t.fontSize} />
+              <NumberInput label="Weight" max={INPUT_CONSTRAINTS.fontWeight.max} min={INPUT_CONSTRAINTS.fontWeight.min} onChange={(v) => editToken(['typography', role, 'fontWeight'], v)} step={INPUT_CONSTRAINTS.fontWeight.step} suffix="" value={t.fontWeight} />
+              <NumberInput label="Height" max={INPUT_CONSTRAINTS.lineHeight.max} min={INPUT_CONSTRAINTS.lineHeight.min} onChange={(v) => editToken(['typography', role, 'lineHeight'], v)} step={INPUT_CONSTRAINTS.lineHeight.step} suffix="" value={t.lineHeight} />
             </div>
           )
         })}
@@ -368,7 +371,7 @@ export function MasterEditorPanel({
           <div key={key} style={{ alignItems: 'center', display: 'flex', gap: 4 }}>
             {hasTokenOverride(['spacing', key]) && <OverrideDot />}
             <div style={{ flex: 1 }}>
-              <NumberInput label={key} max={300} onChange={(v) => editToken(['spacing', key], v)} value={value} />
+              <NumberInput label={key} max={INPUT_CONSTRAINTS.spacing.max} min={INPUT_CONSTRAINTS.spacing.min} onChange={(v) => editToken(['spacing', key], v)} step={INPUT_CONSTRAINTS.spacing.step} value={value} />
             </div>
             {hasTokenOverride(['spacing', key]) && (
               <button onClick={() => clearOverrideToken(['spacing', key])} style={{ background: 'none', border: 'none', color: editorTheme.textSecondary, cursor: 'pointer', fontSize: 9 }} type="button">x</button>
@@ -382,7 +385,7 @@ export function MasterEditorPanel({
           <div key={key} style={{ alignItems: 'center', display: 'flex', gap: 4 }}>
             {hasTokenOverride(['radius', key]) && <OverrideDot />}
             <div style={{ flex: 1 }}>
-              <NumberInput label={key} max={60} onChange={(v) => editToken(['radius', key], v)} value={value} />
+              <NumberInput label={key} max={INPUT_CONSTRAINTS.radius.max} min={INPUT_CONSTRAINTS.radius.min} onChange={(v) => editToken(['radius', key], v)} step={INPUT_CONSTRAINTS.radius.step} value={value} />
             </div>
             {hasTokenOverride(['radius', key]) && (
               <button onClick={() => clearOverrideToken(['radius', key])} style={{ background: 'none', border: 'none', color: editorTheme.textSecondary, cursor: 'pointer', fontSize: 9 }} type="button">x</button>
@@ -422,7 +425,7 @@ export function MasterEditorPanel({
             onClick={() => setShowSaveMenu((v) => !v)}
             style={{
               alignItems: 'center',
-              background: saved ? '#2d8a4e' : 'transparent',
+              background: saved ? editorTheme.success : 'transparent',
               border: 'none',
               borderRadius: 4,
               color: saved ? '#fff' : editorTheme.textSecondary,
@@ -457,7 +460,7 @@ export function MasterEditorPanel({
               }}
             >
               <button
-                onClick={handleSave}
+                onClick={() => { void handleSave() }}
                 style={{
                   background: 'transparent',
                   border: 'none',
@@ -476,7 +479,7 @@ export function MasterEditorPanel({
                 </span>
               </button>
               <button
-                onClick={handleApplyToAll}
+                onClick={() => { void handleApplyToAll() }}
                 style={{
                   background: 'transparent',
                   border: 'none',
@@ -533,7 +536,7 @@ export function MasterEditorPanel({
           >
             <LayoutIcon features={l.features} selected={layoutId === l.id} />
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'center', whiteSpace: 'nowrap', width: '100%' }}>
-              {l.label.split('/')[0].trim().split(' ')[0]}
+              {l.shortLabel}
             </span>
           </button>
         ))}

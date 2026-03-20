@@ -1,6 +1,7 @@
 import { type SlideTokens, type TextStyleToken, baseSlideTokens } from '@/features/design-token/model'
 import { deepMerge } from '@/features/design-token/model/deep-merge'
 import { getAllLayouts } from '@/features/layout-registry/model/registry'
+import { FRAME_METRICS, getBadgeMetrics, getNarrationMetrics } from '@/features/slide-master/model/frame-metrics'
 import type { FrameConfig, MasterConfig } from '@/features/slide-master/model/types'
 
 // --- helpers ---
@@ -33,16 +34,17 @@ const flattenObject = (
 
 const buildCssVariables = (tokens: SlideTokens): string => {
   const { colors, radius, spacing, typography } = tokens
+  const badge = getBadgeMetrics(tokens)
+  const narration = getNarrationMetrics(tokens)
   const vars = [
     ...flattenObject(colors, '--slide-color'),
     ...flattenObject(radius, '--slide-radius'),
     ...flattenObject(spacing, '--slide-spacing'),
-    // badge/narration 파생값도 CSS 변수로 선언
-    ['--slide-badge-font-size', `${typography.caption.fontSize * 0.78}px`],
-    ['--slide-badge-padding-y', `${spacing.stackSm * 0.5}px`],
-    ['--slide-badge-padding-x', `${spacing.stackMd * 0.67}px`],
-    ['--slide-narration-padding-y', `${spacing.stackSm}px`],
-    ['--slide-narration-padding-x', `${spacing.stackMd}px`],
+    ['--slide-badge-font-size', `${badge.fontSize}px`],
+    ['--slide-badge-padding-y', `${badge.paddingY}px`],
+    ['--slide-badge-padding-x', `${badge.paddingX}px`],
+    ['--slide-narration-padding-y', `${narration.paddingY}px`],
+    ['--slide-narration-padding-x', `${narration.paddingX}px`],
   ]
 
   for (const [role, token] of Object.entries(typography)) {
@@ -86,7 +88,7 @@ const buildFontCss = (tokens: SlideTokens): string => {
 
 const v = (name: string) => `var(${name})`
 
-const buildLayoutCss = (frame?: FrameConfig): string => {
+const buildCoreCss = (frame?: FrameConfig): string => {
   const headerBorder =
     frame?.header?.borderBottom === false
       ? 'none'
@@ -156,7 +158,7 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
 
 .slide-narration-wrap {
   position: absolute;
-  top: 85%;
+  top: ${FRAME_METRICS.previewNarrationTop};
   left: ${v('--slide-spacing-page-x')};
   right: ${v('--slide-spacing-page-x')};
   display: flex;
@@ -169,7 +171,7 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
   border-radius: ${v('--slide-radius-md')};
   font-family: ${v('--slide-font-body-family')};
   font-size: ${v('--slide-font-caption-size')};
-  font-weight: calc(${v('--slide-font-body-weight')} + 100);
+  font-weight: calc(${v('--slide-font-body-weight')} + ${FRAME_METRICS.narrationWeightDelta});
   padding: ${v('--slide-narration-padding-y')} ${v('--slide-narration-padding-x')};
   text-align: center;
 }
@@ -192,6 +194,13 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
   background: ${v('--slide-color-secondary')};
 }
 
+.slide *, .slide *::before, .slide *::after {
+  box-sizing: border-box;
+}`.trim()
+}
+
+const buildUtilityCss = (): string => {
+  return `
 .slide .card {
   background: ${v('--slide-color-surface')};
   border: 1px solid ${v('--slide-color-border')};
@@ -226,10 +235,6 @@ const buildLayoutCss = (frame?: FrameConfig): string => {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: ${v('--slide-spacing-item-gap')};
-}
-
-.slide *, .slide *::before, .slide *::after {
-  box-sizing: border-box;
 }
 
 .slide .text-lg { font-size: calc(${v('--slide-font-body-size')} * 1.15); }
@@ -315,15 +320,17 @@ const buildOverrideVariables = (
 
 const buildCssVariablesFlat = (tokens: SlideTokens): Array<[string, string]> => {
   const { colors, radius, spacing, typography } = tokens
+  const badge = getBadgeMetrics(tokens)
+  const narration = getNarrationMetrics(tokens)
   const vars: Array<[string, string]> = [
     ...flattenObject(colors, '--slide-color'),
     ...flattenObject(radius, '--slide-radius'),
     ...flattenObject(spacing, '--slide-spacing'),
-    ['--slide-badge-font-size', `${typography.caption.fontSize * 0.78}px`],
-    ['--slide-badge-padding-y', `${spacing.stackSm * 0.5}px`],
-    ['--slide-badge-padding-x', `${spacing.stackMd * 0.67}px`],
-    ['--slide-narration-padding-y', `${spacing.stackSm}px`],
-    ['--slide-narration-padding-x', `${spacing.stackMd}px`],
+    ['--slide-badge-font-size', `${badge.fontSize}px`],
+    ['--slide-badge-padding-y', `${badge.paddingY}px`],
+    ['--slide-badge-padding-x', `${badge.paddingX}px`],
+    ['--slide-narration-padding-y', `${narration.paddingY}px`],
+    ['--slide-narration-padding-x', `${narration.paddingX}px`],
   ]
 
   for (const [role, token] of Object.entries(typography)) {
@@ -366,7 +373,10 @@ export const exportSlideStylesheet = (
     buildCssVariables(tokens),
     '',
     '/* === Layout Structure === */',
-    buildLayoutCss(options.frame),
+    buildCoreCss(options.frame),
+    '',
+    '/* === Content Utilities === */',
+    buildUtilityCss(),
     '',
     '/* === Typography Rules === */',
     buildTypographyCss(),
@@ -383,7 +393,10 @@ export const exportMasterStylesheet = (config: MasterConfig): string => {
     buildCssVariables(tokens),
     '',
     '/* === Layout Structure === */',
-    buildLayoutCss(frame),
+    buildCoreCss(frame),
+    '',
+    '/* === Content Utilities === */',
+    buildUtilityCss(),
     '',
     '/* === Typography Rules === */',
     buildTypographyCss(),

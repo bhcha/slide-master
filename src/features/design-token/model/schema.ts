@@ -52,7 +52,7 @@ export const slideTokensSchema = z.object({
 
 export const frameItemSchema = z.object({
   color: colorValue.optional(),
-  text: z.string().min(1),
+  text: z.string().optional(),
   variant: z.enum(['badge', 'text']).optional(),
 })
 
@@ -74,7 +74,7 @@ export const footerFrameSchema = z.object({
 export const frameConfigSchema = z.object({
   footer: footerFrameSchema.optional(),
   header: headerFrameSchema.optional(),
-  narrationBar: z.object({ text: z.string() }).optional(),
+  narrationBar: z.object({ text: z.string().optional() }).optional(),
 })
 
 export const layoutConfigSchema = z.object({
@@ -88,7 +88,7 @@ export const layoutConfigSchema = z.object({
       tag: frameItemSchema.nullable().optional(),
       title: frameItemSchema.nullable().optional(),
     }).nullable().optional(),
-    narrationBar: z.object({ text: z.string() }).nullable().optional(),
+    narrationBar: z.object({ text: z.string().optional() }).nullable().optional(),
   }).optional(),
   tokenOverrides: z.object({
     colors: slideTokensSchema.shape.colors.partial().optional(),
@@ -119,6 +119,13 @@ export const slideEntrySchema = z.object({
 
 export const deckConfigSchema = z.object({
   slides: z.array(slideEntrySchema),
+})
+
+export const projectFileSchema = z.object({
+  css: z.string().optional(),
+  deck: deckConfigSchema,
+  master: masterConfigSchema,
+  version: z.number().int().optional(),
 })
 
 export const baseSlideDefinitionSchema = z.object({

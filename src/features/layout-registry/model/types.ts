@@ -14,15 +14,23 @@ export type LayoutRenderProps<TSlots> = {
 export type LayoutFeatures = {
   footer?: boolean
   header?: boolean
+  headerBorder?: boolean
   narrationBar?: boolean
 }
 
 export type SlotType = 'content' | 'prompt'
 
+export type SlotFrameBinding =
+  | 'header.tag' | 'header.title' | 'header.subtitle'
+  | 'footer.left' | 'footer.right'
+  | 'narrationBar'
+
 export type SlotFieldDef = {
+  frameBinding?: SlotFrameBinding
   key: string
   label: string
   multiline?: boolean
+  placeholder?: string
   type: SlotType
 }
 
@@ -60,7 +68,8 @@ export type LayoutDefinition<TSlots> = {
   features: LayoutFeatures
   id: string
   label: string
-  previewSlide: Record<string, string>
+  previewSlots: Record<string, string>
+  shortLabel: string
   slotSchema: SlotFieldDef[]
 }
 
@@ -80,10 +89,11 @@ export type HeaderBodyFooterSlots = {
 }
 
 export type TitleOnlySlots = {
+  align?: 'center' | 'left'
   narrationBar?: ReactNode
   subtitle?: ReactNode
   tag?: ReactNode
-  title: ReactNode
+  title?: ReactNode
 }
 
 export type TwoColumnSlots = {
