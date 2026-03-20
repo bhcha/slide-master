@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 
 import type { SlideTokens, TextStyleToken } from '@/features/design-token/model'
+import { getBadgeMetrics } from '@/features/slide-master/model/frame-metrics'
 
 const toStyle = (token: TextStyleToken, color: string): CSSProperties => ({
   color,
@@ -18,16 +19,17 @@ type ShowcaseSlideBodyProps = {
 
 export function ShowcaseSlideBody({ tokens }: ShowcaseSlideBodyProps) {
   const { colors, radius, spacing, typography } = tokens
+  const badge = getBadgeMetrics(tokens)
 
   const badgeBase: CSSProperties = {
     borderRadius: radius.xl,
     color: colors.onPrimary,
     display: 'inline-block',
     fontFamily: typography.caption.fontFamily,
-    fontSize: typography.caption.fontSize * 0.78,
+    fontSize: badge.fontSize,
     fontWeight: 700,
     letterSpacing: typography.caption.letterSpacing,
-    padding: `${spacing.stackSm * 0.5}px ${spacing.stackMd * 0.67}px`,
+    padding: `${badge.paddingY}px ${badge.paddingX}px`,
     textTransform: 'uppercase',
   }
 

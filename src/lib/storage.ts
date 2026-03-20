@@ -13,7 +13,7 @@ export type ProjectFile = {
   css?: string
   deck: DeckConfig
   master: MasterConfig
-  version?: number
+  version: 2
 }
 
 const FILE_OPTS = {
@@ -75,6 +75,7 @@ export function newProject(): ProjectFile {
   return {
     deck: createDefaultDeckConfig(),
     master: createDefaultMasterConfig(),
+    version: 2,
   }
 }
 
@@ -83,14 +84,68 @@ function parseProjectJson(json: string): ProjectFile {
   return migrateProjectFile(raw)
 }
 
-function migrateProjectFile(raw: unknown): ProjectFile {
-  // v2 (current format)
+function parseLegacyDeck(rawDeck: unknown): DeckConfig {
+  if (
+    typeof rawDeck !== 'object' ||
+    rawDeck === null ||
+    !('slides' in rawDeck) ||
+    !Array.isArray(rawDeck.slides)
+  ) {
+    return createDefaultDeckConfig()
+  }
+
+  return deckConfigSchema.parse({
+    slides: rawDeck.slides.map((s) => {
+      const slide = s as {
+        content?: Record<string, string>
+        id: string
+        layoutId: string
+        narration?: string
+        prompts?: Record<string, string>
+      }
+
+      return {
+        id: slide.id,
+        layoutId: slide.layoutId,
+        slots: {
+          ...slide.content,
+          ...slide.prompts,
+          ...(slide.narration ? { narration: slide.narration } : {}),
+        },
+      }
+    }),
+  })
+}
+
+function migrateV1ProjectFile(raw: {
+  deck?: { slides?: unknown[] }
+  master: { masterConfig: unknown }
+}): ProjectFile {
+  return {
+    deck: parseLegacyDeck(raw.deck),
+    master: masterConfigSchema.parse(raw.master.masterConfig) as MasterConfig,
+    version: 2,
+  }
+}
+
+function migrateLegacyMasterFile(raw: MasterConfig): ProjectFile {
+  return {
+    deck: createDefaultDeckConfig(),
+    master: masterConfigSchema.parse({
+      frame: raw.frame,
+      layouts: raw.layouts ?? {},
+      tokens: raw.tokens,
+    }) as MasterConfig,
+    version: 2,
+  }
+}
+
+export function migrateProjectFile(raw: unknown): ProjectFile {
   const projectResult = projectFileSchema.safeParse(raw)
   if (projectResult.success) {
     return projectResult.data as ProjectFile
   }
 
-  // v1 (master.masterConfig pattern)
   if (
     typeof raw === 'object' &&
     raw !== null &&
@@ -99,49 +154,19 @@ function migrateProjectFile(raw: unknown): ProjectFile {
     raw.master !== null &&
     'masterConfig' in raw.master
   ) {
-    const root = raw as {
+    return migrateV1ProjectFile(raw as {
       deck?: { slides?: unknown[] }
       master: { masterConfig: unknown }
-    }
-    const legacyMaster = masterConfigSchema.parse(root.master.masterConfig) as MasterConfig
-    const legacyDeck = (
-      typeof root.deck === 'object' &&
-      root.deck !== null &&
-      Array.isArray(root.deck.slides)
-    )
-      ? {
-        slides: root.deck.slides.map((s) => {
-          const slide = s as { content?: Record<string, string>; id: string; layoutId: string; narration?: string; prompts?: Record<string, string> }
-          return {
-            id: slide.id,
-            layoutId: slide.layoutId,
-            slots: { ...slide.content, ...slide.prompts, ...(slide.narration ? { narration: slide.narration } : {}) },
-          }
-        }),
-      }
-      : createDefaultDeckConfig()
-
-    return {
-      deck: deckConfigSchema.parse(legacyDeck),
-      master: legacyMaster,
-    }
+    })
   }
 
-  // legacy (tokens + frame only)
   if (
     typeof raw === 'object' &&
     raw !== null &&
     'tokens' in raw &&
     'frame' in raw
   ) {
-    return {
-      deck: createDefaultDeckConfig(),
-      master: masterConfigSchema.parse({
-        frame: (raw as MasterConfig).frame,
-        layouts: (raw as Partial<MasterConfig>).layouts ?? {},
-        tokens: (raw as MasterConfig).tokens,
-      }) as MasterConfig,
-    }
+    return migrateLegacyMasterFile(raw as MasterConfig)
   }
 
   throw new Error('Unrecognized file format')

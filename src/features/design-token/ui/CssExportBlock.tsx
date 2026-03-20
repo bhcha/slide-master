@@ -10,6 +10,7 @@ import type { FrameConfig, MasterConfig } from '@/features/slide-master/model/ty
 import { editorTheme } from './editor-theme'
 import { ExportActionBar } from './ExportActionBar'
 import { ExportModeTabs } from './ExportModeTabs'
+import { UI_TIMING } from './ui-constants'
 
 type ExportMode = 'full' | 'master' | 'variables'
 
@@ -26,12 +27,12 @@ export function CssExportBlock({ compact = false, frame, masterConfig, tokens }:
 
   const getContent = () => {
     if (mode === 'master' && masterConfig) {
-      return exportMasterStylesheet(masterConfig)
+      return exportMasterStylesheet(masterConfig, { includeUtilities: true })
     }
     if (mode === 'variables') {
       return exportTokensAsCssVariables(tokens)
     }
-    return exportSlideStylesheet({ frame, tokens })
+    return exportSlideStylesheet({ frame, includeUtilities: true, tokens })
   }
 
   const content = getContent()
@@ -61,7 +62,7 @@ export function CssExportBlock({ compact = false, frame, masterConfig, tokens }:
   const handleCopy = async () => {
     await navigator.clipboard.writeText(content)
     setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    setTimeout(() => setCopied(false), UI_TIMING.COPY_FEEDBACK_MS)
   }
 
   const modes: Array<[ExportMode, string]> = masterConfig

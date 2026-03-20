@@ -1,3 +1,5 @@
+import { editorTheme } from './editor-theme'
+
 type SaveStatusBadgeProps = {
   error?: string | null
   savedLabel?: string
@@ -11,7 +13,7 @@ export function SaveStatusBadge({
 }: SaveStatusBadgeProps) {
   if (error) {
     return (
-      <span style={{ color: '#d26a6a', fontSize: 10 }}>
+      <span style={{ color: editorTheme.error, fontSize: 10 }}>
         Save failed
       </span>
     )
@@ -20,7 +22,7 @@ export function SaveStatusBadge({
   if (!showSaved) return null
 
   return (
-    <span style={{ color: '#2d8a4e', fontSize: 10 }}>
+    <span style={{ color: editorTheme.success, fontSize: 10 }}>
       {savedLabel}
     </span>
   )

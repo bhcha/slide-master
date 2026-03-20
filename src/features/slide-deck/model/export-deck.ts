@@ -1,5 +1,6 @@
 import { exportMasterStylesheet } from '@/features/design-token/model/export-tokens'
 import { getAllLayouts, getLayout } from '@/features/layout-registry/model/registry'
+import { getSlotFieldGroup } from '@/features/layout-registry/model/slot-fields'
 import type { SlotFieldDef } from '@/features/layout-registry/model/types'
 import type { MasterConfig } from '@/features/slide-master/model/types'
 import { getDeckIssues, sanitizeDeckConfig } from './deck-validation'
@@ -46,9 +47,9 @@ function splitSlots(layoutId: string, slots: Record<string, string>): { content:
   for (const field of schema) {
     const value = slots[field.key]
     if (!value) continue
-    if (field.key === 'narration') {
+    if (getSlotFieldGroup(field) === 'narration') {
       narration = value
-    } else if (field.type === 'prompt') {
+    } else if (getSlotFieldGroup(field) === 'prompt') {
       prompts[field.key] = value
     } else {
       content[field.key] = value
@@ -63,7 +64,7 @@ export function exportDeckAsJson(
 ): DeckExportData {
   const sanitizedDeck = sanitizeDeckConfig(deck)
   return {
-    css: exportMasterStylesheet(masterConfig),
+    css: exportMasterStylesheet(masterConfig, { includeUtilities: true }),
     issues: getDeckIssues(deck).map((issue) => issue.message),
     masterConfig,
     slides: sanitizedDeck.slides.map((s) => {
@@ -81,12 +82,12 @@ export function exportDeckAsJson(
 }
 
 export function exportDeckAsCss(masterConfig: MasterConfig): string {
-  return exportMasterStylesheet(masterConfig)
+  return exportMasterStylesheet(masterConfig, { includeUtilities: true })
 }
 
 export function exportMasterBundle(masterConfig: MasterConfig): MasterExportBundle {
   return {
-    css: exportMasterStylesheet(masterConfig),
+    css: exportMasterStylesheet(masterConfig, { includeUtilities: true }),
     masterConfig,
   }
 }
@@ -120,7 +121,7 @@ export function exportDeckAsMarkdown(
   const sanitizedDeck = sanitizeDeckConfig(deck)
   const issues = getDeckIssues(deck)
   const layouts = getAllLayouts()
-  const css = exportMasterStylesheet(masterConfig)
+  const css = exportMasterStylesheet(masterConfig, { includeUtilities: true })
   const lines: string[] = []
 
   lines.push('# Slide Deck Export Guide')

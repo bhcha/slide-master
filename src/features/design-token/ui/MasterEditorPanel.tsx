@@ -1,17 +1,22 @@
 import { useState } from 'react'
 
-import type { SlideTokens } from '@/features/design-token/model'
+import { TYPOGRAPHY_ROLE_DEFINITIONS, type SlideTokens } from '@/features/design-token/model'
 import { deepMerge, type DeepPartial } from '@/features/design-token/model/deep-merge'
 import { INPUT_CONSTRAINTS } from '@/features/design-token/model/input-constraints'
 import type { LayoutDefinition } from '@/features/layout-registry/model/types'
 import type { DeepNullablePartial, FrameConfig, LayoutConfig } from '@/features/slide-master/model/types'
+import {
+  getFrameEditorSegmentValue,
+  getFrameEditorToggleChecked,
+  getFrameEditorToggleValue,
+  getVisibleFrameEditorSections,
+} from './frame-editor-schema'
 import { UI_TIMING } from './ui-constants'
 import { AccordionSection } from './AccordionSection'
 import { editorTheme } from './editor-theme'
 import { ColorInput } from './editors/ColorInput'
 import { NumberInput } from './editors/NumberInput'
 import { SegmentButton } from './editors/SegmentButton'
-import { TextInput } from './editors/TextInput'
 import { ToggleRow } from './editors/ToggleRow'
 import { SaveStatusBadge } from './SaveStatusBadge'
 
@@ -291,38 +296,51 @@ export function MasterEditorPanel({
 
   const renderFrameEditor = () => {
     const frame = resolvedFrame
+    const sections = getVisibleFrameEditorSections(features, frame)
+
     return (
       <>
-        {features.header && (
-          <AccordionSection title="Header">
-            <SegmentButton label="Align" onChange={(v) => editFrame(['header', 'align'], v as 'center' | 'left')} options={[{ label: 'Center', value: 'center' }, { label: 'Left', value: 'left' }]} value={frame.header?.align ?? 'center'} />
-            {sectionLabel('Visibility')}
-            {features.headerBorder !== false && vRow('Border', frame.header?.borderBottom !== false, (on) => editFrame(['header', 'borderBottom'], on))}
-            {vRow('Tag', !!frame.header?.tag, (on) => editFrame(['header', 'tag'], on ? { text: '', variant: frame.header?.tag?.variant ?? 'badge' } : undefined))}
-            {frame.header?.tag && (
-              <div style={{ paddingLeft: 16 }}>
-                <SegmentButton label="Style" onChange={(v) => editFrame(['header', 'tag', 'variant'], v as 'badge' | 'text')} options={[{ label: 'Badge', value: 'badge' }, { label: 'Text', value: 'text' }]} value={frame.header?.tag?.variant ?? 'badge'} />
-              </div>
-            )}
-            {vRow('Title', !!frame.header?.title, (on) => editFrame(['header', 'title'], on ? { text: '' } : undefined))}
-            {vRow('Subtitle', !!frame.header?.subtitle, (on) => editFrame(['header', 'subtitle'], on ? { text: '' } : undefined))}
+        {sections.map((section) => (
+          <AccordionSection key={section.title} title={section.title}>
+            {section.fields.map((field) => {
+              if (field.kind === 'subsection') {
+                if (section.title === 'Header' && field.label === 'Visibility' && features.headerBorder === false) {
+                  return sectionLabel(field.label)
+                }
+
+                return <div key={`${section.title}-${field.label}`}>{sectionLabel(field.label)}</div>
+              }
+
+              if (field.kind === 'segment') {
+                return (
+                  <div key={field.path.join('.')} style={{ paddingLeft: field.indent ?? 0 }}>
+                    <SegmentButton
+                      label={field.label}
+                      onChange={(value) => editFrame(field.path, value)}
+                      options={field.options}
+                      value={getFrameEditorSegmentValue(frame, field.path)}
+                    />
+                  </div>
+                )
+              }
+
+              if (section.title === 'Header' && field.label === 'Border' && features.headerBorder === false) {
+                return null
+              }
+
+              return (
+                <div key={field.path.join('.')}>
+                  {vRow(
+                    field.label,
+                    getFrameEditorToggleChecked(frame, field.path),
+                    (on) => editFrame(field.path, getFrameEditorToggleValue(frame, field.path, on)),
+                    field.indent ?? 0
+                  )}
+                </div>
+              )
+            })}
           </AccordionSection>
-        )}
-        {features.footer && (
-          <AccordionSection title="Footer">
-            <SegmentButton label="Align" onChange={(v) => editFrame(['footer', 'align'], v as 'center' | 'left')} options={[{ label: 'Between', value: 'left' }, { label: 'Center', value: 'center' }]} value={frame.footer?.align ?? 'left'} />
-            {sectionLabel('Visibility')}
-            {vRow('Border', frame.footer?.borderTop !== false, (on) => editFrame(['footer', 'borderTop'], on))}
-            {vRow('Left', !!frame.footer?.left, (on) => editFrame(['footer', 'left'], on ? { text: '' } : undefined))}
-            {vRow('Right', !!frame.footer?.right, (on) => editFrame(['footer', 'right'], on ? { text: '' } : undefined))}
-          </AccordionSection>
-        )}
-        {features.narrationBar && (
-          <AccordionSection title="Narration Bar">
-            {sectionLabel('Visibility')}
-            {vRow('Narration Bar', !!frame.narrationBar, (on) => editFrame(['narrationBar'], on ? { text: '' } : undefined))}
-          </AccordionSection>
-        )}
+        ))}
       </>
     )
   }
@@ -345,15 +363,14 @@ export function MasterEditorPanel({
       </AccordionSection>
 
       <AccordionSection defaultOpen={false} title="Typography">
-        {(Object.keys(resolvedTokens.typography) as Array<keyof SlideTokens['typography']>).map((role) => {
+        {TYPOGRAPHY_ROLE_DEFINITIONS.map(({ label, role }) => {
           const t = resolvedTokens.typography[role]
           const hasAny = hasTokenOverride(['typography', role, 'fontSize']) || hasTokenOverride(['typography', role, 'fontWeight']) || hasTokenOverride(['typography', role, 'lineHeight'])
-          const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
           return (
             <div key={role} style={{ display: 'grid', gap: 3 }}>
               <div style={{ alignItems: 'center', display: 'flex', gap: 4 }}>
                 {hasAny && <OverrideDot />}
-                <span style={{ color: hasAny ? editorTheme.primary : editorTheme.textSecondary, fontSize: 10, fontWeight: 600 }}>{capitalize(role)}</span>
+                <span style={{ color: hasAny ? editorTheme.primary : editorTheme.textSecondary, fontSize: 10, fontWeight: 600 }}>{label}</span>
                 {hasAny && (
                   <button onClick={() => { clearOverrideToken(['typography', role, 'fontSize']); clearOverrideToken(['typography', role, 'fontWeight']); clearOverrideToken(['typography', role, 'lineHeight']) }} style={{ background: 'none', border: 'none', color: editorTheme.textSecondary, cursor: 'pointer', fontSize: 9, marginLeft: 'auto' }} type="button">Reset</button>
                 )}

@@ -7,13 +7,13 @@ export const defaultFrameConfig: FrameConfig = {
   footer: {
     align: 'left',
     borderTop: true,
-    left: { text: 'Slide Master' },
-    right: { text: 'Token Showcase' },
+    left: { text: '' },
+    right: { text: '' },
   },
   header: {
     align: 'center',
     borderBottom: true,
-    tag: { text: 'PREVIEW', variant: 'badge' },
-    title: { text: '슬라이드 마스터 프리뷰' },
+    tag: { text: '', variant: 'badge' },
+    title: { text: '' },
   },
 }

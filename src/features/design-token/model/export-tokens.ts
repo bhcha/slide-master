@@ -1,4 +1,4 @@
-import { type SlideTokens, type TextStyleToken, baseSlideTokens } from '@/features/design-token/model'
+import { TYPOGRAPHY_ROLE_DEFINITIONS, type SlideTokens, type TextStyleToken, baseSlideTokens } from '@/features/design-token/model'
 import { deepMerge } from '@/features/design-token/model/deep-merge'
 import { getAllLayouts } from '@/features/layout-registry/model/registry'
 import { FRAME_METRICS, getBadgeMetrics, getNarrationMetrics } from '@/features/slide-master/model/frame-metrics'
@@ -278,12 +278,9 @@ ${selector} {
 
 const buildTypographyCss = (): string => {
   const rules = [
-    buildTypographyRule('.slide h1, .slide .heading', 'heading', '--slide-color-text'),
-    buildTypographyRule('.slide h2, .slide .subheading', 'subheading', '--slide-color-text'),
-    buildTypographyRule('.slide p, .slide .body', 'body', '--slide-color-text'),
-    buildTypographyRule('.slide small, .slide .small', 'small', '--slide-color-text-secondary'),
-    buildTypographyRule('.slide .caption, .slide-header p, .slide-footer p', 'caption', '--slide-color-text-muted'),
-    buildTypographyRule('.slide code, .slide pre, .slide .code', 'code', '--slide-color-on-overlay'),
+    ...TYPOGRAPHY_ROLE_DEFINITIONS.map(({ colorVar, role, selector }) =>
+      buildTypographyRule(selector, role, colorVar)
+    ),
     `
 .slide code, .slide pre {
   background: ${v('--slide-color-overlay')};
@@ -352,7 +349,12 @@ const buildCssVariablesFlat = (tokens: SlideTokens): Array<[string, string]> => 
 
 export type ExportOptions = {
   frame?: FrameConfig
+  includeUtilities?: boolean
   tokens?: SlideTokens
+}
+
+export type ExportMasterStylesheetOptions = {
+  includeUtilities?: boolean
 }
 
 export const exportTokensAsCssVariables = (
@@ -365,6 +367,7 @@ export const exportSlideStylesheet = (
   options: ExportOptions = {}
 ): string => {
   const tokens = options.tokens ?? baseSlideTokens
+  const includeUtilities = options.includeUtilities ?? false
   return [
     '/* === Font Import === */',
     buildFontCss(tokens),
@@ -374,17 +377,21 @@ export const exportSlideStylesheet = (
     '',
     '/* === Layout Structure === */',
     buildCoreCss(options.frame),
-    '',
-    '/* === Content Utilities === */',
-    buildUtilityCss(),
+    ...(includeUtilities
+      ? ['', '/* === Content Utilities === */', buildUtilityCss()]
+      : []),
     '',
     '/* === Typography Rules === */',
     buildTypographyCss(),
   ].join('\n\n')
 }
 
-export const exportMasterStylesheet = (config: MasterConfig): string => {
+export const exportMasterStylesheet = (
+  config: MasterConfig,
+  options: ExportMasterStylesheetOptions = {}
+): string => {
   const { tokens, frame, layouts } = config
+  const includeUtilities = options.includeUtilities ?? true
   const sections: string[] = [
     '/* === Font Import === */',
     buildFontCss(tokens),
@@ -395,12 +402,13 @@ export const exportMasterStylesheet = (config: MasterConfig): string => {
     '/* === Layout Structure === */',
     buildCoreCss(frame),
     '',
-    '/* === Content Utilities === */',
-    buildUtilityCss(),
-    '',
     '/* === Typography Rules === */',
     buildTypographyCss(),
   ]
+
+  if (includeUtilities) {
+    sections.splice(8, 0, '', '/* === Content Utilities === */', buildUtilityCss())
+  }
 
   // Layout-specific structure CSS (driven by registry)
   const allLayouts = getAllLayouts()

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import type { SlideTokens } from '@/features/design-token/model'
+import { FRAME_METRICS } from '@/features/slide-master/model/frame-metrics'
 
 type SlideShellProps = {
   children: ReactNode
@@ -31,7 +32,7 @@ export function SlideShell({ children, narrationBar, tokens }: SlideShellProps) 
             left: tokens.spacing.pageX,
             position: 'absolute',
             right: tokens.spacing.pageX,
-            top: '85%',
+            top: FRAME_METRICS.previewNarrationTop,
           }}
         >
           {narrationBar}

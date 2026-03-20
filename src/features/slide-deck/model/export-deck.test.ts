@@ -54,6 +54,29 @@ describe('exportDeckAsJson', () => {
     expect(exported.slides[0].content).toEqual({})
     expect(exported.issues).toContain('Layout "missing-layout" is not registered.')
   })
+
+  it('uses slot grouping metadata for narration instead of hardcoded keys', () => {
+    const masterConfig = createDefaultMasterConfig()
+    const deck: DeckConfig = {
+      slides: [
+        {
+          id: 'slide-1',
+          layoutId: 'title-only',
+          slots: {
+            narration: 'Speaker note',
+            title: 'Hello',
+          },
+        },
+      ],
+    }
+
+    const exported = exportDeckAsJson(deck, masterConfig)
+
+    expect(exported.slides[0].content).toEqual({
+      title: 'Hello',
+    })
+    expect(exported.slides[0].narration).toBe('Speaker note')
+  })
 })
 
 describe('exportDeckAsMarkdown', () => {

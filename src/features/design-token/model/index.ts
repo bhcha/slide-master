@@ -1,6 +1,7 @@
 import { colors } from './colors'
 import { radius } from './radius'
 import { spacing } from './spacing'
+import type { TypographyRole } from './typography-definitions'
 import { typography } from './typography'
 
 export type SlideTokens = {
@@ -34,12 +35,7 @@ export type SlideTokens = {
     stackSm: number
   }
   typography: {
-    body: TextStyleToken
-    caption: TextStyleToken
-    code: TextStyleToken
-    heading: TextStyleToken
-    small: TextStyleToken
-    subheading: TextStyleToken
+    [role in TypographyRole]: TextStyleToken
   }
 }
 
@@ -59,3 +55,5 @@ export const baseSlideTokens: SlideTokens = {
 }
 
 export { colors, radius, spacing, typography }
+export { TYPOGRAPHY_ROLE_DEFINITIONS, TYPOGRAPHY_ROLE_ORDER } from './typography-definitions'
+export type { TypographyRole, TypographyRoleDefinition } from './typography-definitions'

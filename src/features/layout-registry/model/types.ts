@@ -19,6 +19,7 @@ export type LayoutFeatures = {
 }
 
 export type SlotType = 'content' | 'prompt'
+export type SlotFieldGroup = 'content' | 'narration' | 'prompt'
 
 export type SlotFrameBinding =
   | 'header.tag' | 'header.title' | 'header.subtitle'
@@ -27,10 +28,12 @@ export type SlotFrameBinding =
 
 export type SlotFieldDef = {
   frameBinding?: SlotFrameBinding
+  group?: SlotFieldGroup
   key: string
   label: string
   multiline?: boolean
   placeholder?: string
+  placeholderSlots?: string[]
   type: SlotType
 }
 
@@ -45,6 +48,7 @@ export type SlideSlotBuildContext = {
   footer: ReactNode
   frame: FrameConfig
   header: ReactNode
+  placeholderFor: (slotKey: string, fallback: string) => string
   narrationBar: ReactNode
   placeholderColor: string
   slots: Record<string, string>

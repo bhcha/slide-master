@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 
+import { editorTheme } from '@/features/design-token/ui/editor-theme'
 import { getLayout } from '@/features/layout-registry/model/registry'
 import { SLIDE_HEIGHT, SLIDE_WIDTH } from '@/features/slide-master/model/constants'
 import { resolveFrame, resolveTokens } from '@/features/slide-master/model/resolve-config'
@@ -45,12 +46,15 @@ export function ResolvedSlidePreview({
       ref={containerRef}
       style={{
         alignItems: 'center',
-        background: '#e8e4de',
+        background: editorTheme.previewBackground,
         display: 'flex',
+        flex: 1,
         height: '100%',
         justifyContent: 'center',
         minHeight: 0,
+        minWidth: 0,
         overflow: 'hidden',
+        width: '100%',
       }}
     >
       {slide && layout && slotNodes ? (
@@ -60,7 +64,7 @@ export function ResolvedSlidePreview({
           </div>
         </div>
       ) : (
-        <p style={{ color: '#999', fontSize: 14 }}>{emptyLabel}</p>
+        <p style={{ color: editorTheme.textSecondary, fontSize: 14 }}>{emptyLabel}</p>
       )}
     </div>
   )

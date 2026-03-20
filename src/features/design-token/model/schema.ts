@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { TYPOGRAPHY_ROLE_ORDER } from './typography-definitions'
+
 const colorValue = z.string().min(1)
 
 export const textStyleTokenSchema = z.object({
@@ -9,6 +11,14 @@ export const textStyleTokenSchema = z.object({
   letterSpacing: z.string(),
   lineHeight: z.number().positive(),
 })
+
+const typographySchemaShape = Object.fromEntries(
+  TYPOGRAPHY_ROLE_ORDER.map((role) => [role, textStyleTokenSchema])
+) as Record<string, typeof textStyleTokenSchema>
+
+const typographyOverrideSchemaShape = Object.fromEntries(
+  TYPOGRAPHY_ROLE_ORDER.map((role) => [role, textStyleTokenSchema.partial().optional()])
+) as Record<string, z.ZodTypeAny>
 
 export const slideTokensSchema = z.object({
   colors: z.object({
@@ -40,14 +50,7 @@ export const slideTokensSchema = z.object({
     stackMd: z.number().nonnegative(),
     stackSm: z.number().nonnegative(),
   }),
-  typography: z.object({
-    body: textStyleTokenSchema,
-    caption: textStyleTokenSchema,
-    code: textStyleTokenSchema,
-    heading: textStyleTokenSchema,
-    small: textStyleTokenSchema,
-    subheading: textStyleTokenSchema,
-  }),
+  typography: z.object(typographySchemaShape),
 })
 
 export const frameItemSchema = z.object({
@@ -94,14 +97,7 @@ export const layoutConfigSchema = z.object({
     colors: slideTokensSchema.shape.colors.partial().optional(),
     radius: slideTokensSchema.shape.radius.partial().optional(),
     spacing: slideTokensSchema.shape.spacing.partial().optional(),
-    typography: z.object({
-      body: textStyleTokenSchema.partial().optional(),
-      caption: textStyleTokenSchema.partial().optional(),
-      code: textStyleTokenSchema.partial().optional(),
-      heading: textStyleTokenSchema.partial().optional(),
-      small: textStyleTokenSchema.partial().optional(),
-      subheading: textStyleTokenSchema.partial().optional(),
-    }).partial().optional(),
+    typography: z.object(typographyOverrideSchemaShape).partial().optional(),
   }).optional(),
 })
 
@@ -125,7 +121,7 @@ export const projectFileSchema = z.object({
   css: z.string().optional(),
   deck: deckConfigSchema,
   master: masterConfigSchema,
-  version: z.number().int().optional(),
+  version: z.literal(2),
 })
 
 export const baseSlideDefinitionSchema = z.object({

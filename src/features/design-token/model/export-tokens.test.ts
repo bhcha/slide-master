@@ -40,6 +40,13 @@ describe('exportSlideStylesheet', () => {
     expect(css).toContain('/* === Slide Master Tokens === */')
     expect(css).toContain('/* === Layout Structure === */')
     expect(css).toContain('/* === Typography Rules === */')
+    expect(css).not.toContain('/* === Content Utilities === */')
+  })
+
+  it('includes utilities only when requested', () => {
+    const css = exportSlideStylesheet({ includeUtilities: true })
+    expect(css).toContain('/* === Content Utilities === */')
+    expect(css).toContain('.slide .card')
   })
 
   it('reflects custom tokens', () => {
@@ -71,6 +78,16 @@ describe('exportSlideStylesheet', () => {
     expect(css).toContain('justify-content: center')
   })
 
+  it('uses selector mappings for every typography role', () => {
+    const css = exportSlideStylesheet()
+    expect(css).toContain('.slide h1, .slide .heading')
+    expect(css).toContain('.slide h2, .slide .subheading')
+    expect(css).toContain('.slide p, .slide .body')
+    expect(css).toContain('.slide small, .slide .small')
+    expect(css).toContain('.slide .caption, .slide-header p, .slide-footer p')
+    expect(css).toContain('.slide code, .slide pre, .slide .code')
+  })
+
   it('uses badge CSS variables not hardcoded values', () => {
     const css = exportSlideStylesheet()
     expect(css).toContain('var(--slide-badge-font-size)')
@@ -90,6 +107,19 @@ describe('exportSlideStylesheet', () => {
 })
 
 describe('exportMasterStylesheet', () => {
+  it('includes utilities by default for integrated exports', () => {
+    const css = exportMasterStylesheet(createDefaultMasterConfig())
+    expect(css).toContain('/* === Content Utilities === */')
+  })
+
+  it('omits utilities when explicitly disabled', () => {
+    const css = exportMasterStylesheet(createDefaultMasterConfig(), {
+      includeUtilities: false,
+    })
+    expect(css).not.toContain('/* === Content Utilities === */')
+    expect(css).not.toContain('.slide .card')
+  })
+
   it('includes registry-driven layout variants', () => {
     const css = exportMasterStylesheet(createDefaultMasterConfig())
     expect(css).toContain('.layout-title-only .slide')

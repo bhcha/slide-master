@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { ExportActionBar } from '@/features/design-token/ui/ExportActionBar'
 import { editorTheme } from '@/features/design-token/ui/editor-theme'
+import { UI_TIMING } from '@/features/design-token/ui/ui-constants'
 import { ExportModeTabs } from '@/features/design-token/ui/ExportModeTabs'
 import type { MasterConfig } from '@/features/slide-master/model/types'
 import { getDeckIssues } from '../model/deck-validation'
@@ -55,7 +56,7 @@ export function DeckExportPanel({ deck, masterConfig, onClose }: DeckExportPanel
   const handleCopy = async () => {
     await navigator.clipboard.writeText(content)
     setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    setTimeout(() => setCopied(false), UI_TIMING.COPY_FEEDBACK_MS)
   }
 
   const handleDownload = () => {
@@ -70,7 +71,7 @@ export function DeckExportPanel({ deck, masterConfig, onClose }: DeckExportPanel
   return (
     <div
       style={{
-        background: 'rgba(0,0,0,0.6)',
+        background: editorTheme.modalOverlay,
         display: 'grid',
         height: '100%',
         left: 0,
@@ -129,10 +130,10 @@ export function DeckExportPanel({ deck, masterConfig, onClose }: DeckExportPanel
         {issues.length > 0 && (
           <div
             style={{
-              background: 'rgba(217,144,54,0.12)',
-              border: '1px solid rgba(217,144,54,0.4)',
+              background: editorTheme.warningSurface,
+              border: `1px solid ${editorTheme.warning}66`,
               borderRadius: 6,
-              color: '#d99036',
+              color: editorTheme.warning,
               display: 'grid',
               fontSize: 10,
               gap: 4,

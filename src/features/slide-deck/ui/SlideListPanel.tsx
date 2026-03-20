@@ -106,7 +106,7 @@ export function SlideListPanel({
                 {index + 1}. {slide.layoutId ? (layouts.find((l) => l.id === slide.layoutId)?.label ?? slide.layoutId) : 'No layout'}
               </div>
               {validationIssues.some((issue) => issue.slideId === slide.id) && (
-                <div style={{ color: '#d99036', fontSize: 9, fontWeight: 600 }}>
+                <div style={{ color: editorTheme.warning, fontSize: 9, fontWeight: 600 }}>
                   Needs attention
                 </div>
               )}

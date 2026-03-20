@@ -25,6 +25,10 @@ export function sanitizeSlideEntry(slide: SlideEntry): SlideEntry {
   }
 }
 
+export function sanitizeSlotsForLayout(slots: Record<string, string>, layoutId: string): Record<string, string> {
+  return sanitizeSlots(layoutId, slots)
+}
+
 export function sanitizeDeckConfig(deck: DeckConfig): DeckConfig {
   return {
     slides: deck.slides.map(sanitizeSlideEntry),

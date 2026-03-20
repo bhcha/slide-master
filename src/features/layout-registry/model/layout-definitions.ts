@@ -13,11 +13,17 @@ import { TwoColumnLayout } from '../ui/TwoColumn/TwoColumnLayout'
 
 const v = (name: string) => `var(${name})`
 
+const placeholderFor = (
+  slots: Array<{ key: string; placeholder?: string }>,
+  slotKey: string,
+  fallback: string
+) => slots.find((slot) => slot.key === slotKey)?.placeholder ?? fallback
+
 export const builtInLayouts = [
   {
     Component: HeaderBodyFooterLayout,
-    buildSlideSlots: ({ footer, frame, header, narrationBar, slots, textNode, tokens, wrapPlaceholder }) => ({
-      body: textNode(slots.bodyPrompt, 'Body content', {
+    buildSlideSlots: ({ footer, frame, header, narrationBar, placeholderFor, slots, textNode, tokens, wrapPlaceholder }) => ({
+      body: textNode(slots.bodyPrompt, placeholderFor('bodyPrompt', 'Body content'), {
         color: tokens.colors.text,
         fontFamily: tokens.typography.body.fontFamily,
         fontSize: tokens.typography.body.fontSize,
@@ -64,19 +70,19 @@ export const builtInLayouts = [
       { frameBinding: 'header.tag', key: 'headerTag', label: 'Header Tag', placeholder: 'Tag', type: 'content' },
       { frameBinding: 'header.title', key: 'headerTitle', label: 'Header Title', placeholder: 'Title', type: 'content' },
       { frameBinding: 'header.subtitle', key: 'headerSubtitle', label: 'Header Subtitle', placeholder: 'Subtitle', type: 'content' },
-      { key: 'bodyPrompt', label: 'Body', multiline: true, type: 'prompt' },
+      { key: 'bodyPrompt', label: 'Body', multiline: true, placeholder: 'Body content', type: 'prompt' },
       { frameBinding: 'footer.left', key: 'footerLeft', label: 'Footer Left', placeholder: 'Footer Left', type: 'content' },
       { frameBinding: 'footer.right', key: 'footerRight', label: 'Footer Right', placeholder: 'Footer Right', type: 'content' },
-      { frameBinding: 'narrationBar', key: 'narration', label: 'Narration', multiline: true, placeholder: 'Narration', type: 'content' },
+      { frameBinding: 'narrationBar', group: 'narration', key: 'narration', label: 'Narration', multiline: true, placeholder: 'Narration', type: 'content' },
     ],
   } as LayoutDefinition<HeaderBodyFooterSlots>,
   {
     Component: TitleOnlyLayout,
-    buildSlideSlots: ({ frame, narrationBar, slots, tag, textNode, tokens, wrapPlaceholder }) => ({
+    buildSlideSlots: ({ frame, narrationBar, placeholderFor, slots, tag, textNode, tokens, wrapPlaceholder }) => ({
       align: frame.header?.align ?? 'center',
       narrationBar,
       subtitle: 'subtitle' in slots
-        ? textNode(slots.subtitle, 'Subtitle', {
+        ? textNode(slots.subtitle, placeholderFor('subtitle', 'Subtitle'), {
             color: tokens.colors.textSecondary,
             fontFamily: tokens.typography.subheading.fontFamily,
             fontSize: tokens.typography.subheading.fontSize,
@@ -85,7 +91,7 @@ export const builtInLayouts = [
         : null,
       tag: wrapPlaceholder(tag, ['headerTag']),
       title: 'title' in slots
-        ? textNode(slots.title, 'Title', {
+        ? textNode(slots.title, placeholderFor('title', 'Title'), {
             color: tokens.colors.text,
             fontFamily: tokens.typography.heading.fontFamily,
             fontSize: tokens.typography.heading.fontSize,
@@ -131,24 +137,24 @@ export const builtInLayouts = [
       { frameBinding: 'header.tag', key: 'headerTag', label: 'Tag', placeholder: 'Tag', type: 'content' },
       { frameBinding: 'header.title', key: 'title', label: 'Title', placeholder: 'Title', type: 'content' },
       { frameBinding: 'header.subtitle', key: 'subtitle', label: 'Subtitle', placeholder: 'Subtitle', type: 'content' },
-      { frameBinding: 'narrationBar', key: 'narration', label: 'Narration', multiline: true, placeholder: 'Narration', type: 'content' },
+      { frameBinding: 'narrationBar', group: 'narration', key: 'narration', label: 'Narration', multiline: true, placeholder: 'Narration', type: 'content' },
     ],
   } as LayoutDefinition<TitleOnlySlots>,
   {
     Component: TwoColumnLayout,
-    buildSlideSlots: ({ footer, frame, header, narrationBar, slots, textNode, tokens, wrapPlaceholder }) => ({
+    buildSlideSlots: ({ footer, frame, header, narrationBar, placeholderFor, slots, textNode, tokens, wrapPlaceholder }) => ({
       footer: wrapPlaceholder(footer, ['footerLeft', 'footerRight']),
       footerBorderTop: frame.footer?.borderTop,
       header: wrapPlaceholder(header, ['headerTag', 'headerTitle', 'headerSubtitle']),
       headerBorderBottom: frame.header?.borderBottom,
-      left: textNode(slots.leftPrompt, 'Left Column', {
+      left: textNode(slots.leftPrompt, placeholderFor('leftPrompt', 'Left Column'), {
         color: tokens.colors.text,
         fontFamily: tokens.typography.body.fontFamily,
         fontSize: tokens.typography.body.fontSize,
         fontWeight: tokens.typography.body.fontWeight,
       }),
       narrationBar,
-      right: textNode(slots.rightPrompt, 'Right Column', {
+      right: textNode(slots.rightPrompt, placeholderFor('rightPrompt', 'Right Column'), {
         color: tokens.colors.text,
         fontFamily: tokens.typography.body.fontFamily,
         fontSize: tokens.typography.body.fontSize,
@@ -191,17 +197,17 @@ export const builtInLayouts = [
       { frameBinding: 'header.tag', key: 'headerTag', label: 'Header Tag', placeholder: 'Tag', type: 'content' },
       { frameBinding: 'header.title', key: 'headerTitle', label: 'Header Title', placeholder: 'Title', type: 'content' },
       { frameBinding: 'header.subtitle', key: 'headerSubtitle', label: 'Header Subtitle', placeholder: 'Subtitle', type: 'content' },
-      { key: 'leftPrompt', label: 'Left Column', multiline: true, type: 'prompt' },
-      { key: 'rightPrompt', label: 'Right Column', multiline: true, type: 'prompt' },
+      { key: 'leftPrompt', label: 'Left Column', multiline: true, placeholder: 'Left Column', type: 'prompt' },
+      { key: 'rightPrompt', label: 'Right Column', multiline: true, placeholder: 'Right Column', type: 'prompt' },
       { frameBinding: 'footer.left', key: 'footerLeft', label: 'Footer Left', placeholder: 'Footer Left', type: 'content' },
       { frameBinding: 'footer.right', key: 'footerRight', label: 'Footer Right', placeholder: 'Footer Right', type: 'content' },
-      { frameBinding: 'narrationBar', key: 'narration', label: 'Narration', multiline: true, placeholder: 'Narration', type: 'content' },
+      { frameBinding: 'narrationBar', group: 'narration', key: 'narration', label: 'Narration', multiline: true, placeholder: 'Narration', type: 'content' },
     ],
   } as LayoutDefinition<TwoColumnSlots>,
   {
     Component: BlankCanvasLayout,
-    buildSlideSlots: ({ narrationBar, slots, textNode, tokens }) => ({
-      content: textNode(slots.contentPrompt, 'Content', {
+    buildSlideSlots: ({ narrationBar, placeholderFor, slots, textNode, tokens }) => ({
+      content: textNode(slots.contentPrompt, placeholderFor('contentPrompt', 'Content'), {
         color: tokens.colors.text,
         fontFamily: tokens.typography.body.fontFamily,
         fontSize: tokens.typography.body.fontSize,
@@ -243,8 +249,8 @@ export const builtInLayouts = [
     },
     shortLabel: 'Blank',
     slotSchema: [
-      { key: 'contentPrompt', label: 'Content', multiline: true, type: 'prompt' },
-      { frameBinding: 'narrationBar', key: 'narration', label: 'Narration', multiline: true, placeholder: 'Narration', type: 'content' },
+      { key: 'contentPrompt', label: 'Content', multiline: true, placeholder: 'Content', type: 'prompt' },
+      { frameBinding: 'narrationBar', group: 'narration', key: 'narration', label: 'Narration', multiline: true, placeholder: 'Narration', type: 'content' },
     ],
   } as LayoutDefinition<BlankCanvasSlots>,
 ] as Array<LayoutDefinition<any>>

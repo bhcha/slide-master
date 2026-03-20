@@ -2,10 +2,50 @@ import type { CSSProperties } from 'react'
 
 import type { SlideTokens, TextStyleToken } from '@/features/design-token/model'
 import type { HeaderBodyFooterSlots } from '@/features/layout-registry/model/types'
+import { getBadgeMetrics, getNarrationMetrics } from '@/features/slide-master/model/frame-metrics'
 import type {
   FrameConfig,
   FrameItem,
 } from '@/features/slide-master/model/types'
+
+const HEADER_ITEM_DEFINITIONS: Array<{
+  color: (tokens: SlideTokens) => string
+  getItem: (frame: NonNullable<FrameConfig['header']>) => FrameItem | undefined
+  style: (tokens: SlideTokens) => TextStyleToken
+}> = [
+  {
+    color: (tokens) => tokens.colors.textSecondary,
+    getItem: (header) => header.tag,
+    style: (tokens) => tokens.typography.small,
+  },
+  {
+    color: (tokens) => tokens.colors.text,
+    getItem: (header) => header.title,
+    style: (tokens) => tokens.typography.heading,
+  },
+  {
+    color: (tokens) => tokens.colors.textSecondary,
+    getItem: (header) => header.subtitle,
+    style: (tokens) => tokens.typography.body,
+  },
+]
+
+const FOOTER_ITEM_DEFINITIONS: Array<{
+  color: (tokens: SlideTokens) => string
+  getItem: (frame: NonNullable<FrameConfig['footer']>) => FrameItem | undefined
+  style: (tokens: SlideTokens) => TextStyleToken
+}> = [
+  {
+    color: (tokens) => tokens.colors.textMuted,
+    getItem: (footer) => footer.left,
+    style: (tokens) => tokens.typography.caption,
+  },
+  {
+    color: (tokens) => tokens.colors.textMuted,
+    getItem: (footer) => footer.right,
+    style: (tokens) => tokens.typography.caption,
+  },
+]
 
 const toStyle = (token: TextStyleToken, color: string): CSSProperties => ({
   color,
@@ -29,6 +69,7 @@ function FrameItemView({
   tokens: SlideTokens
 }) {
   const color = item.color ?? defaultColor
+  const badge = getBadgeMetrics(tokens)
 
   if (item.variant === 'badge') {
     return (
@@ -39,10 +80,10 @@ function FrameItemView({
           color: tokens.colors.onPrimary,
           display: 'inline-block',
           fontFamily: tokens.typography.caption.fontFamily,
-          fontSize: tokens.typography.caption.fontSize * 0.78,
+          fontSize: badge.fontSize,
           fontWeight: 700,
           letterSpacing: tokens.typography.caption.letterSpacing,
-          padding: `${tokens.spacing.stackSm * 0.5}px ${tokens.spacing.stackMd * 0.67}px`,
+          padding: `${badge.paddingY}px ${badge.paddingX}px`,
           textTransform: 'uppercase',
         }}
       >
@@ -52,6 +93,31 @@ function FrameItemView({
   }
 
   return <span style={toStyle(defaultStyle, color)}>{item.text}</span>
+}
+
+function renderFrameItems<TSection extends object>(
+  definitions: Array<{
+    color: (tokens: SlideTokens) => string
+    getItem: (section: TSection) => FrameItem | undefined
+    style: (tokens: SlideTokens) => TextStyleToken
+  }>,
+  section: TSection,
+  tokens: SlideTokens
+) {
+  return definitions.map((definition, index) => {
+    const item = definition.getItem(section)
+    if (!item) return null
+
+    return (
+      <FrameItemView
+        defaultColor={definition.color(tokens)}
+        defaultStyle={definition.style(tokens)}
+        item={item}
+        key={index}
+        tokens={tokens}
+      />
+    )
+  })
 }
 
 export function renderMasterFrame(
@@ -73,30 +139,7 @@ export function renderMasterFrame(
         textAlign: header.align === 'left' ? 'left' : 'center',
       }}
     >
-      {header.tag && (
-        <FrameItemView
-          defaultColor={tokens.colors.textSecondary}
-          defaultStyle={tokens.typography.small}
-          item={header.tag}
-          tokens={tokens}
-        />
-      )}
-      {header.title && (
-        <FrameItemView
-          defaultColor={tokens.colors.text}
-          defaultStyle={tokens.typography.heading}
-          item={header.title}
-          tokens={tokens}
-        />
-      )}
-      {header.subtitle && (
-        <FrameItemView
-          defaultColor={tokens.colors.textSecondary}
-          defaultStyle={tokens.typography.body}
-          item={header.subtitle}
-          tokens={tokens}
-        />
-      )}
+      {renderFrameItems(HEADER_ITEM_DEFINITIONS, header, tokens)}
     </div>
   ) : null
 
@@ -110,22 +153,7 @@ export function renderMasterFrame(
         width: '100%',
       }}
     >
-      {footer.left && (
-        <FrameItemView
-          defaultColor={tokens.colors.textMuted}
-          defaultStyle={tokens.typography.caption}
-          item={footer.left}
-          tokens={tokens}
-        />
-      )}
-      {footer.right && (
-        <FrameItemView
-          defaultColor={tokens.colors.textMuted}
-          defaultStyle={tokens.typography.caption}
-          item={footer.right}
-          tokens={tokens}
-        />
-      )}
+      {renderFrameItems(FOOTER_ITEM_DEFINITIONS, footer, tokens)}
     </div>
   ) : null
 
@@ -137,8 +165,8 @@ export function renderMasterFrame(
         color: tokens.colors.onOverlay,
         fontFamily: tokens.typography.body.fontFamily,
         fontSize: tokens.typography.caption.fontSize,
-        fontWeight: tokens.typography.body.fontWeight + 100,
-        padding: `${tokens.spacing.stackSm}px ${tokens.spacing.stackMd}px`,
+        fontWeight: getNarrationMetrics(tokens).fontWeight,
+        padding: `${getNarrationMetrics(tokens).paddingY}px ${getNarrationMetrics(tokens).paddingX}px`,
         textAlign: 'center',
       }}
     >

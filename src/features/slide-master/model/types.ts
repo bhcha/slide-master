@@ -6,7 +6,7 @@ export type FrameItemVariant = 'badge' | 'text'
 
 export type FrameItem = {
   color?: string
-  text: string
+  text?: string
   variant?: FrameItemVariant
 }
 
@@ -28,7 +28,7 @@ export type FooterFrame = {
 }
 
 export type NarrationBar = {
-  text: string
+  text?: string
 }
 
 export type FrameConfig = {

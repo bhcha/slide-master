@@ -11,6 +11,7 @@ export type {
   TitleOnlySlots,
   TwoColumnSlots,
 } from './model/types'
+export { builtInLayouts } from './model/layout-definitions'
 export { BlankCanvasLayout } from './ui/BlankCanvas/BlankCanvasLayout'
 export { HeaderBodyFooterLayout } from './ui/HeaderBodyFooter/HeaderBodyFooterLayout'
 export { SlideShell } from './ui/SlideShell'

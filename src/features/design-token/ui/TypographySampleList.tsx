@@ -1,28 +1,20 @@
-import type { TextStyleToken } from '@/features/design-token/model'
-import { typography } from '@/features/design-token/model'
+import { TYPOGRAPHY_ROLE_DEFINITIONS, typography } from '@/features/design-token/model'
 import { editorTheme } from './editor-theme'
 
 type TypographySampleListProps = {
   compact?: boolean
 }
 
-const textTokens: ReadonlyArray<readonly [string, TextStyleToken]> = [
-  ['heading', typography.heading],
-  ['subheading', typography.subheading],
-  ['body', typography.body],
-  ['small', typography.small],
-  ['caption', typography.caption],
-  ['code', typography.code],
-]
-
 export function TypographySampleList({
   compact = false,
 }: TypographySampleListProps) {
   return (
     <div style={{ display: 'grid', gap: compact ? 6 : 16 }}>
-      {textTokens.map(([name, token]) => (
+      {TYPOGRAPHY_ROLE_DEFINITIONS.map(({ label, role }) => {
+        const token = typography[role]
+        return (
         <div
-          key={name}
+          key={role}
           style={{
             alignItems: compact ? 'baseline' : undefined,
             borderBottom: `1px solid ${editorTheme.surface}`,
@@ -41,7 +33,7 @@ export function TypographySampleList({
               fontWeight: 700,
             }}
           >
-            {compact ? name : <strong>{name}</strong>}
+            {compact ? role : <strong>{label}</strong>}
           </div>
           <div
             style={{
@@ -60,7 +52,8 @@ export function TypographySampleList({
             {compact ? 'Aa Sample' : 'Slide master typography sample'}
           </div>
         </div>
-      ))}
+        )
+      })}
     </div>
   )
 }

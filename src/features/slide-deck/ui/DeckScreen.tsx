@@ -1,23 +1,24 @@
 import { useCallback, useState } from 'react'
 
 import type { MasterConfig } from '@/features/slide-master/model/types'
-import { getDeckIssues } from '../model/deck-validation'
+import { getDeckIssues, sanitizeSlotsForLayout } from '../model/deck-validation'
 import type { DeckConfig, SlideEntry } from '../model/types'
 import { SlideEditorPanel } from './SlideEditorPanel'
 import { SlideListPanel } from './SlideListPanel'
 import { SlidePreview } from './SlidePreview'
 
-let idCounter = 0
-const generateId = () => `slide-${Date.now()}-${++idCounter}`
+const generateId = () => crypto.randomUUID()
 
 type DeckScreenProps = {
   deckConfig: DeckConfig
   masterConfig: MasterConfig
   onDeckChange: (deck: DeckConfig) => void
   onDirtyChange?: () => void
+  onSave: () => Promise<void>
+  saveError?: string | null
 }
 
-export function DeckScreen({ deckConfig, masterConfig, onDeckChange, onDirtyChange }: DeckScreenProps) {
+export function DeckScreen({ deckConfig, masterConfig, onDeckChange, onDirtyChange, onSave, saveError }: DeckScreenProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const deck = deckConfig
@@ -83,15 +84,10 @@ export function DeckScreen({ deckConfig, masterConfig, onDeckChange, onDirtyChan
     if (!selectedId) return
     updateDeck((prev) => ({
       slides: prev.slides.map((s) =>
-        s.id === selectedId ? { ...s, layoutId } : s
+        s.id === selectedId ? { ...s, layoutId, slots: sanitizeSlotsForLayout(s.slots, layoutId) } : s
       ),
     }))
   }, [selectedId, updateDeck])
-
-  // Save is now handled by App (Ctrl+S / Save button)
-  const handleSave = useCallback(async () => {
-    // no-op: saving is managed by App level
-  }, [])
 
   return (
     <section
@@ -111,10 +107,11 @@ export function DeckScreen({ deckConfig, masterConfig, onDeckChange, onDirtyChan
 
       <SlidePreview masterConfig={masterConfig} slide={selectedSlide} />
 
-      <SlideEditorPanel
+        <SlideEditorPanel
         onLayoutChange={handleLayoutChange}
-        onSave={handleSave}
+        onSave={onSave}
         onSlotChange={handleSlotChange}
+        saveError={saveError}
         validationIssues={validationIssues}
         slide={selectedSlide}
       />
