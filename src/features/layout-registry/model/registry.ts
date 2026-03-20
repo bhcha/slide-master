@@ -141,7 +141,7 @@ registerLayout<TitleOnlySlots>({
     '  </div>',
     '</div>',
   ].join('\n'),
-  features: { narrationBar: true },
+  features: { header: true, narrationBar: true },
   id: 'title-only',
   label: 'Title Only',
   previewSlide: {

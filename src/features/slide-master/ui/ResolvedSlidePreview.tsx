@@ -38,7 +38,7 @@ export function ResolvedSlidePreview({
   const slotNodes = useMemo(() => {
     if (!slide) return null
     return buildSlotNodes(slide, resolvedFrame, resolvedTokens)
-  }, [slide, resolvedFrame, resolvedTokens])
+  }, [slide, resolvedFrame, resolvedTokens, masterConfig])
 
   return (
     <div

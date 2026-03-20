@@ -275,6 +275,17 @@ export function MasterEditorPanel({
   })
 
   // --- Render: Frame editor ---
+  const vRow = (label: string, checked: boolean, onChange: (on: boolean) => void, indent = 0) => (
+    <div style={{ alignItems: 'center', display: 'flex', justifyContent: 'space-between', paddingLeft: indent, padding: '3px 0 3px ' + indent + 'px' }}>
+      <span style={{ color: editorTheme.labelColor, fontSize: 11 }}>{label}</span>
+      <ToggleRow checked={checked} label="" onChange={onChange} />
+    </div>
+  )
+
+  const sectionLabel = (text: string) => (
+    <span style={{ color: editorTheme.textSecondary, display: 'block', fontSize: 10, fontWeight: 600, marginTop: 6 }}>{text}</span>
+  )
+
   const renderFrameEditor = () => {
     const frame = resolvedFrame
     return (
@@ -282,25 +293,31 @@ export function MasterEditorPanel({
         {features.header && (
           <AccordionSection title="Header">
             <SegmentButton label="Align" onChange={(v) => editFrame(['header', 'align'], v as 'center' | 'left')} options={[{ label: 'Center', value: 'center' }, { label: 'Left', value: 'left' }]} value={frame.header?.align ?? 'center'} />
-            <ToggleRow checked={frame.header?.borderBottom !== false} label="Border" onChange={(on) => editFrame(['header', 'borderBottom'], on)} />
-            <ToggleRow checked={!!frame.header?.tag} label={hasFrameOverride(['header', 'tag']) ? 'Tag *' : 'Tag'} onChange={(on) => editFrame(['header', 'tag'], on ? { text: 'TAG', variant: frame.header?.tag?.variant ?? 'badge' } : undefined)}>
-              <SegmentButton label="Style" onChange={(v) => editFrame(['header', 'tag', 'variant'], v as 'badge' | 'text')} options={[{ label: 'Badge', value: 'badge' }, { label: 'Text', value: 'text' }]} value={frame.header?.tag?.variant ?? 'badge'} />
-            </ToggleRow>
-            <ToggleRow checked={!!frame.header?.title} label={hasFrameOverride(['header', 'title']) ? 'Title *' : 'Title'} onChange={(on) => editFrame(['header', 'title'], on ? { text: 'Title' } : undefined)} />
-            <ToggleRow checked={!!frame.header?.subtitle} label={hasFrameOverride(['header', 'subtitle']) ? 'Subtitle *' : 'Subtitle'} onChange={(on) => editFrame(['header', 'subtitle'], on ? { text: 'Subtitle' } : undefined)} />
+            {sectionLabel('Visibility')}
+            {vRow('Border', frame.header?.borderBottom !== false, (on) => editFrame(['header', 'borderBottom'], on))}
+            {vRow('Tag', !!frame.header?.tag, (on) => editFrame(['header', 'tag'], on ? { text: 'TAG', variant: frame.header?.tag?.variant ?? 'badge' } : undefined))}
+            {frame.header?.tag && (
+              <div style={{ paddingLeft: 16 }}>
+                <SegmentButton label="Style" onChange={(v) => editFrame(['header', 'tag', 'variant'], v as 'badge' | 'text')} options={[{ label: 'Badge', value: 'badge' }, { label: 'Text', value: 'text' }]} value={frame.header?.tag?.variant ?? 'badge'} />
+              </div>
+            )}
+            {vRow('Title', !!frame.header?.title, (on) => editFrame(['header', 'title'], on ? { text: 'Title' } : undefined))}
+            {vRow('Subtitle', !!frame.header?.subtitle, (on) => editFrame(['header', 'subtitle'], on ? { text: 'Subtitle' } : undefined))}
           </AccordionSection>
         )}
         {features.footer && (
           <AccordionSection title="Footer">
             <SegmentButton label="Align" onChange={(v) => editFrame(['footer', 'align'], v as 'center' | 'left')} options={[{ label: 'Between', value: 'left' }, { label: 'Center', value: 'center' }]} value={frame.footer?.align ?? 'left'} />
-            <ToggleRow checked={frame.footer?.borderTop !== false} label="Border" onChange={(on) => editFrame(['footer', 'borderTop'], on)} />
-            <ToggleRow checked={!!frame.footer?.left} label={hasFrameOverride(['footer', 'left']) ? 'Left *' : 'Left'} onChange={(on) => editFrame(['footer', 'left'], on ? { text: 'Left' } : undefined)} />
-            <ToggleRow checked={!!frame.footer?.right} label={hasFrameOverride(['footer', 'right']) ? 'Right *' : 'Right'} onChange={(on) => editFrame(['footer', 'right'], on ? { text: 'Right' } : undefined)} />
+            {sectionLabel('Visibility')}
+            {vRow('Border', frame.footer?.borderTop !== false, (on) => editFrame(['footer', 'borderTop'], on))}
+            {vRow('Left', !!frame.footer?.left, (on) => editFrame(['footer', 'left'], on ? { text: 'Left' } : undefined))}
+            {vRow('Right', !!frame.footer?.right, (on) => editFrame(['footer', 'right'], on ? { text: 'Right' } : undefined))}
           </AccordionSection>
         )}
         {features.narrationBar && (
           <AccordionSection title="Narration Bar">
-            <ToggleRow checked={!!frame.narrationBar} label="Enabled" onChange={(on) => editFrame(['narrationBar'], on ? { text: 'Narration' } : undefined)} />
+            {sectionLabel('Visibility')}
+            {vRow('Narration Bar', !!frame.narrationBar, (on) => editFrame(['narrationBar'], on ? { text: 'Narration' } : undefined))}
           </AccordionSection>
         )}
       </>
@@ -328,11 +345,12 @@ export function MasterEditorPanel({
         {(Object.keys(resolvedTokens.typography) as Array<keyof SlideTokens['typography']>).map((role) => {
           const t = resolvedTokens.typography[role]
           const hasAny = hasTokenOverride(['typography', role, 'fontSize']) || hasTokenOverride(['typography', role, 'fontWeight']) || hasTokenOverride(['typography', role, 'lineHeight'])
+          const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
           return (
             <div key={role} style={{ display: 'grid', gap: 3 }}>
               <div style={{ alignItems: 'center', display: 'flex', gap: 4 }}>
                 {hasAny && <OverrideDot />}
-                <span style={{ color: hasAny ? editorTheme.primary : editorTheme.textSecondary, fontSize: 10, fontWeight: 700, textTransform: 'uppercase' }}>{role}</span>
+                <span style={{ color: hasAny ? editorTheme.primary : editorTheme.textSecondary, fontSize: 10, fontWeight: 600 }}>{capitalize(role)}</span>
                 {hasAny && (
                   <button onClick={() => { clearOverrideToken(['typography', role, 'fontSize']); clearOverrideToken(['typography', role, 'fontWeight']); clearOverrideToken(['typography', role, 'lineHeight']) }} style={{ background: 'none', border: 'none', color: editorTheme.textSecondary, cursor: 'pointer', fontSize: 9, marginLeft: 'auto' }} type="button">Reset</button>
                 )}

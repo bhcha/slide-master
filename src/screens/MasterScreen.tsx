@@ -34,7 +34,7 @@ export function MasterScreen({ masterConfig, onDirtyChange, onMasterChange }: Ma
       layoutId: layout.id,
       slots: layout.previewSlide,
     }
-  }, [layout])
+  }, [layout, layoutConfig])
 
   const handleLayoutOverrideChange = useCallback((override: LayoutConfig) => {
     onMasterChange({

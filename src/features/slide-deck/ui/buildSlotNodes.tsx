@@ -40,21 +40,33 @@ export function buildSlotNodes(
   const schema = layout?.slotSchema ?? []
   const placeholderColor = tokens.colors.textMuted
 
-  // Build frame with slide values or placeholders for preview
+  // Build frame — only include items that are enabled in master frame config
   const overriddenFrame: FrameConfig = {
     ...frame,
     header: frame.header ? {
       ...frame.header,
-      tag: { ...(frame.header.tag ?? { variant: 'badge' as const }), text: slots.headerTag || (schema.find((f) => f.key === 'headerTag') ? 'Tag' : '') },
-      title: { ...(frame.header.title ?? {}), text: slots.headerTitle || (schema.find((f) => f.key === 'headerTitle') ? 'Title' : '') },
-      subtitle: { ...(frame.header.subtitle ?? {}), text: slots.headerSubtitle || (schema.find((f) => f.key === 'headerSubtitle') ? 'Subtitle' : '') },
+      tag: frame.header.tag
+        ? { ...frame.header.tag, text: slots.headerTag || (schema.find((f) => f.key === 'headerTag') ? 'Tag' : '') }
+        : undefined,
+      title: frame.header.title
+        ? { ...frame.header.title, text: slots.headerTitle || (schema.find((f) => f.key === 'headerTitle') ? 'Title' : '') }
+        : undefined,
+      subtitle: frame.header.subtitle
+        ? { ...frame.header.subtitle, text: slots.headerSubtitle || (schema.find((f) => f.key === 'headerSubtitle') ? 'Subtitle' : '') }
+        : undefined,
     } : frame.header,
     footer: frame.footer ? {
       ...frame.footer,
-      left: { ...(frame.footer.left ?? {}), text: slots.footerLeft || (schema.find((f) => f.key === 'footerLeft') ? 'Footer Left' : '') },
-      right: { ...(frame.footer.right ?? {}), text: slots.footerRight || (schema.find((f) => f.key === 'footerRight') ? 'Footer Right' : '') },
+      left: frame.footer.left
+        ? { ...frame.footer.left, text: slots.footerLeft || (schema.find((f) => f.key === 'footerLeft') ? 'Footer Left' : '') }
+        : undefined,
+      right: frame.footer.right
+        ? { ...frame.footer.right, text: slots.footerRight || (schema.find((f) => f.key === 'footerRight') ? 'Footer Right' : '') }
+        : undefined,
     } : frame.footer,
-    narrationBar: slots.narration ? { text: slots.narration } : undefined,
+    narrationBar: frame.narrationBar
+      ? { text: slots.narration || 'Narration' }
+      : undefined,
   }
 
   // Remove empty items (no text at all)
