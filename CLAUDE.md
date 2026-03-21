@@ -98,11 +98,11 @@ slide-master-reveal/
 
 ```
 /slide-master-reveal:studio     → Studio 에디터 열기
-/slide-master-reveal:scaffold   → HTML + CSS 스캐폴드 생성
-/slide-master-reveal:fill       → 대화형 콘텐츠 채우기 (텍스트, 이미지, 테이블 등)
-/slide-master-reveal:enhance    → 차트/애니메이션/트랜지션 적용
-/slide-master-reveal:check      → overflow 검사
-/slide-master-reveal:review     → 스크린샷 리뷰
+/slide-master-reveal:scaffold   → template + slides/*.html + styles.css 생성
+/slide-master-reveal:fill       → slides/slide-N-body.html 편집 → assemble → check
+/slide-master-reveal:enhance    → body 파일 + section 속성 편집 → assemble
+/slide-master-reveal:check      → assemble → overflow 검사
+/slide-master-reveal:review     → assemble → 스크린샷 리뷰
 /slide-master-reveal:edit       → 브라우저 텍스트 편집
 ```
 
