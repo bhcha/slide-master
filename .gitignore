@@ -1,21 +1,5 @@
-.next
-node_modules
-dist
-coverage
-.turbo
 .DS_Store
-*.log
-*.tsbuildinfo
-
-.idea/
-error/
-samples/
 refer/
-
-# All .md files except README.md
 *.md
 !README.md
 !CLAUDE.md
-!studio/CLAUDE.md
-!reveal-skills/*/SKILL.md
-!reveal-skills/*/*.md

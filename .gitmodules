@@ -1,0 +1,6 @@
+[submodule "studio"]
+	path = studio
+	url = /Users/chabh/workspace/slide-master-studio
+[submodule "reveal-skill"]
+	path = reveal-skill
+	url = /Users/chabh/workspace/slide-master-reveal
