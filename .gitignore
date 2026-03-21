@@ -1,6 +1,3 @@
 .DS_Store
 .idea/
 refer/
-*.md
-!README.md
-!CLAUDE.md
