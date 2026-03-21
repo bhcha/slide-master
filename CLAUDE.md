@@ -124,8 +124,9 @@ pnpm build        # → dist/
 
 ```bash
 ./scripts/sync-studio-dist.sh
-# 또는 수동:
+# 또는 수동 (마스터 repo 루트에서):
 cd studio && pnpm build && cp -r dist/ ../reveal-skill/skills/studio/dist/
+# reveal-skill/은 submodule이므로 변경 후 해당 repo에서도 commit 필요
 ```
 
 ### Reveal 플러그인 테스트
