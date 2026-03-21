@@ -99,7 +99,7 @@ slide-master-reveal/
 ```
 /slide-master-reveal:studio     → Studio 에디터 열기
 /slide-master-reveal:scaffold   → HTML + CSS 스캐폴드 생성
-/slide-master-reveal:fill       → AI placeholder 채우기
+/slide-master-reveal:fill       → 대화형 콘텐츠 채우기 (텍스트, 이미지, 테이블 등)
 /slide-master-reveal:enhance    → 차트/애니메이션/트랜지션 적용
 /slide-master-reveal:check      → overflow 검사
 /slide-master-reveal:review     → 스크린샷 리뷰
@@ -128,6 +128,8 @@ pnpm build        # → dist/
 cd studio && pnpm build && cp -r dist/ ../reveal-skill/skills/studio/dist/
 # reveal-skill/은 submodule이므로 변경 후 해당 repo에서도 commit 필요
 ```
+
+> **자동 동기화**: `.githooks/pre-commit` 훅이 설정되어 있어, studio/ 파일이 커밋에 포함되면 자동으로 빌드 → dist 동기화 → reveal-skill/skills/studio/dist/ 스테이징이 실행됩니다. 수동 동기화는 커밋 없이 테스트할 때만 필요합니다.
 
 ### Reveal 플러그인 테스트
 
@@ -175,4 +177,4 @@ type SlideEntry = { id: string; layoutId: string; slots: Record<string, string> 
 3. **슬라이드는 레이아웃을 모른다** — 슬롯에만 콘텐츠를 넣는다
 4. **토큰 캐스케이드** — 글로벌 → 레이아웃 기본 → 사용자 오버라이드
 5. **프로젝트 = 파일** — File System Access API, localStorage 미사용
-6. **Content와 Prompt 분리** — 확정 텍스트 vs AI 생성 지시문
+6. **구조와 콘텐츠 분리** — Studio는 구조(레이아웃+텍스트)만, 리치 콘텐츠는 fill 스킬에서 대화형으로 추가

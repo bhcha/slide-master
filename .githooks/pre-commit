@@ -1,0 +1,12 @@
+#!/bin/bash
+# Studio 파일이 변경된 경우 빌드 → reveal-skill에 dist 동기화
+
+# 스테이징된 파일 중 studio/ 하위 변경이 있는지 확인
+if git diff --cached --name-only | grep -q '^studio/'; then
+  echo "Studio changes detected. Building and syncing dist..."
+  ./scripts/sync-studio-dist.sh
+
+  # 새로 생성된 dist 파일을 스테이징에 추가
+  git add reveal-skill/skills/studio/dist/
+  echo "✓ Studio dist auto-synced to reveal-skill"
+fi
