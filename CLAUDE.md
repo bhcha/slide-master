@@ -77,7 +77,7 @@ slide-master-reveal/
 │   │   ├── SKILL.md                # reveal.js 스캐폴드 생성
 │   │   ├── create-from-export.js   # 프로젝트 파일 → HTML+CSS
 │   │   └── base-additions.css      # reveal.js override CSS
-│   ├── fill/SKILL.md               # AI placeholder 채우기
+│   ├── fill/SKILL.md               # 대화형 콘텐츠 채우기
 │   ├── enhance/
 │   │   ├── SKILL.md                # 고급 기능 (차트, 애니메이션)
 │   │   ├── advanced-features.md
