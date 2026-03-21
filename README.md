@@ -12,13 +12,12 @@ slide-master/
 │   └── index.html
 ├── reveal-skills/       # Claude Code skills for reveal.js output
 │   ├── studio/          # Open Studio editor
-│   ├── scaffold/        # Generate reveal.js HTML + CSS
+│   ├── scaffold/        # Generate reveal.js HTML + CSS + override CSS
 │   ├── fill/            # Fill AI placeholders with content
 │   ├── enhance/         # Add charts, animations, transitions
 │   ├── check/           # Detect slide overflow
 │   ├── review/          # Screenshot & visual review
 │   └── edit/            # Browser text editing server
-├── references/          # Shared CSS overrides
 ├── .claude-plugin/      # Plugin manifest
 └── (build configs)      # vite, vitest, playwright, tsconfig, eslint
 ```

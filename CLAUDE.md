@@ -11,7 +11,8 @@ slide-master/
 │   ├── studio/SKILL.md                 # /slide-master:studio
 │   ├── scaffold/                       # /slide-master:scaffold
 │   │   ├── SKILL.md
-│   │   └── create-from-export.js       # 프로젝트 파일 → reveal.js HTML+CSS
+│   │   ├── create-from-export.js       # 프로젝트 파일 → reveal.js HTML+CSS
+│   │   └── base-additions.css          # reveal.js override CSS
 │   ├── fill/SKILL.md                   # /slide-master:fill
 │   ├── enhance/                        # /slide-master:enhance
 │   │   ├── SKILL.md
@@ -24,8 +25,6 @@ slide-master/
 │   └── edit/                           # /slide-master:edit
 │       ├── SKILL.md
 │       └── edit-html.js                # 브라우저 텍스트 편집 서버
-├── references/
-│   └── base-additions.css              # reveal.js override CSS
 ├── studio/                             # React 프로젝트
 │   ├── src/
 │   │   ├── App.tsx                     # 라우터 + 파일 메뉴 (New/Open/Save/Save As)
