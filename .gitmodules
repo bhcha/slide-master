@@ -1,6 +1,6 @@
 [submodule "studio"]
 	path = studio
-	url = /Users/chabh/workspace/slide-master-studio
+	url = https://github.com/bhcha/slide-master-studio.git
 [submodule "reveal-skill"]
 	path = reveal-skill
-	url = /Users/chabh/workspace/slide-master-reveal
+	url = https://github.com/bhcha/slide-master-reveal.git
